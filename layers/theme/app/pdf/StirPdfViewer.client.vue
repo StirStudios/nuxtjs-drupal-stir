@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { resolveDrupalCeConfig } from '../../../foundation/shared/utils/drupalCeConfig'
+
 // Replaces the StirPdfViewer stub when the project installs the
 // vue-pdf-viewer-core Nuxt module (0.4.0 or later), which registers PdfViewer.
 defineOptions({
@@ -11,15 +13,22 @@ const props = defineProps<{
 }>()
 
 const attrs = useAttrs()
+const { drupalBaseUrl } = resolveDrupalCeConfig(useRuntimeConfig().public)
+const drupalHost = URL.canParse(drupalBaseUrl) ? new URL(drupalBaseUrl).host : ''
 
-// Drupal's PDF endpoint is read through the site's own /api/pdf, which Nuxt
-// relays to Drupal, so the browser never needs CORS from the CMS.
+// Drupal hands out a file's public address: the CDN in production, which the
+// browser reads directly, or the Drupal host where there is no CDN (local
+// sites), which is read through the site's own /api/pdf relay instead of
+// asking the CMS for CORS. Drupal's former /api/pdf address is relayed too.
 const src = computed(() => {
   if (!props.src || !URL.canParse(props.src, window.location.origin)) return props.src
 
   const url = new URL(props.src, window.location.origin)
 
-  return url.pathname === '/api/pdf' ? `${url.pathname}${url.search}` : props.src
+  if (url.pathname === '/api/pdf') return `/api/pdf${url.search}`
+  if (url.host === drupalHost) return `/api/pdf?${new URLSearchParams({ src: url.pathname })}`
+
+  return props.src
 })
 </script>
 

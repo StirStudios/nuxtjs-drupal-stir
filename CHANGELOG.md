@@ -13,13 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
-- **PDF viewer reads documents through the site's own origin.** New server
-  route `GET /api/pdf?src=/…` relays Drupal's PDF endpoint (Stir Tools
-  `stir_layout_builder.pdf`), and `StirPdfViewer` rewrites a Drupal
-  `…/api/pdf?…` URL to it. Since Stir Tools uninstalled Lupus Decoupled CORS,
-  the browser's direct request to the CMS was blocked and PDFs failed to
-  load. `stirDrupalApiFetch` takes `responseType: 'stream'` for file bodies.
-
+- **PDFs follow the same file rule as images.** Drupal's file address decides
+  where a PDF comes from: a CDN address (production) is read directly by the
+  browser, so each Bunny zone needs `pdf` in its CORS extension list; a Drupal
+  host address (local sites without a CDN) is read through the new
+  `GET /api/pdf?src=/….pdf` relay, which fetches the public file from Drupal
+  as IPX does for images. `StirPdfViewer` relays Stir Tools' former
+  `…/api/pdf?src=` address too, so it works with either Stir Tools release.
+  `stirDrupalApiFetch` takes `responseType: 'stream'` for file bodies.
 - **A CMS answer Nuxt cannot render is a 404, not a 502.** When a catch-all
   page's CE request gets a 200 in another format, such as a Drupal Views feed
   at `/rss.xml` (`application/rss+xml`) or plain text, the visitor gets a 404

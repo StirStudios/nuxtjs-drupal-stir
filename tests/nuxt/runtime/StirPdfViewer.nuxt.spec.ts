@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import StirPdfViewer from '../../../layers/theme/app/pdf/StirPdfViewer.client.vue'
@@ -28,12 +28,22 @@ describe('StirPdfViewer (Nuxt runtime)', () => {
     expect(classes.some(name => name.startsWith('[--lpv-toolbar-offset:var(--stir-pdf-toolbar-offset,'))).toBe(true)
   })
 
-  it('reads Drupal\'s PDF endpoint through the site\'s own /api/pdf', async () => {
-    const drupal = await mountViewer({ src: 'https://cms.example.com/api/pdf?src=/sites/default/files/menu.pdf' })
-    const file = await mountViewer({ src: 'https://cdn.example.com/files/menu.pdf' })
+  it('reads a CDN file directly and a Drupal-host file through /api/pdf', async () => {
+    const drupalCe = useRuntimeConfig().public.drupalCe as { drupalBaseUrl: string }
+    const previous = drupalCe.drupalBaseUrl
 
-    expect(drupal.get('.lpv-root').attributes('data-src')).toBe('/api/pdf?src=/sites/default/files/menu.pdf')
-    expect(file.get('.lpv-root').attributes('data-src')).toBe('https://cdn.example.com/files/menu.pdf')
+    drupalCe.drupalBaseUrl = 'https://cms.example.com'
+    onTestFinished(() => {
+      drupalCe.drupalBaseUrl = previous
+    })
+
+    const cdn = await mountViewer({ src: 'https://cdn.example.com/sites/default/files/menu.pdf' })
+    const local = await mountViewer({ src: 'https://cms.example.com/sites/default/files/catering%20menu.pdf' })
+    const legacy = await mountViewer({ src: 'https://cms.example.com/api/pdf?src=/sites/default/files/menu.pdf' })
+
+    expect(cdn.get('.lpv-root').attributes('data-src')).toBe('https://cdn.example.com/sites/default/files/menu.pdf')
+    expect(local.get('.lpv-root').attributes('data-src')).toBe('/api/pdf?src=%2Fsites%2Fdefault%2Ffiles%2Fcatering%2520menu.pdf')
+    expect(legacy.get('.lpv-root').attributes('data-src')).toBe('/api/pdf?src=/sites/default/files/menu.pdf')
   })
 
   it('renders nothing without a source', async () => {
