@@ -106,8 +106,7 @@ describe('MediaVideo (Nuxt runtime)', () => {
       props: {
         height: 1080,
         mediaEmbed: 'https://player.example/embed/video',
-        originalRevision: '42-1710000000-123456',
-        originalSrc: 'https://drupal.example/files/poster.jpg',
+        originalSrc: 'https://drupal.example/files/poster.jpg?v=42-1710000000-123456',
         deliveryProfile: 'card',
         src: 'https://drupal.example/styles/card/poster.webp',
         width: 1920,

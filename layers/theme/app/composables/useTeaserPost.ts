@@ -1,6 +1,5 @@
 import { computed, unref } from 'vue'
 import type { ImgHTMLAttributes } from 'vue'
-import { versionImageSource } from '#stir/utils/imageDelivery'
 import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
 
 type TeaserImage = Partial<ImgHTMLAttributes>
@@ -84,14 +83,9 @@ export function useTeaserPost(
       ? media.height
       : Number(media.height)
 
-    const source = versionImageSource(
-      toDrupalUrl(
-        typeof media.originalSrc === 'string' ? media.originalSrc : m.src,
-        drupalOrigin,
-      ),
-      typeof media.originalRevision === 'string'
-        ? media.originalRevision
-        : undefined,
+    const source = toDrupalUrl(
+      typeof media.originalSrc === 'string' ? media.originalSrc : m.src,
+      drupalOrigin,
     )
 
     return {

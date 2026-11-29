@@ -11,7 +11,6 @@ import {
   imageSlotSizes,
   mediaAspectRatio,
   resolveModalImageSizes,
-  versionImageSource,
   viewportSlot,
   widthSlot,
   wrapGridSlot,
@@ -35,31 +34,6 @@ describe('image width ladder', () => {
   it('builds a width-descriptor srcset keeping the aspect ratio', () => {
     expect(ladderSrcset((width, height) => `/i/${width}x${height}`, 700, 350))
       .toBe('/i/64x32 64w, /i/128x64 128w, /i/256x128 256w, /i/320x160 320w, /i/480x240 480w, /i/640x320 640w, /i/700x350 700w')
-  })
-})
-
-describe('versionImageSource', () => {
-  it('adds a managed-file revision without changing the original path', () => {
-    expect(versionImageSource(
-      'https://drupal.example/sites/default/files/photo.jpg',
-      '42-1710000000-293400',
-    )).toBe(
-      'https://drupal.example/sites/default/files/photo.jpg?v=42-1710000000-293400',
-    )
-  })
-
-  it('replaces a stale revision while preserving other query values and fragments', () => {
-    expect(versionImageSource(
-      '/files/photo.jpg?download=1&v=old#preview',
-      '43-1720000000-300000',
-    )).toBe(
-      '/files/photo.jpg?download=1&v=43-1720000000-300000#preview',
-    )
-  })
-
-  it('returns an unversioned source when revision metadata is unavailable', () => {
-    expect(versionImageSource('/files/photo.jpg', undefined)).toBe('/files/photo.jpg')
-    expect(versionImageSource(undefined, '42-1710000000-293400')).toBeUndefined()
   })
 })
 

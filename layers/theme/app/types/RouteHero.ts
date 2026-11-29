@@ -17,7 +17,6 @@ export interface RouteHeroImage {
   width?: number
   height?: number
   originalSrc?: string
-  originalRevision?: string
   position?: string
 }
 

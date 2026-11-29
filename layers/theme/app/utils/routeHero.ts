@@ -103,7 +103,6 @@ function normalizeImage(image: Partial<RouteHeroImage> | null | undefined): Rout
     width: number(image?.width),
     height: number(image?.height),
     originalSrc: text(image?.originalSrc) || undefined,
-    originalRevision: text(image?.originalRevision) || undefined,
     position: text(image?.position) || undefined,
   }
 }

@@ -39,7 +39,6 @@ const parallaxStyle = useParallaxStyle({
             :image-class="theme.image"
             is-hero
             loading="eager"
-            :original-revision="image.originalRevision"
             :original-src="image.originalSrc"
             :src="image.src"
             :style="image.position ? { objectPosition: image.position } : undefined"

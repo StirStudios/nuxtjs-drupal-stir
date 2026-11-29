@@ -18,8 +18,7 @@ describe('useTeaserPost', () => {
       media: {
         src: 'https://cms.example/styles/card/poster.webp',
         srcset: 'https://cms.example/styles/card/poster.webp 400w',
-        originalSrc: 'https://cms.example/files/poster.jpg',
-        originalRevision: '42-1710000000-123456',
+        originalSrc: 'https://cms.example/files/poster.jpg?v=42-1710000000-123456',
         deliveryProfile: 'card',
         width: 1920,
         height: 1080,

@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Removed: image-only versioning.** Stir Tools now versions every public
+  file URL with `?v=` (contract 1.44.0), so `originalSrc` arrives versioned and
+  the layer no longer combines it with `originalRevision`. **Removed:**
+  `versionImageSource()` and the `originalRevision` prop on `MediaImage`,
+  `MediaVideo`, `MediaVideoBackground` and the route hero types. A site that
+  passes `original-revision` should drop it; it no longer has any effect.
+
 - **PDFs follow the same file rule as images.** Drupal's file address decides
   where a PDF comes from: a CDN address (production) is read directly by the
   browser, so each Bunny zone needs `pdf` in its CORS extension list; a Drupal
