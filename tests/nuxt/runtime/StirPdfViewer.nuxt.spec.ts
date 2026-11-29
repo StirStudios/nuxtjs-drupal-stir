@@ -7,7 +7,7 @@ import StirPdfViewer from '../../../layers/theme/app/pdf/StirPdfViewer.client.vu
 // the wrapper hands it.
 const PdfViewer = defineComponent({
   props: { src: { type: String, default: '' }, title: { type: String, default: undefined } },
-  setup: props => () => h('div', { 'class': 'lpv-root', 'data-title': props.title }),
+  setup: props => () => h('div', { 'class': 'lpv-root', 'data-src': props.src, 'data-title': props.title }),
 })
 
 const mountViewer = (props: Record<string, unknown>) =>
@@ -26,6 +26,14 @@ describe('StirPdfViewer (Nuxt runtime)', () => {
 
     expect(classes).toContain('[--stir-pdf-toolbar-offset:0px]')
     expect(classes.some(name => name.startsWith('[--lpv-toolbar-offset:var(--stir-pdf-toolbar-offset,'))).toBe(true)
+  })
+
+  it('reads Drupal\'s PDF endpoint through the site\'s own /api/pdf', async () => {
+    const drupal = await mountViewer({ src: 'https://cms.example.com/api/pdf?src=/sites/default/files/menu.pdf' })
+    const file = await mountViewer({ src: 'https://cdn.example.com/files/menu.pdf' })
+
+    expect(drupal.get('.lpv-root').attributes('data-src')).toBe('/api/pdf?src=/sites/default/files/menu.pdf')
+    expect(file.get('.lpv-root').attributes('data-src')).toBe('https://cdn.example.com/files/menu.pdf')
   })
 
   it('renders nothing without a source', async () => {

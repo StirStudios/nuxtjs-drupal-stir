@@ -48,6 +48,8 @@ export type StirDrupalRequestOptions = {
   forwardSetCookies?: boolean
   /** Return a 4xx or 5xx answer instead of throwing, for the caller to read. */
   ignoreResponseError?: boolean
+  /** `stream` passes a file's body on unread, such as a PDF. */
+  responseType?: 'stream'
 }
 
 const FORWARDED_CACHE_HEADERS = ['cache-control', 'etag', 'last-modified'] as const
@@ -654,6 +656,7 @@ export async function stirDrupalApiFetch<T>(
       },
       redirect: 'manual',
       ignoreResponseError: options.ignoreResponseError,
+      responseType: options.responseType,
       retry: false,
       timeout,
     }))
