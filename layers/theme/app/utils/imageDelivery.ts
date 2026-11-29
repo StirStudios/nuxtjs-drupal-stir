@@ -12,32 +12,6 @@ export const leadImageKey: InjectionKey<() => boolean> = Symbol('stirLeadImage')
 export const sectionHeroMediaKey: InjectionKey<ComputedRef<boolean>> =
   Symbol('stirSectionHeroMedia')
 
-export function versionImageSource(
-  source: string | undefined,
-  revision: string | undefined,
-): string | undefined {
-  const value = source?.trim()
-  const version = revision?.trim()
-
-  if (!value || !version) return value || undefined
-
-  const hashIndex = value.indexOf('#')
-  const hash = hashIndex >= 0 ? value.slice(hashIndex) : ''
-  const sourceWithoutHash = hashIndex >= 0 ? value.slice(0, hashIndex) : value
-  const queryIndex = sourceWithoutHash.indexOf('?')
-  const path = queryIndex >= 0
-    ? sourceWithoutHash.slice(0, queryIndex)
-    : sourceWithoutHash
-  const query = queryIndex >= 0
-    ? sourceWithoutHash.slice(queryIndex + 1)
-    : ''
-  const params = new URLSearchParams(query)
-
-  params.set('v', version)
-
-  return `${path}?${params.toString()}${hash}`
-}
-
 // The media modal's frame: at most 72rem wide, a 1rem gutter each side, and
 // no taller than 80% of the viewport. MediaModal builds its CSS from this.
 export const MODAL_FRAME = { maxWidthPx: 1152, gutterPx: 32, maxHeightShare: 0.8 }

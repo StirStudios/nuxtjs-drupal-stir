@@ -28,7 +28,6 @@ export type DrupalMediaNodeProps = {
   loading?: 'eager' | 'lazy'
   mediaEmbed?: unknown
   mid?: number | string
-  originalRevision?: string
   originalSrc?: string
   link?: string
   rel?: 'noopener'

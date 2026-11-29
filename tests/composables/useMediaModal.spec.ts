@@ -13,8 +13,7 @@ describe('useMediaModal', () => {
       type: 'image',
       mid: '1',
       src: '/small.jpg',
-      originalSrc: '/original.jpg',
-      originalRevision: '1-2-3',
+      originalSrc: '/original.jpg?v=1-2-3',
       deliveryProfile: 'card',
       title: 'Image',
     })
@@ -34,8 +33,7 @@ describe('useMediaModal', () => {
         key: '1',
         type: 'image',
         src: '/small.jpg',
-        originalSrc: '/original.jpg',
-        originalRevision: '1-2-3',
+        originalSrc: '/original.jpg?v=1-2-3',
       },
       {
         key: '2',

@@ -1,6 +1,5 @@
 import { ELEMENT_NODE, parse, renderSync, walkSync } from 'ultrahtml'
 import type { ElementNode, Node } from 'ultrahtml'
-import { versionImageSource } from './imageDelivery'
 
 export interface RichTextImageResolution {
   sizes?: string
@@ -121,12 +120,7 @@ export function optimizeDrupalRichTextImages(
       ])
     }
 
-    const originalSource = attribute(media, 'data-original-src')
-
-    if (!originalSource) return
-
-    const revision = attribute(media, 'data-original-revision')
-    const canonicalSource = versionImageSource(originalSource, revision)
+    const canonicalSource = attribute(media, 'data-original-src')
 
     if (!canonicalSource) return
 

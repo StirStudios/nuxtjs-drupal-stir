@@ -16,7 +16,6 @@ import {
   leadImageKey,
   mediaAspectRatio,
   sectionHeroMediaKey,
-  versionImageSource,
   viewportImageLoadingKey,
   viewportSlot,
 } from '#stir/utils/imageDelivery'
@@ -31,7 +30,6 @@ const props = defineProps<{
   type?: string
   platform?: string
 
-  originalRevision?: string
   originalSrc?: string
   deliverySizes?: string
   // A Media paragraph height key (media.heights) when the box crops the image.
@@ -150,10 +148,7 @@ const providerSizes = computed(() => {
       })
 })
 const drupalOrigin = computed(() => getDrupalOrigin(runtimeConfig.public))
-const providerSource = computed(() => versionImageSource(
-  toDrupalUrl(props.originalSrc || props.src, drupalOrigin.value),
-  props.originalRevision,
-))
+const providerSource = computed(() => toDrupalUrl(props.originalSrc || props.src, drupalOrigin.value))
 // Sites don't depend on @nuxt/image directly, so its generated provider types
 // resolve to nothing there and $img's modifiers parameter becomes `undefined`.
 // Type the modifiers against @nuxt/image itself.

@@ -29,7 +29,6 @@ const props = withDefaults(
 
     width?: number
     height?: number
-    originalRevision?: string
     originalSrc?: string
     deliverySizes?: string
     loading?: 'eager' | 'lazy'
@@ -63,7 +62,6 @@ const props = withDefaults(
     loadMinWidth: undefined,
     width: undefined,
     height: undefined,
-    originalRevision: undefined,
     originalSrc: undefined,
     deliverySizes: undefined,
     loading: 'lazy',
@@ -218,9 +216,6 @@ const previewSrc = computed(() => {
 const staticPosterOriginalSrc = computed(() =>
   isAnimatedPreviewActive.value ? undefined : props.originalSrc,
 )
-const staticPosterOriginalRevision = computed(() =>
-  isAnimatedPreviewActive.value ? undefined : props.originalRevision,
-)
 
 const emit = defineEmits<{
   (e: 'edit-action-select', key: EditActionKey): void
@@ -291,7 +286,6 @@ watch(
     :load-strategy="loadStrategy"
     :loading="loading"
     :mid="mid"
-    :original-revision="originalRevision"
     :original-src="originalSrc"
     :pause-when-hidden="pauseWhenHidden ?? true"
     :poster-src="localVideoSrc ? undefined : src"
@@ -402,7 +396,6 @@ watch(
           :is-hero="false"
           :loading="loading"
           no-wrapper
-          :original-revision="staticPosterOriginalRevision"
           :original-src="staticPosterOriginalSrc"
           :src="previewSrc"
           :width="width"

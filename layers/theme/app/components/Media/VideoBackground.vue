@@ -20,7 +20,6 @@ const props = defineProps<{
   posterSrc?: string
   width?: number
   height?: number
-  originalRevision?: string
   originalSrc?: string
   deliverySizes?: string
   loading?: 'eager' | 'lazy'
@@ -122,7 +121,6 @@ watchEffect(() => {
     :is-hero="isHero"
     :loading="loading"
     no-wrapper
-    :original-revision="originalRevision"
     :original-src="originalSrc"
     :src="posterSrc"
     :width="width"
