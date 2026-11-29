@@ -225,9 +225,11 @@ const stirDrupalProxyOptions = (event: H3Event) => ({
 
 // Only JSON describes a page, and anything else would reach fetchPage() as a
 // string it cannot read and end as a 500. A redirect from the CMS (its vhost
-// redirecting a stray /index.php/ path, say) means no such page: 404. A 2xx
-// that is not JSON (HTML served with a 200) means the CMS or its vhost is
-// misbehaving: 502, so it is reported rather than passing for a missing page.
+// redirecting a stray /index.php/ path, say) means no such page: 404. So does
+// another 2xx format, such as a Views feed at /rss.xml: Drupal has something
+// there, but no page Nuxt can render. HTML served with a 200 means the CMS or
+// its vhost is misbehaving: 502, so it is reported rather than passing for a
+// missing page.
 // A 304 is a cache revalidation, and 4xx and 5xx already take the error path
 // with their own status.
 export const assertStirDrupalPageResponse = (
@@ -246,11 +248,17 @@ export const assertStirDrupalPageResponse = (
     throw createError({ statusCode: 404, statusMessage: 'Page not found' })
   }
 
-  if (/json/i.test(response.headers.get('content-type') ?? '')) return
+  const contentType = response.headers.get('content-type') ?? ''
+
+  if (/json/i.test(contentType)) return
 
   // The CMS's own cache headers are already on the response; a cache must not
   // keep a misbehaving CMS's answer once it recovers.
   event.node?.res?.setHeader('Cache-Control', 'no-store')
+
+  if (contentType && !/html/i.test(contentType)) {
+    throw createError({ statusCode: 404, statusMessage: 'Page not found' })
+  }
 
   throw createError({ statusCode: 502, statusMessage: 'Unexpected response from the CMS' })
 }

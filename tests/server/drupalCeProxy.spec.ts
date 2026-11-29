@@ -110,7 +110,7 @@ describe('Drupal CE proxy boundary', () => {
     expect(proxyRequest).toHaveBeenCalledTimes(1)
   })
 
-  it('turns a CMS redirect into a 404 and an HTML 200 into a 502, not a crash', async () => {
+  it('turns a CMS redirect or a feed into a 404 and an HTML 200 into a 502, not a crash', async () => {
     stubRuntimeConfig()
     vi.mocked(proxyRequest).mockClear()
 
@@ -138,6 +138,11 @@ describe('Drupal CE proxy boundary', () => {
     }))).toThrowError(expect.objectContaining({ statusCode: 502 }))
     expect(responseHeaders.get('cache-control')).toBe('no-store')
 
+    expect(() => onResponse(event, new Response('<rss version="2.0"></rss>', {
+      status: 200,
+      headers: { 'content-type': 'application/rss+xml; charset=utf-8' },
+    }))).toThrowError(expect.objectContaining({ statusCode: 404 }))
+
     expect(() => onResponse(event, new Response('{"title":"Home"}', {
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -164,7 +169,12 @@ describe('Drupal CE proxy boundary', () => {
       expect(() => assertStirDrupalPageResponse(event, response)).toThrowError(expect.objectContaining({ statusCode: 404 }))
     }
 
-    for (const response of [answer(200, 'text/html'), answer(200), answer(204)]) {
+    // Another format (a feed, plain text) is something Nuxt cannot render.
+    for (const response of [answer(200, 'application/rss+xml'), answer(200, 'text/plain')]) {
+      expect(() => assertStirDrupalPageResponse(event, response)).toThrowError(expect.objectContaining({ statusCode: 404 }))
+    }
+
+    for (const response of [answer(200, 'text/html'), answer(204)]) {
       expect(() => assertStirDrupalPageResponse(event, response)).toThrowError(expect.objectContaining({ statusCode: 502 }))
     }
   })
