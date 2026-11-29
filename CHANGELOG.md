@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **A CMS answer Nuxt cannot render is a 404, not a 502.** When a catch-all
+  page's CE request gets a 200 in another format, such as a Drupal Views feed
+  at `/rss.xml` (`application/rss+xml`) or plain text, the visitor gets a 404
+  and nothing is reported. HTML served with a 200, or a 2xx with no body
+  type, is still a reported 502.
+
 - **One send path for every server request to Drupal.** `stirDrupalApiFetch`
   and the CE page/menu proxy now share `sendStirDrupalRequest()`: a GET or HEAD
   with no answer after 3 s is sent once more within the same
