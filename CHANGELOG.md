@@ -13,6 +13,18 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Upcoming-update bar.** The app shell now shows `AppWorkspacePreviewBar`
+  when a visitor sees a Drupal workspace instead of Live: a client who followed
+  a Workspace Preview review link, or an editor working in the update. It names
+  the update and its release date, with **View live site** or **Switch to Live**
+  to leave. New server routes `GET /api/workspace-preview` and
+  `POST /api/workspace-preview/exit` proxy Stir Tools' `stir_workspaces`
+  (contract 1.45.0, `workspace.preview`). Visitors without a Drupal session
+  are answered without a Drupal request, and sites without `stir_workspaces`
+  see nothing. **Consumers:** a site with its own `AppWorkspacePreviewBar` or
+  `server/api/workspace-preview*` replaces the layer's, so remove any
+  proof-of-concept copies when syncing.
+
 - **Removed: image-only versioning.** Stir Tools now versions every public
   file URL with `?v=` (contract 1.44.0), so `originalSrc` arrives versioned and
   the layer no longer combines it with `originalRevision`. **Removed:**

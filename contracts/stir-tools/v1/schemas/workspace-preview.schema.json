@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/workspace-preview.schema.json",
+  "title": "Stir workspace preview state",
+  "description": "Whether the visitor sees an upcoming update (a workspace) instead of Live, from GET /api/workspace-preview. preview: a visitor who followed a review link; editing: an editor who switched into the workspace. POST /api/workspace-preview/exit returns the Live shape. Responses are private, no-store.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active"],
+      "properties": {
+        "active": {"const": false}
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "mode", "label", "publishOn", "expires"],
+      "properties": {
+        "active": {"const": true},
+        "mode": {"enum": ["preview", "editing"]},
+        "label": {"type": "string"},
+        "publishOn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix time the update is scheduled to go live; 0 when not scheduled."
+        },
+        "expires": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix time the review link expires; 0 for editors."
+        }
+      }
+    }
+  ]
+}
