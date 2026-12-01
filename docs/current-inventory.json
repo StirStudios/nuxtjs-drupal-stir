@@ -181,6 +181,7 @@
       "layers/theme/app/components/App/Logo.vue",
       "layers/theme/app/components/App/PageCover.vue",
       "layers/theme/app/components/App/ScrollToTop.vue",
+      "layers/theme/app/components/App/WorkspacePreviewBar.vue",
       "layers/theme/app/components/ButtonModal.vue",
       "layers/theme/app/components/CardGradient.vue",
       "layers/theme/app/components/Content/CompactTagList.vue",
@@ -509,6 +510,8 @@
       "/api/view/:paragraphId",
       "/api/webform/availability",
       "/api/webform/submit",
+      "/api/workspace-preview",
+      "/api/workspace-preview/exit",
       "/llms.txt",
       "/sites/default/files/**"
     ]
@@ -583,6 +586,7 @@
         "layers/theme/app/components/App/Logo.vue",
         "layers/theme/app/components/App/PageCover.vue",
         "layers/theme/app/components/App/ScrollToTop.vue",
+        "layers/theme/app/components/App/WorkspacePreviewBar.vue",
         "layers/theme/app/components/ButtonModal.vue",
         "layers/theme/app/components/CardGradient.vue",
         "layers/theme/app/components/Content/CompactTagList.vue",
@@ -864,21 +868,21 @@
     "removalPolicy": "Search all validation consumers, document a replacement, deprecate for at least one compatible release, and remove only in a major release."
   },
   "counts": {
-    "components": 143,
+    "components": 144,
     "composables": 77,
     "utils": 82,
     "plugins": 13,
     "middleware": 5,
-    "serverRoutes": 34,
+    "serverRoutes": 36,
     "productionDependencies": 36,
     "developmentDependencies": 24,
-    "tests": 278,
+    "tests": 280,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
-      "nuxt": 126,
+      "nuxt": 127,
       "scripts": 7,
-      "server": 39,
+      "server": 40,
       "unit": 12,
       "utils": 77
     }
@@ -1005,6 +1009,7 @@
     "tests/nuxt/runtime/ViewsPagination.nuxt.spec.ts",
     "tests/nuxt/runtime/ViewsSearchField.nuxt.spec.ts",
     "tests/nuxt/runtime/Webform.nuxt.spec.ts",
+    "tests/nuxt/runtime/WorkspacePreviewBar.nuxt.spec.ts",
     "tests/nuxt/runtime/WrapDiv.nuxt.spec.ts",
     "tests/nuxt/runtime/WrapGrid.nuxt.spec.ts",
     "tests/nuxt/runtime/WrapGridAlignment.nuxt.spec.ts",
@@ -1073,6 +1078,7 @@
     "tests/server/webformAvailability.spec.ts",
     "tests/server/webformLimits.spec.ts",
     "tests/server/webformSubmit.spec.ts",
+    "tests/server/workspacePreviewApi.spec.ts",
     "tests/unit/componentOverrides.spec.ts",
     "tests/unit/drupalMediaEditor.spec.ts",
     "tests/unit/editorDragHandle.spec.ts",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.44.0",
+  "contractVersion": "1.45.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -70,6 +70,10 @@
     },
     "seo.sitemap": {
       "providerModules": ["stir_sitemap"],
+      "optional": true
+    },
+    "workspace.preview": {
+      "providerModules": ["stir_workspaces"],
       "optional": true
     }
   },
@@ -205,6 +209,15 @@
       "capability": "seo.sitemap",
       "schema": "schemas/sitemap.schema.json",
       "fixtures": ["fixtures/sitemap.json"]
+    },
+    "workspace.preview": {
+      "capability": "workspace.preview",
+      "schema": "schemas/workspace-preview.schema.json",
+      "fixtures": [
+        "fixtures/workspace-preview-live.json",
+        "fixtures/workspace-preview-preview.json",
+        "fixtures/workspace-preview-editing.json"
+      ]
     }
   }
 }

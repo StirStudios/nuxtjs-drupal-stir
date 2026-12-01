@@ -44,6 +44,7 @@ const clientComponents = computed(() =>
       <NuxtPage />
     </NuxtLayout>
     <template v-if="!embedded">
+      <AppWorkspacePreviewBar />
       <LazyAppScrollToTop v-if="scrollButtonEnabled" />
       <LazyAppIntegrations />
       <ClientOnly v-if="pageCover">
