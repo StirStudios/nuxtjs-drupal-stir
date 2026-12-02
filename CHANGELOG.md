@@ -13,6 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Sidebars from a Drupal menu.** New `useDrupalMenuSections('menu-name')`
+  (and the pure `drupalMenuSections()` in `utils/navigation`) turns a Drupal
+  menu into Nuxt UI `NavigationMenu` sections: top-level `<nolink>` items
+  become headings over their children, each link's icon comes from Stir
+  Tools' menu link Icon, and only the best match for the route is active
+  (its own path and below, the singular detail path such as `/class/...` for
+  `/classes`, and a query when the link has one).
+
 - **Review links on the public site.** New route `/workspace-preview/:id`
   passes a Workspace Preview review link to Drupal, keeps the preview session
   Drupal starts (its cookie covers the site's domain) and lands on the
