@@ -7,6 +7,7 @@ import {
   normalizeInternalMenuPath,
   splitMenuAtMarker,
 } from '../../layers/theme/app/utils/navigation'
+import type { DrupalMenuTreeItem } from '../../layers/theme/app/utils/navigation'
 
 describe('normalizeInternalMenuPath', () => {
   it('returns root path when value is empty or front', () => {
@@ -156,7 +157,7 @@ describe('extractHeaderActions', () => {
 })
 
 describe('drupalMenuSections', () => {
-  const tree = [
+  const tree: DrupalMenuTreeItem[] = [
     { title: 'Dashboard', relative: '/dashboard', options: { icon: 'i-lucide-layout-dashboard' } },
     { title: 'Classes', relative: '/classes' },
     {

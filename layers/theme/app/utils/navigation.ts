@@ -9,6 +9,8 @@ export type DrupalMenuItemLink = {
   uri?: string
   options?: {
     fragment?: string
+    /** Stir Tools menu link icon, e.g. i-lucide-sparkles. */
+    icon?: string
     query?: Record<string, string> | []
   }
 }
@@ -226,7 +228,7 @@ export function drupalMenuSections(
     const to = menuItemTo(entry)
     const item: NavigationMenuItem = {
       label: entry.title ?? '',
-      icon: (entry.options as { icon?: string } | undefined)?.icon,
+      icon: entry.options?.icon,
       to,
       target: entry.external ? entry.options?.attributes?.target || '_blank' : undefined,
     }
