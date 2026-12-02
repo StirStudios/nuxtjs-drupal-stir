@@ -67,7 +67,12 @@ describe('Drupal/Tabs administration menu', () => {
       const panel = document.body.querySelector('[role="dialog"]')
 
       expect(panel?.getAttribute('aria-describedby')).toBeTruthy()
-      expect(panel?.querySelector('h2')?.textContent).toBe('Drupal CMS')
+      const title = panel?.querySelector('h2')
+      const titleText = title?.textContent?.replace(/\s+/g, ' ').trim()
+
+      // Outside production the title names the environment beside a red icon.
+      expect(titleText).toMatch(/^Drupal CMS( \(\w+\))?$/)
+      expect(!!title?.querySelector('.admin-ui-env-icon')).toBe(titleText !== 'Drupal CMS')
       expect(panel?.textContent).toContain('Dashboard')
       expect(panel?.textContent).toContain('Content')
     })

@@ -283,17 +283,19 @@ const resolveAdminMenuLink = (url: string) => {
   return { to, onSelect: getAdminLinkSelectHandler(to) }
 }
 
+// Outside production the bar's first item and the admin menu's title show
+// a red icon and name the environment, since colour alone is not enough.
+// Only admins see this bar, so clients reviewing a development site never
+// see it.
+const environment = String(config.public.environment)
+const environmentName = environment === 'production'
+  ? ''
+  : `${environment.charAt(0).toUpperCase()}${environment.slice(1)}`
+
 const links = computed(() => {
   const dashboard = adminDashboardUrl.value
-  // Outside production the first item's icon turns red, and its name and
-  // tooltip say which environment this is, since colour alone is not enough.
-  // Only admins see this bar, so clients reviewing a development site never
-  // see it.
-  const environment = String(config.public.environment)
-  const environmentName = `${environment.charAt(0).toUpperCase()}${environment.slice(1)}`
-  const markEnvironment = (label: string) => environment === 'production'
-    ? {}
-    : {
+  const markEnvironment = (label: string) => environmentName
+    ? {
         'aria-label': `${label} (${environmentName})`,
         'tooltip': { text: `${label} · ${environmentName}` },
         'ui': {
@@ -301,6 +303,7 @@ const links = computed(() => {
           linkLeadingAvatar: 'admin-ui-env-avatar',
         },
       }
+    : {}
   const drupalCms = {
     label: 'Drupal CMS',
     icon: 'i-lucide-layout-dashboard',
@@ -363,6 +366,7 @@ const links = computed(() => {
   <DrupalAdminMenu
     v-if="hasAdminMenuAccess"
     v-model:open="adminMenuOpen"
+    :environment="environmentName"
     :resolve-link="resolveAdminMenuLink"
     :user-key="currentUserId"
   />

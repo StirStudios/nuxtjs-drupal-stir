@@ -9,6 +9,8 @@ const props = defineProps<{
   userKey: string
   // The editor bar's own link handling: Drupal URL plus return destination.
   resolveLink: (url: string) => ResolvedLink
+  // The environment's name outside production, matching the bar's red icon.
+  environment?: string
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -112,6 +114,17 @@ const items = computed<NavigationMenuItem[]>(() =>
     title="Drupal CMS"
     :ui="panelUi"
   >
+    <template #title>
+      <span class="flex items-center gap-1.5">
+        <UIcon
+          aria-hidden="true"
+          :class="['size-4', environment && 'admin-ui-env-icon']"
+          name="i-lucide-layout-dashboard"
+        />
+        Drupal CMS
+        <span v-if="environment" class="sr-only">({{ environment }})</span>
+      </span>
+    </template>
     <template #body>
       <p v-if="status === 'pending'" class="px-2 text-sm text-muted" role="status">
         Loading the administration menu…
