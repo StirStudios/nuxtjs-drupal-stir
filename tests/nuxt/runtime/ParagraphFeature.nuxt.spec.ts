@@ -1,5 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
+import { updateAppConfig } from '#imports'
 import ParagraphFeature from '../../../layers/theme/app/components/global/Paragraph/Feature.vue'
 
 describe('ParagraphFeature (Nuxt runtime)', () => {
@@ -26,6 +27,24 @@ describe('ParagraphFeature (Nuxt runtime)', () => {
     })
     expect(wrapper.get('h3').text()).toBe('Receive imported goods')
     expect(wrapper.text()).toContain('Confirm the inventory before arrival.')
+  })
+
+  it('passes the theme\'s page-card effects, off by default', async () => {
+    const plain = await mountSuspended(ParagraphFeature, { props: { header: 'Plain' } })
+
+    expect(plain.getComponent({ name: 'UPageCard' }).props()).toMatchObject({
+      spotlight: false,
+      highlight: false,
+    })
+
+    updateAppConfig({ stirTheme: { feature: { spotlight: true, highlight: true } } })
+    const lit = await mountSuspended(ParagraphFeature, { props: { header: 'Lit' } })
+
+    expect(lit.getComponent({ name: 'UPageCard' }).props()).toMatchObject({
+      spotlight: true,
+      highlight: true,
+    })
+    updateAppConfig({ stirTheme: { feature: { spotlight: false, highlight: false } } })
   })
 
   it('supports a non-linked feature', async () => {

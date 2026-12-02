@@ -1,3 +1,4 @@
+import type { PageCardProps } from '@nuxt/ui'
 import type { UiFieldVariantName } from '../../../foundation/app/types/ui'
 import type { RouteHeroDefinition, RouteHeroVariant } from './RouteHero'
 
@@ -437,6 +438,15 @@ type StirThemeCardConfig = {
   defaultGradient?: string
 } & LooseRecord
 
+/**
+ * Nuxt UI page-card effects for every Feature card: `spotlight` lights the
+ * border under the pointer, `highlight` draws a coloured border. Off by default.
+ */
+type StirThemeFeatureConfig = Pick<
+  PageCardProps,
+  'spotlight' | 'spotlightColor' | 'highlight' | 'highlightColor'
+>
+
 type StirThemeScrollButtonConfig = {
   enabled?: boolean
   base?: ClassValue
@@ -631,6 +641,7 @@ type StirThemeConfig = {
   webform?: StirThemeWebformConfig
   turnstile?: StirThemeTurnstileConfig
   card?: StirThemeCardConfig
+  feature?: StirThemeFeatureConfig
   gradients?: Record<string, ClassValue>
   animations?: StirThemeAnimationsConfig
   pageTransition?: StirThemePageTransitionConfig
@@ -709,6 +720,7 @@ type ResolvedStirThemeConfig = StirThemeConfig & {
   webform: ResolvedStirThemeWebformConfig
   turnstile: StirThemeTurnstileConfig
   card: ResolvedStirThemeCardConfig
+  feature: StirThemeFeatureConfig
   gradients: Record<string, ClassValue>
   animations: StirThemeAnimationsConfig
   pageTransition: StirThemePageTransitionConfig & {
