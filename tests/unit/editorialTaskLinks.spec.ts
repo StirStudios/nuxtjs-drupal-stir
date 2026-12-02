@@ -60,7 +60,7 @@ describe('adminLinkIcon', () => {
     ['https://cms.example.com/node/42/edit', 'i-lucide-square-pen'],
     ['/node/42/delete', 'i-lucide-trash'],
     ['/node/42/revisions/', 'i-lucide-history'],
-    ['/ce-api/about', 'i-lucide-braces'],
+    ['/ce-api/about', 'i-lucide-code-xml'],
     ['/user/logout?token=abc', 'i-lucide-log-out'],
     ['/user/login', 'i-lucide-log-in'],
     ['/user/7', 'i-lucide-circle-user'],

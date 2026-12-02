@@ -29,7 +29,8 @@ const panelUi = {
 }
 const menuUi = {
   link: 'admin-ui-nav-link text-sm font-normal',
-  linkLeadingIcon: 'text-current',
+  linkLeadingIcon: 'size-4 text-current',
+  linkTrailingIcon: 'size-4',
   childList: 'ms-4',
   childLink: 'admin-ui-nav-child-link',
 }

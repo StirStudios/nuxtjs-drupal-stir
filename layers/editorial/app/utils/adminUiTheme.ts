@@ -16,7 +16,7 @@ export type EditorialTaskLink = {
 // labels, does not change with the site language. Suffix matches also cover
 // language-prefixed paths such as /fr/node/1/edit.
 const ADMIN_LINK_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/(?:^|\/)ce-api(?:\/|$)/, 'i-lucide-braces'],
+  [/(?:^|\/)ce-api(?:\/|$)/, 'i-lucide-code-xml'],
   [/\/edit$/, 'i-lucide-square-pen'],
   [/\/delete$/, 'i-lucide-trash'],
   [/\/revisions$/, 'i-lucide-history'],
@@ -73,9 +73,9 @@ export const adminUiTheme = {
     link: 'admin-ui-nav-link before:bg-transparent text-sm font-normal',
     linkLabel: 'sr-only md:not-sr-only md:block',
     linkLeadingIcon:
-      'text-current group-hover:text-current group-data-[state=open]:text-current',
+      'size-4 text-current group-hover:text-current group-data-[state=open]:text-current',
     linkTrailingIcon:
-      'text-current group-hover:text-current group-data-[state=open]:text-current transition-transform duration-200',
+      'size-4 text-current group-hover:text-current group-data-[state=open]:text-current transition-transform duration-200',
     viewport:
       'relative overflow-hidden rounded-md admin-ui-nav-surface shadow-md',
     content: 'rounded-md admin-ui-nav-surface p-1',
