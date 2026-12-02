@@ -23,7 +23,7 @@ const panelUi = {
   overlay: 'admin-ui-modal-overlay',
   content: 'admin-ui admin-ui-scope admin-ui-modal admin-ui-panel max-w-64 sm:max-w-64 border-y-0 border-s-0',
   header: 'min-h-0 px-4 py-3 sm:px-4',
-  title: 'admin-ui-modal-title',
+  title: 'admin-ui-modal-title admin-ui-menu-title',
   description: 'sr-only',
   body: 'p-2 sm:p-2',
   // Centred on the compact header's title line.
