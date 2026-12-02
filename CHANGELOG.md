@@ -17,7 +17,7 @@ untouched do not need one.
   the upcoming-update bar now look the same on every site. They follow the
   editor's system light or dark setting instead of the site's colour mode, use
   the system font, and keep their own hover colours when a site styles
-  `button:hover`. The admin menu opens at 18rem. The `app-admin-tabs-font`
+  `button:hover`. The admin bar is 3rem tall and the admin menu opens at 16rem. The `app-admin-tabs-font`
   class is removed; a site that used it should drop it.
 
 - **Sidebars from a Drupal menu.** New `useDrupalMenuSections('menu-name')`
