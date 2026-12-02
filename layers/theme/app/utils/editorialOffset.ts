@@ -7,8 +7,8 @@
  */
 export const STIR_EDITORIAL_OFFSET_VAR = '--stir-editorial-offset'
 
-/** The value the tabs bar publishes while it is on screen. */
-export const STIR_EDITORIAL_OFFSET = '3.1rem'
+/** The tabs bar's height, published while it is on screen; the bar takes its height from it too. */
+export const STIR_EDITORIAL_OFFSET = '3rem'
 
 /**
  * Extra scrolling allowed before the header reacts while the bar is shown.
