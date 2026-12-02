@@ -67,7 +67,7 @@ export function withUnpublishedTask(
 
 export const adminUiTheme = {
   navigationMenu: {
-    root: 'admin-ui admin-ui-scope admin-ui-nav-root sticky top-0 z-60 h-12 w-full px-4',
+    root: 'admin-ui admin-ui-scope admin-ui-nav-root sticky top-0 z-60 h-(--stir-editorial-offset) w-full px-4',
     list: 'isolate',
     item: 'relative',
     link: 'admin-ui-nav-link before:bg-transparent text-sm font-normal',

@@ -1038,6 +1038,20 @@ These `stirTheme.card` values apply to Layout cards. Standard Text cards use
 Nuxt UI's semantic card tokens and therefore follow the surrounding color mode
 and the project's global `ui.card` overrides.
 
+### ✨ Feature card effects
+
+```ts
+feature: {
+  spotlight: true, // lights the border under the pointer
+  highlight: true, // coloured border
+  highlightColor: 'primary',
+},
+```
+
+`stirTheme.feature` passes Nuxt UI's page-card `spotlight`, `spotlightColor`,
+`highlight` and `highlightColor` to every Feature card. Both are off by
+default. Spotlight follows a mouse pointer only, so it is decoration.
+
 ### 🖼️ Carousel (StirTheme)
 
 ```ts

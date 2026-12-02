@@ -342,6 +342,9 @@ export default defineAppConfig({
       defaultGradient: '1',
     },
 
+    // Nuxt UI page-card effects for Feature cards, e.g. { spotlight: true }.
+    feature: {},
+
     gradients: {
       1: 'bg-linear-to-tr from-[#f35b0f] to-[#6b4ef2]',
       2: 'bg-linear-to-r from-[#fde047] via-[#facc15] to-[#2563eb]',

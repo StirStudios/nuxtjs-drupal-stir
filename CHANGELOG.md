@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Feature card effects.** New `stirTheme.feature` app config passes Nuxt
+  UI's page-card `spotlight` and `highlight` (and their colours) to every
+  Feature card. Off by default, so nothing changes until a site sets it.
+
 - **Nuxt DevTools off.** Nuxt 4.7 no longer bundles DevTools and showed an
   install prompt in dev; the layer now sets `devtools.enabled: false`. A site
   that wants DevTools installs `@nuxt/devtools` and sets it back to `true`.

@@ -31,6 +31,7 @@ const linkData = computed(() => resolveDrupalLink(props.link))
 const hasAction = computed(() => !!linkData.value.url && !!linkData.value.title)
 const cardLink = computed(() => hasAction.value ? undefined : linkData.value.url)
 const cardVariant = computed(() => resolveUiPageCardVariant(props.cardVariant))
+const cardEffects = useAppConfig().stirTheme.feature
 </script>
 
 <template>
@@ -45,6 +46,7 @@ const cardVariant = computed(() => resolveUiPageCardVariant(props.cardVariant))
         :target="cardLink && linkData.external ? '_blank' : undefined"
         :to="cardLink"
         :variant="cardVariant"
+        v-bind="cardEffects"
       >
         <template v-if="header?.trim()" #title>
           <component :is="headingTag">
