@@ -513,7 +513,8 @@
       "/api/workspace-preview",
       "/api/workspace-preview/exit",
       "/llms.txt",
-      "/sites/default/files/**"
+      "/sites/default/files/**",
+      "/workspace-preview/:id"
     ]
   },
   "publicApiSurface": {
@@ -873,16 +874,16 @@
     "utils": 82,
     "plugins": 13,
     "middleware": 5,
-    "serverRoutes": 36,
+    "serverRoutes": 37,
     "productionDependencies": 36,
     "developmentDependencies": 24,
-    "tests": 280,
+    "tests": 281,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
       "nuxt": 127,
       "scripts": 7,
-      "server": 40,
+      "server": 41,
       "unit": 12,
       "utils": 77
     }
@@ -1079,6 +1080,7 @@
     "tests/server/webformLimits.spec.ts",
     "tests/server/webformSubmit.spec.ts",
     "tests/server/workspacePreviewApi.spec.ts",
+    "tests/server/workspacePreviewLinkRoute.spec.ts",
     "tests/unit/componentOverrides.spec.ts",
     "tests/unit/drupalMediaEditor.spec.ts",
     "tests/unit/editorDragHandle.spec.ts",

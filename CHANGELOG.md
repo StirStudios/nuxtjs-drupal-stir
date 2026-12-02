@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Review links on the public site.** New route `/workspace-preview/:id`
+  passes a Workspace Preview review link to Drupal, keeps the preview session
+  Drupal starts (its cookie covers the site's domain) and lands on the
+  previewed page here, instead of on the CMS. Pairs with Stir Tools
+  `stir_workspaces`, which now gives review links the front-end address.
+
 - **Text paragraph Surface classes style the whole box.** A Text paragraph's
   Surface class now goes on the Nuxt UI card root for a card surface, and on
   the `.paragraph-text` wrapper otherwise, so the eyebrow sits inside the
