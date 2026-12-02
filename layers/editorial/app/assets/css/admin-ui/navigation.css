@@ -67,7 +67,7 @@
   background-color: var(--admin-bg);
 }
 
-.admin-ui-nav-link {
+.admin-ui-scope .admin-ui-nav-link {
   color: var(--admin-text-muted);
 
   &:hover {
@@ -105,7 +105,7 @@
   }
 }
 
-.admin-ui-nav-child-link {
+.admin-ui-scope .admin-ui-nav-child-link {
   @apply p-2 text-sm;
   color: var(--admin-text-muted);
 

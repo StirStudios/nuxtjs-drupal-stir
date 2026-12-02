@@ -2,96 +2,6 @@ import type { ThemeProps } from '@nuxt/ui/components/Theme.vue'
 
 type AdminUiProps = NonNullable<ThemeProps['props']>
 
-type AdminUiTheme = {
-  navigationMenu: {
-    root: string
-    list: string
-    item: string
-    link: string
-    linkLabel: string
-    linkLeadingIcon: string
-    linkTrailingIcon: string
-    viewport: string
-    content: string
-    childList: string
-    childItem: string
-    childLink: string
-    childLinkIcon: string
-    childLinkLabel: string
-  }
-  button: {
-    base: string
-    leadingIcon: string
-    trailingIcon: string
-  }
-  card: {
-    header: string
-    body: string
-    footer: string
-  }
-  formField: {
-    container: string
-    label: string
-    description: string
-  }
-  fieldGroup: {
-    base: string
-  }
-  tooltip: {
-    content: string
-    arrow: string
-    text: string
-  }
-  popover: {
-    content: string
-    arrow: string
-  }
-  select: {
-    base: string
-    value: string
-    placeholder: string
-    content: string
-  }
-  selectMenu: {
-    base: string
-    value: string
-    placeholder: string
-    content: string
-  }
-  switch: {
-    base: string
-    thumb: string
-  }
-  modal: {
-    overlay: string
-    content: string
-    title: string
-  }
-  skeleton: {
-    base: string
-  }
-  editor: {
-    root: string
-    content?: string
-    base?: string
-  }
-  editorToolbar: {
-    root?: string
-    base?: string
-    group?: string
-    separator: string
-  }
-  separator: {
-    root?: string
-    border: string
-    container?: string
-    icon?: string
-    avatar?: string
-    avatarSize?: string
-    label?: string
-  }
-}
-
 export type EditorialTaskLink = {
   label: string
   to: string
@@ -157,21 +67,21 @@ export function withUnpublishedTask(
 
 export const adminUiTheme = {
   navigationMenu: {
-    root: 'admin-ui admin-ui-scope admin-ui-nav-root app-admin-tabs-font sticky top-0 z-60 h-[3.5rem] w-full p-4',
+    root: 'admin-ui admin-ui-scope admin-ui-nav-root sticky top-0 z-60 h-[3.5rem] w-full p-4',
     list: 'isolate',
     item: 'relative',
-    link: 'app-admin-tabs-font admin-ui-nav-link before:bg-transparent text-sm font-medium dark:before:bg-transparent',
+    link: 'admin-ui-nav-link before:bg-transparent text-sm font-medium',
     linkLabel: 'sr-only md:not-sr-only md:block',
     linkLeadingIcon:
       'text-current group-hover:text-current group-data-[state=open]:text-current',
     linkTrailingIcon:
       'text-current group-hover:text-current group-data-[state=open]:text-current transition-transform duration-200',
     viewport:
-      'app-admin-tabs-font relative overflow-hidden rounded-md admin-ui-nav-surface shadow-md',
-    content: 'app-admin-tabs-font rounded-md admin-ui-nav-surface p-1',
+      'relative overflow-hidden rounded-md admin-ui-nav-surface shadow-md',
+    content: 'rounded-md admin-ui-nav-surface p-1',
     childList: 'space-y-0.5 ms-0 border-0',
     childItem: '',
-    childLink: 'app-admin-tabs-font admin-ui-nav-child-link',
+    childLink: 'admin-ui-nav-child-link',
     childLinkIcon:
       'text-current group-hover:text-current group-aria-[current=page]:text-current',
     childLinkLabel: 'truncate',
@@ -236,7 +146,7 @@ export const adminUiTheme = {
   separator: {
     border: 'bg-[var(--admin-border)]',
   },
-} as const satisfies AdminUiTheme
+} as const
 
 export const adminUiProps = {
   button: {

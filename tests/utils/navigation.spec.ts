@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  drupalMenuSections,
   extractHeaderActions,
   mapDrupalMenuItem,
   menuItemTo,
   normalizeInternalMenuPath,
   splitMenuAtMarker,
 } from '../../layers/theme/app/utils/navigation'
+import type { DrupalMenuTreeItem } from '../../layers/theme/app/utils/navigation'
 
 describe('normalizeInternalMenuPath', () => {
   it('returns root path when value is empty or front', () => {
@@ -151,5 +153,45 @@ describe('extractHeaderActions', () => {
 
     expect(result.actions.map(action => action.item.label)).toEqual(['Classes'])
     expect(result.items).toHaveLength(3)
+  })
+})
+
+describe('drupalMenuSections', () => {
+  const tree: DrupalMenuTreeItem[] = [
+    { title: 'Dashboard', relative: '/dashboard', options: { icon: 'i-lucide-layout-dashboard' } },
+    { title: 'Classes', relative: '/classes' },
+    {
+      title: 'Subscriber Features',
+      children: [
+        { title: 'Classes for you', relative: '/my-classes' },
+        { title: 'My Classes', relative: '/my-classes', options: { query: { view: 'saved' } } },
+      ],
+    },
+  ]
+  const active = (path: string, query = {}) => drupalMenuSections(tree, { path, query })
+    .flat()
+    .filter(item => item.active)
+    .map(item => item.label)
+
+  it('groups links under nolink headings, keeping icons', () => {
+    const sections = drupalMenuSections(tree, { path: '/' })
+
+    expect(sections).toHaveLength(2)
+    expect(sections[0]![0]).toMatchObject({ label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/dashboard' })
+    expect(sections[1]![0]).toEqual({ label: 'Subscriber Features', type: 'label' })
+    expect(sections[1]!.map(item => item.label)).toEqual(['Subscriber Features', 'Classes for you', 'My Classes'])
+    expect(sections[1]![2]!.to).toBe('/my-classes?view=saved')
+  })
+
+  it('marks the link for the page, its children and singular detail pages', () => {
+    expect(active('/classes')).toEqual(['Classes'])
+    expect(active('/class/jazz-101')).toEqual(['Classes'])
+    expect(active('/dashboard')).toEqual(['Dashboard'])
+    expect(active('/pricing')).toEqual([])
+  })
+
+  it('prefers the link whose query matches', () => {
+    expect(active('/my-classes')).toEqual(['Classes for you'])
+    expect(active('/my-classes', { view: 'saved' })).toEqual(['My Classes'])
   })
 })

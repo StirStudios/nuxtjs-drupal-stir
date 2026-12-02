@@ -9,6 +9,9 @@ export type DrupalMenuItemLink = {
   uri?: string
   options?: {
     fragment?: string
+    /** Stir Tools menu link icon, e.g. i-lucide-sparkles. */
+    icon?: string
+    query?: Record<string, string> | []
   }
 }
 
@@ -66,7 +69,18 @@ export function menuItemTo(item: DrupalMenuItemLink): string {
     return withFragment(value, item.options?.fragment)
   }
 
-  return normalizeInternalMenuPath(value, item.options?.fragment)
+  return normalizeInternalMenuPath(withQuery(value, item.options?.query), item.options?.fragment)
+}
+
+// Drupal keeps a menu link's query in its options, not its path.
+function withQuery(path: string, query?: Record<string, string> | []): string {
+  const params = new URLSearchParams(Array.isArray(query) ? [] : Object.entries(query ?? {}))
+
+  if (!params.size || path.includes('?')) return path
+
+  const [base = '', fragment] = path.split('#', 2)
+
+  return `${base}?${params}${fragment ? `#${fragment}` : ''}`
 }
 
 function menuChildren(item: DrupalMenuTreeItem): DrupalMenuTreeItem[] {
@@ -166,4 +180,83 @@ export function extractHeaderActions(
     items: taken.size ? items.filter(item => !taken.has(item)) : items,
     actions,
   }
+}
+
+export type DrupalMenuSectionsOptions = {
+  path: string
+  query?: Record<string, unknown>
+}
+
+function isMenuHeading(item: DrupalMenuTreeItem): boolean {
+  const uri = String(item.uri ?? '')
+
+  return uri === 'route:<nolink>' || uri === 'route:<none>' || (!uri && !item.relative && !item.alias)
+}
+
+// A link is active on its own path and below it, and on the singular form of
+// a listing path (/articles also covers /article/...). A link with a query
+// needs that query to match.
+function menuLinkMatches(to: string, { path, query = {} }: DrupalMenuSectionsOptions): number {
+  const [base = '', search = ''] = to.split('#', 1)[0]!.split('?', 2)
+  const params = new URLSearchParams(search)
+  const prefixes = [base, base.replace(/s$/, ''), base.replace(/es$/, '')].filter(prefix => prefix && prefix !== '/')
+  const onPath = path === base || prefixes.some(prefix => path.startsWith(`${prefix}/`))
+
+  if (!onPath) return -1
+  for (const [key, value] of params) {
+    if (String(query[key] ?? '') !== value) return -1
+  }
+
+  return [...params.keys()].length
+}
+
+/**
+ * Turns a Drupal menu into Nuxt UI navigation sections.
+ *
+ * Top-level items without a link (<nolink>) are section headings, with their
+ * children as the section's links; top-level links before the first heading
+ * form the first section. A link's icon comes from its options (Stir Tools'
+ * menu link Icon). Only the best match for the current route is active.
+ */
+export function drupalMenuSections(
+  tree: DrupalMenuTreeItem[],
+  route: DrupalMenuSectionsOptions,
+): NavigationMenuItem[][] {
+  const sections: NavigationMenuItem[][] = []
+  const links: { item: NavigationMenuItem, score: number }[] = []
+  const toLink = (entry: DrupalMenuTreeItem): NavigationMenuItem => {
+    const to = menuItemTo(entry)
+    const item: NavigationMenuItem = {
+      label: entry.title ?? '',
+      icon: entry.options?.icon,
+      to,
+      target: entry.external ? entry.options?.attributes?.target || '_blank' : undefined,
+    }
+
+    links.push({ item, score: menuLinkMatches(to, route) })
+    return item
+  }
+
+  for (const entry of tree) {
+    if (isMenuHeading(entry)) {
+      sections.push([
+        { label: entry.title ?? '', type: 'label' },
+        ...menuChildren(entry).map(toLink),
+      ])
+    }
+    else if (sections.length === 0 || sections.at(-1)![0]?.type === 'label') {
+      sections.push([toLink(entry)])
+    }
+    else {
+      sections.at(-1)!.push(toLink(entry))
+    }
+  }
+
+  const best = Math.max(-1, ...links.map(link => link.score))
+
+  for (const link of links) {
+    link.item.active = best > -1 && link.score === best
+  }
+
+  return sections
 }

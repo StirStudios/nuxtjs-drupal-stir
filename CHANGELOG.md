@@ -13,6 +13,21 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Neutral admin chrome.** The admin bar, Drupal admin menu, quick edit and
+  the upcoming-update bar now look the same on every site. They follow the
+  editor's system light or dark setting instead of the site's colour mode, use
+  the system font, and keep their own hover colours when a site styles
+  `button:hover`. The admin menu opens at 18rem. The `app-admin-tabs-font`
+  class is removed; a site that used it should drop it.
+
+- **Sidebars from a Drupal menu.** New `useDrupalMenuSections('menu-name')`
+  (and the pure `drupalMenuSections()` in `utils/navigation`) turns a Drupal
+  menu into Nuxt UI `NavigationMenu` sections: top-level `<nolink>` items
+  become headings over their children, each link's icon comes from Stir
+  Tools' menu link Icon, and only the best match for the route is active
+  (its own path and below, the singular detail path such as `/class/...` for
+  `/classes`, and a query when the link has one).
+
 - **Review links on the public site.** New route `/workspace-preview/:id`
   passes a Workspace Preview review link to Drupal, keeps the preview session
   Drupal starts (its cookie covers the site's domain) and lands on the
