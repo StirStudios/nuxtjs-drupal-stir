@@ -208,8 +208,6 @@ const revealStableFullPage = async (page) => {
 }
 const analyzePage = (page, includeSelector) => {
   const builder = new AxeBuilder({ page })
-    .exclude('nuxt-devtools-frame')
-    .exclude('.nuxt-devtools-label')
     .withTags(accessibilityTags)
 
   if (includeSelector) builder.include(includeSelector)

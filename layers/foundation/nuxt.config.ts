@@ -159,8 +159,9 @@ export default defineNuxtConfig({
     },
   },
 
+  // Nuxt no longer bundles DevTools, and the fleet does not use it.
   devtools: {
-    enabled: isDevelopment,
+    enabled: false,
   },
 
   experimental: {
