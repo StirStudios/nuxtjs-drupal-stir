@@ -1,8 +1,8 @@
 // @vitest-environment nuxt
 import { describe, expect, it, vi } from 'vitest'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { useNuxtApp, useState } from '#imports'
-import DrupalTabs from '../../../layers/editorial/app/components/Drupal/Tabs.vue'
+import { mountDrupalTabs } from './mountDrupalTabs'
 
 const sections = [
   { title: 'Dashboard', url: '/admin/dashboard', description: '', children: [] },
@@ -29,7 +29,7 @@ const mountBar = async (pageKey: string, capabilities: Record<string, boolean>) 
   }
   useState<string>('stir-page-current-key').value = pageKey
 
-  return mountSuspended(DrupalTabs)
+  return mountDrupalTabs()
 }
 
 const drupalCms = (bar: Awaited<ReturnType<typeof mountBar>>) =>

@@ -1,8 +1,8 @@
 // @vitest-environment nuxt
 import { describe, expect, it, vi } from 'vitest'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { refreshNuxtData, useNuxtApp, useRouter, useState, watch } from '#imports'
-import DrupalTabs from '../../../layers/editorial/app/components/Drupal/Tabs.vue'
+import { mountDrupalTabs } from './mountDrupalTabs'
 
 describe('Drupal/Tabs account menu', () => {
   it('keeps the menu while another bar mounts or the menu refreshes', async () => {
@@ -21,7 +21,7 @@ describe('Drupal/Tabs account menu', () => {
     }
     useState<string>('stir-page-current-key').value = 'page-account-menu-proxy'
 
-    const first = await mountSuspended(DrupalTabs)
+    const first = await mountDrupalTabs()
 
     await vi.waitFor(() => expect(nuxtApp.payload.data[menuKey]).toHaveLength(2))
 
@@ -31,7 +31,7 @@ describe('Drupal/Tabs account menu', () => {
 
     // A second bar, such as one in a layout Nuxt builds during navigation,
     // and a data refresh must both reuse the menu in hand, never reset it.
-    const second = await mountSuspended(DrupalTabs)
+    const second = await mountDrupalTabs()
 
     await refreshNuxtData(menuKey)
     stop()
@@ -56,7 +56,7 @@ describe('Drupal/Tabs account menu', () => {
     }
     useState<string>('stir-page-current-key').value = 'page-account-menu-anon'
 
-    const wrapper = await mountSuspended(DrupalTabs)
+    const wrapper = await mountDrupalTabs()
 
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(requests).not.toHaveBeenCalled()
@@ -83,7 +83,7 @@ describe('Drupal/Tabs account menu', () => {
     }
     useState<string>('stir-page-current-key').value = 'page-account-menu-retry'
 
-    const wrapper = await mountSuspended(DrupalTabs)
+    const wrapper = await mountDrupalTabs()
 
     await vi.waitFor(() => expect(requests).toHaveBeenCalledTimes(1))
     await useRouter().push('/account-menu-retry')

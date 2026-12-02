@@ -1,8 +1,8 @@
 // @vitest-environment nuxt
 import { describe, expect, it } from 'vitest'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { useNuxtApp, useRuntimeConfig, useState } from '#imports'
-import DrupalTabs from '../../../layers/editorial/app/components/Drupal/Tabs.vue'
+import { mountDrupalTabs } from './mountDrupalTabs'
 
 describe('Drupal/Tabs environment mark', () => {
   it.each([
@@ -19,7 +19,7 @@ describe('Drupal/Tabs environment mark', () => {
     useState<string>('stir-page-current-key').value = 'page-environment-badge'
     useRuntimeConfig().public.environment = environment
 
-    const bar = await mountSuspended(DrupalTabs)
+    const bar = await mountDrupalTabs()
 
     // Without a dashboard link the account item leads the bar and carries it.
     const marked = bar.find('[aria-label="Editor (' + label + ')"]')
