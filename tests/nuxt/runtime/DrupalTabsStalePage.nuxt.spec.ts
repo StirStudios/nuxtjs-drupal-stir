@@ -1,9 +1,9 @@
 // @vitest-environment nuxt
 import { describe, expect, it, vi } from 'vitest'
-import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { Router } from 'vue-router'
 import { ref, useNuxtApp, useRouter, useState } from '#imports'
-import DrupalTabs from '../../../layers/editorial/app/components/Drupal/Tabs.vue'
+import { mountDrupalTabs } from './mountDrupalTabs'
 
 const authSession = vi.hoisted(() => ({ current: null as unknown }))
 
@@ -33,7 +33,7 @@ describe('Drupal/Tabs page tasks', () => {
 
   it('shows them on a Drupal page', async () => {
     lastNode()
-    const bar = await mountSuspended(DrupalTabs, { route: '/classes/a-class' })
+    const bar = await mountDrupalTabs({ route: '/classes/a-class' })
 
     expect(bar.find('a[href*="/node/1/edit"]').exists()).toBe(true)
     expect(bar.text()).toContain('Revisions')
@@ -46,7 +46,7 @@ describe('Drupal/Tabs page tasks', () => {
     // A page the site builds in Nuxt, like /instructors.
     // staticRoutes drops addRoute from the router type; this test env allows it.
     ;(useRouter() as unknown as Router).addRoute({ path: '/instructors', name: 'instructors', component: { render: () => null } })
-    const bar = await mountSuspended(DrupalTabs, { route: '/instructors' })
+    const bar = await mountDrupalTabs({ route: '/instructors' })
 
     expect(useRoute().meta.drupalPage).not.toBe(true)
     expect(bar.find('a[href*="/node/1/edit"]').exists()).toBe(false)
@@ -68,7 +68,7 @@ describe('Drupal/Tabs page tasks', () => {
       fetchSession: async () => {},
     }
     ;(useRouter() as unknown as Router).addRoute({ path: '/courses', name: 'courses', component: { render: () => null } })
-    const bar = await mountSuspended(DrupalTabs, { route: '/courses' })
+    const bar = await mountDrupalTabs({ route: '/courses' })
 
     expect(bar.text()).toContain('Session Editor')
     expect(bar.text()).not.toContain('Account')

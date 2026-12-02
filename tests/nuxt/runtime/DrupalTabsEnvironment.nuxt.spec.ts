@@ -1,10 +1,10 @@
 // @vitest-environment nuxt
 import { describe, expect, it } from 'vitest'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { useNuxtApp, useRuntimeConfig, useState } from '#imports'
-import DrupalTabs from '../../../layers/editorial/app/components/Drupal/Tabs.vue'
+import { mountDrupalTabs } from './mountDrupalTabs'
 
-describe('Drupal/Tabs environment badge', () => {
+describe('Drupal/Tabs environment mark', () => {
   it.each([
     ['development', 'Development'],
     ['local', 'Local'],
@@ -19,16 +19,18 @@ describe('Drupal/Tabs environment badge', () => {
     useState<string>('stir-page-current-key').value = 'page-environment-badge'
     useRuntimeConfig().public.environment = environment
 
-    const bar = await mountSuspended(DrupalTabs)
+    const bar = await mountDrupalTabs()
+
+    // Without a dashboard link the account item leads the bar and carries it.
+    const marked = bar.find('[aria-label="Editor (' + label + ')"]')
 
     if (label) {
-      expect(bar.text()).toContain(label)
-      expect(bar.text()).not.toMatch(/\bsite\b/i)
-      // The theme's error colour, at a shade that keeps 4.5:1 for white text.
-      expect(bar.find('.bg-error-700').text()).toBe(label)
+      expect(marked.exists()).toBe(true)
+      expect(marked.find('.admin-ui-env-icon').exists()).toBe(true)
     }
     else {
-      expect(bar.find('.bg-error-700').exists()).toBe(false)
+      expect(bar.find('.admin-ui-env-icon').exists()).toBe(false)
+      expect(bar.find('[aria-label^="Editor ("]').exists()).toBe(false)
     }
     bar.unmount()
   })

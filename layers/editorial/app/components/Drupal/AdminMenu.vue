@@ -29,7 +29,8 @@ const panelUi = {
 }
 const menuUi = {
   link: 'admin-ui-nav-link text-sm font-normal',
-  linkLeadingIcon: 'text-current',
+  linkLeadingIcon: 'size-4 text-current',
+  linkTrailingIcon: 'size-4',
   childList: 'ms-4',
   childLink: 'admin-ui-nav-child-link',
 }
@@ -104,6 +105,7 @@ const items = computed<NavigationMenuItem[]>(() =>
 <template>
   <USlideover
     v-model:open="open"
+    :close="{ ui: { leadingIcon: 'size-4' } }"
     :content="content"
     description="Drupal's administration sections. Each link opens in Drupal."
     side="left"
