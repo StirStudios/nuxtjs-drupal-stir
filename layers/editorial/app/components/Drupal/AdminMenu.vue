@@ -105,6 +105,7 @@ const items = computed<NavigationMenuItem[]>(() =>
 <template>
   <USlideover
     v-model:open="open"
+    :close="{ ui: { leadingIcon: 'size-4' } }"
     :content="content"
     description="Drupal's administration sections. Each link opens in Drupal."
     side="left"
