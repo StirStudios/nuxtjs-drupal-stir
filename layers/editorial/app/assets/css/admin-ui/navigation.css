@@ -123,3 +123,20 @@
     color: var(--admin-accent-text);
   }
 }
+
+/* Marks a non-production environment on the bar's first item. */
+.admin-ui-scope {
+  --admin-env: #dc2626;
+
+  @media (prefers-color-scheme: dark) {
+    --admin-env: #f87171;
+  }
+
+  .admin-ui-env-icon {
+    color: var(--admin-env);
+  }
+
+  .admin-ui-env-avatar {
+    box-shadow: 0 0 0 2px var(--admin-env);
+  }
+}

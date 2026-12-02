@@ -285,25 +285,27 @@ const resolveAdminMenuLink = (url: string) => {
 
 const links = computed(() => {
   const dashboard = adminDashboardUrl.value
-  // Outside production, editors see which environment they are editing next
-  // to Drupal CMS, or their name when there is no dashboard link. Only admins
-  // see this bar, so clients reviewing a development site never see it.
+  // Outside production the first item's icon turns red, and its name and
+  // tooltip say which environment this is, since colour alone is not enough.
+  // Only admins see this bar, so clients reviewing a development site never
+  // see it.
   const environment = String(config.public.environment)
-  const badge = environment === 'production'
-    ? undefined
+  const environmentName = `${environment.charAt(0).toUpperCase()}${environment.slice(1)}`
+  const markEnvironment = (label: string) => environment === 'production'
+    ? {}
     : {
-        label: `${environment.charAt(0).toUpperCase()}${environment.slice(1)}`,
-        color: 'error' as const,
-        variant: 'solid' as const,
-        // The theme's error colour at the 700 shade keeps the small white text
-        // above 4.5:1; with the default red it matches stir_env's Drupal bar.
-        class: 'bg-error-700 text-white',
+        'aria-label': `${label} (${environmentName})`,
+        'tooltip': { text: `${label} · ${environmentName}` },
+        'ui': {
+          linkLeadingIcon: 'admin-ui-env-icon',
+          linkLeadingAvatar: 'admin-ui-env-avatar',
+        },
       }
   const drupalCms = {
     label: 'Drupal CMS',
     icon: 'i-lucide-layout-dashboard',
-    badge,
     tooltip: isCompactTabs.value,
+    ...markEnvironment('Drupal CMS'),
   }
   // Accounts Drupal serves its administration menu get the menu, which leads
   // with the dashboard; others get the dashboard Drupal allows, or no item.
@@ -330,17 +332,17 @@ const links = computed(() => {
     ? {
         label: accountLabel.value,
         ...accountIcon.value,
-        badge: baseLinks.length ? undefined : badge,
         tooltip: isCompactTabs.value,
         children: accountMenu.value,
+        ...(baseLinks.length ? {} : markEnvironment(accountLabel.value)),
       }
     : {
         label: accountLabel.value,
         ...accountIcon.value,
-        badge: baseLinks.length ? undefined : badge,
         to: accountTo,
         tooltip: isCompactTabs.value,
         onSelect: getAdminLinkSelectHandler(accountTo),
+        ...(baseLinks.length ? {} : markEnvironment(accountLabel.value)),
       }
 
   return [...baseLinks, ...tasks, [accountItem]]
