@@ -78,6 +78,13 @@
     line-height: 1.5rem;
   }
 
+  /* The admin menu's title repeats the bar's Drupal CMS item. */
+  .admin-ui-menu-title {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
   .admin-ui-region-title {
     min-height: 0;
     padding: 0.5rem 0.75rem;
