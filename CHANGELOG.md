@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Nuxt DevTools off.** Nuxt 4.7 no longer bundles DevTools and showed an
+  install prompt in dev; the layer now sets `devtools.enabled: false`. A site
+  that wants DevTools installs `@nuxt/devtools` and sets it back to `true`.
+  The DevTools Unhead workaround (`installNuxtDevtoolsUnheadCompat` and its
+  client plugin) is removed.
+
 - **Neutral admin chrome.** The admin bar, Drupal admin menu, quick edit and
   the upcoming-update bar now look the same on every site. They follow the
   editor's system light or dark setting instead of the site's colour mode, use

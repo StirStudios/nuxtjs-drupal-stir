@@ -388,7 +388,6 @@
       "layers/editorial/app/utils/editorDragHandle.ts",
       "layers/editorial/app/utils/headingText.ts",
       "layers/editorial/app/utils/normalizeEditorHtmlForSave.ts",
-      "layers/foundation/app/utils/nuxtDevtoolsUnheadCompat.ts",
       "layers/foundation/app/utils/nuxtUiProps.ts",
       "layers/foundation/app/utils/pathMatch.ts",
       "layers/foundation/app/utils/publicOrigin.ts",
@@ -460,7 +459,6 @@
       "layers/analytics/app/plugins/plausible-config-bridge.client.ts",
       "layers/auth/app/plugins/auth-session.ts",
       "layers/errors/app/plugins/errors.client.ts",
-      "layers/foundation/app/plugins/nuxt-devtools-unhead-compat.client.ts",
       "layers/integrations/app/plugins/privacy-consent.ts",
       "layers/seo/app/plugins/cms-global-seo.ts",
       "layers/theme/app/plugins/color-mode-lock.client.ts",
@@ -795,7 +793,6 @@
         "layers/editorial/app/utils/editorDragHandle.ts",
         "layers/editorial/app/utils/headingText.ts",
         "layers/editorial/app/utils/normalizeEditorHtmlForSave.ts",
-        "layers/foundation/app/utils/nuxtDevtoolsUnheadCompat.ts",
         "layers/foundation/app/utils/nuxtUiProps.ts",
         "layers/foundation/app/utils/pathMatch.ts",
         "layers/foundation/app/utils/publicOrigin.ts",
@@ -873,13 +870,13 @@
   "counts": {
     "components": 144,
     "composables": 78,
-    "utils": 82,
-    "plugins": 13,
+    "utils": 81,
+    "plugins": 12,
     "middleware": 5,
     "serverRoutes": 37,
     "productionDependencies": 36,
     "developmentDependencies": 24,
-    "tests": 281,
+    "tests": 280,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
@@ -887,7 +884,7 @@
       "scripts": 7,
       "server": 41,
       "unit": 12,
-      "utils": 77
+      "utils": 76
     }
   },
   "tests": [
@@ -1135,7 +1132,6 @@
     "tests/utils/masonryLayout.spec.ts",
     "tests/utils/navigation.spec.ts",
     "tests/utils/nodeOverrideContract.spec.ts",
-    "tests/utils/nuxtDevtoolsUnheadCompat.spec.ts",
     "tests/utils/nuxtUiProps.spec.ts",
     "tests/utils/nuxtUiTheme.spec.ts",
     "tests/utils/pageRequest.spec.ts",
