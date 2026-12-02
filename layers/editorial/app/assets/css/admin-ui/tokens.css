@@ -4,12 +4,30 @@
   --admin-border: color-mix(in srgb, #d4d4d8 55%, transparent);
 }
 
-.dark {
-  --admin-border: color-mix(in srgb, #3f3f46 45%, transparent);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --admin-border: color-mix(in srgb, #3f3f46 45%, transparent);
+  }
 }
 
 .admin-ui {
   color-scheme: light dark;
+}
+
+/* Admin chrome keeps the admin font and plain casing whatever the site sets on
+   its elements. Every admin surface, teleported ones included, carries
+   .admin-ui; the editor's own content keeps the site's typography. */
+.admin-ui,
+.admin-ui :where(h1, h2, h3, h4, h5, h6, p, label, button, input, a):not(:where(.admin-editor-prose, .admin-editor-prose *, .ProseMirror, .ProseMirror *)) {
+  font-family: var(--font-admin);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Undoes a site's unlayered `.light button:hover` colour (same specificity,
+   loads later), so each admin button keeps its own Nuxt UI hover colour. */
+.admin-ui-scope button:hover {
+  color: revert-layer;
 }
 
 .admin-ui-scope {
@@ -69,11 +87,9 @@
   --admin-status-error: #b91c1c;
 }
 
-.app-admin-tabs-font {
-  font-family: var(--font-admin);
-}
-
-.dark {
+/* Admin chrome follows the editor's system colour scheme, not the site's
+   colour mode, so it looks the same on every site. */
+@media (prefers-color-scheme: dark) {
   .admin-ui-scope {
     --admin-bg: var(--admin-z-950);
     --admin-bg-muted: var(--admin-z-900);

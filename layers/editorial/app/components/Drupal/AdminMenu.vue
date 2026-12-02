@@ -19,7 +19,7 @@ useAdminUiStyles()
 
 const panelUi = {
   overlay: 'admin-ui-modal-overlay',
-  content: 'admin-ui admin-ui-scope admin-ui-modal admin-ui-panel max-w-64 border-y-0 border-s-0',
+  content: 'admin-ui admin-ui-scope admin-ui-modal admin-ui-panel max-w-72 sm:max-w-72 border-y-0 border-s-0',
   header: 'min-h-0 px-4 py-3 sm:px-4',
   title: 'admin-ui-modal-title',
   description: 'sr-only',
@@ -28,10 +28,10 @@ const panelUi = {
   close: 'top-2 end-2',
 }
 const menuUi = {
-  link: 'app-admin-tabs-font admin-ui-nav-link text-sm font-medium',
+  link: 'admin-ui-nav-link text-sm font-medium',
   linkLeadingIcon: 'text-current',
   childList: 'ms-4',
-  childLink: 'app-admin-tabs-font admin-ui-nav-child-link',
+  childLink: 'admin-ui-nav-child-link',
 }
 
 // Section icons keyed by Drupal's admin paths, which do not change with the
