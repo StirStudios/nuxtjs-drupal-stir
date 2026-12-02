@@ -24,10 +24,15 @@
   text-transform: none;
 }
 
-/* Undoes a site's unlayered `.light button:hover` colour (same specificity,
-   loads later), so each admin button keeps its own Nuxt UI hover colour. */
-.admin-ui-scope button:hover {
-  color: revert-layer;
+/* Undoes a site's unlayered `.light button` focus and hover colours (same
+   specificity, loads later), so admin buttons keep their Nuxt UI colours. */
+.admin-ui-scope button {
+  outline-color: revert-layer;
+  --tw-ring-color: revert-layer;
+
+  &:hover {
+    color: revert-layer;
+  }
 }
 
 .admin-ui-scope {
