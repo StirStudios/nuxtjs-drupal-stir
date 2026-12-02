@@ -28,9 +28,12 @@ const props = defineProps<
 
 const presentation = useAppConfig().stirTheme?.presentation
 const spacing = computed(() => resolveSpacingClasses(presentation?.spacing, props.spacingTop, props.spacingBottom))
+// The Surface styles the whole paragraph box (card or wrapper, with its
+// eyebrow); the Variant styles the prose content.
+const surfaceClasses = computed(() => resolvePresentationClasses(presentation, { surface: props.surface }))
 const richTextProps = computed(() => toEditableRichTextProps(props, resolvePresentationClasses(
   presentation,
-  { surface: props.surface, variant: props.presentationVariant },
+  { variant: props.presentationVariant },
 )))
 const alignClasses = computed(() => resolveAlignClasses(props.align))
 const wrapStyles = computed(() =>
@@ -53,11 +56,11 @@ const cardVariant = computed(() => {
 <template>
   <WrapDiv :align="alignClasses" :styles="wrapStyles">
     <!-- Fill the cell only when the card is alone in it; beside siblings in a region, a full-height card pushes them out of the section. -->
-    <UCard v-if="isCard" class="only:h-full" :variant="cardVariant">
+    <UCard v-if="isCard" :class="['only:h-full', surfaceClasses]" :variant="cardVariant">
       <ContentEyebrow :text="eyebrow" />
       <EditableRichText v-bind="richTextProps" />
     </UCard>
-    <div v-else-if="eyebrow?.trim()" class="paragraph-text">
+    <div v-else-if="eyebrow?.trim() || surfaceClasses" :class="['paragraph-text', surfaceClasses]">
       <ContentEyebrow :text="eyebrow" />
       <EditableRichText v-bind="richTextProps" />
     </div>

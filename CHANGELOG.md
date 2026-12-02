@@ -13,6 +13,16 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Text paragraph Surface classes style the whole box.** A Text paragraph's
+  Surface class now goes on the Nuxt UI card root for a card surface, and on
+  the `.paragraph-text` wrapper otherwise, so the eyebrow sits inside the
+  styled box. A Text paragraph with a Surface but no eyebrow now gets that
+  wrapper too. The Variant class stays on the prose content. Surface and
+  Variant IDs are unchanged, so Drupal and the catalogue need nothing.
+  **Consumers:** site CSS that reached the prose through a Surface class (for
+  example `.my-surface ul` or `.my-surface.prose`) now matches the outer box;
+  check selectors that assumed the class and `.prose` were on one element.
+
 - **Upcoming-update bar.** The app shell now shows `AppWorkspacePreviewBar`
   when a visitor sees a Drupal workspace instead of Live: a client who followed
   a Workspace Preview review link, or an editor working in the update. It names

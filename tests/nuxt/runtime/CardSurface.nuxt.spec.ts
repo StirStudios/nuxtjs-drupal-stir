@@ -52,4 +52,16 @@ describe('card surfaces', () => {
     expect(await html(ParagraphText, { text: '<p>Body</p>', surface: 'card' })).toContain('data-slot="body"')
     expect(await html(ParagraphText, { text: '<p>Body</p>', surface: 'muted' })).not.toContain('data-slot="body"')
   })
+
+  it('puts a card Surface class on the card root, around the eyebrow', async () => {
+    const wrapper = await mountSuspended(ParagraphText, {
+      props: { id: 'card', text: '<p>Body</p>', eyebrow: 'Trial', surface: 'muted-card' } as never,
+    })
+    const card = wrapper.find('[data-slot="root"]')
+
+    expect(card.classes()).toContain('bg-muted')
+    expect(card.text()).toContain('Trial')
+    expect(card.find('[data-slot="body"] .bg-muted').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })
