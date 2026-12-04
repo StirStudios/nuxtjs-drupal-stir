@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Feature card colours typecheck.** Setting `stirTheme.feature.spotlightColor`
+  or `highlightColor` in a site's app config made the config's type reference
+  itself and failed `nuxi typecheck`. The keys now take a Nuxt UI colour name
+  directly. Update the layer; no site change is needed.
+
 - **Feature card effects.** New `stirTheme.feature` app config passes Nuxt
   UI's page-card `spotlight` and `highlight` (and their colours) to every
   Feature card. Off by default, so nothing changes until a site sets it.

@@ -1,6 +1,8 @@
 export default defineAppConfig({
   stirTheme: {
     auth: {},
+    // Colour keys must not make app.config's type reference itself.
+    feature: { spotlight: true, spotlightColor: 'primary', highlight: true, highlightColor: 'secondary' },
   },
 
   ui: {
