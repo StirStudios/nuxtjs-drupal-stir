@@ -1,4 +1,3 @@
-import type { PageCardProps } from '@nuxt/ui'
 import type { UiFieldVariantName } from '../../../foundation/app/types/ui'
 import type { RouteHeroDefinition, RouteHeroVariant } from './RouteHero'
 
@@ -442,10 +441,12 @@ type StirThemeCardConfig = {
  * Nuxt UI page-card effects for every Feature card: `spotlight` lights the
  * border under the pointer, `highlight` draws a coloured border. Off by default.
  */
-type StirThemeFeatureConfig = Pick<
-  PageCardProps,
-  'spotlight' | 'spotlightColor' | 'highlight' | 'highlightColor'
->
+type StirThemeFeatureConfig = {
+  spotlight?: boolean
+  spotlightColor?: UiColorName
+  highlight?: boolean
+  highlightColor?: UiColorName
+}
 
 type StirThemeScrollButtonConfig = {
   enabled?: boolean
