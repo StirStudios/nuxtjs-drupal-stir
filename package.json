@@ -144,7 +144,7 @@
     "nostics": "^1.4.0",
     "nuxt": "^4.7.1",
     "nuxt-vitalizer": "^4.0.0",
-    "rate-limiter-flexible": "^11.6.2",
+    "rate-limiter-flexible": "^11.7.1",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "ultrahtml": "^1.7.0",
