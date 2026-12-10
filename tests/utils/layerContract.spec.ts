@@ -631,15 +631,15 @@ describe('layer contract', () => {
     // Ratchet: these track the enforced baseline in docs/perf-budget.json and
     // only ever move down. Raising them is a deliberate re-baseline, not a way
     // to absorb a regression -- see docs/perf-initial-graph.md.
-    // 213 / 174 / 40.3: Nuxt UI 4.13 cut about 22 kB of initial JavaScript
-    // and its Toggle theme added about 1.9 kB of CSS (docs/perf-budget.json
-    // rationale).
-    expect(budget.maxInitialGzipKb).toBeLessThanOrEqual(213)
-    expect(budget.maxInitialJavascriptGzipKb).toBeLessThanOrEqual(174)
+    // 196.5 / 157: the December dependency update cut about 17 kB of initial
+    // JavaScript. 40.3: Nuxt UI 4.13's Toggle theme added about 1.9 kB of CSS
+    // (docs/perf-budget.json rationale).
+    expect(budget.maxInitialGzipKb).toBeLessThanOrEqual(196.5)
+    expect(budget.maxInitialJavascriptGzipKb).toBeLessThanOrEqual(157)
     expect(budget.maxInitialCssGzipKb).toBeLessThanOrEqual(40.3)
     expect(budget.maxAdminDeferredGzipKb).toBeLessThanOrEqual(170)
-    // 32.5: motion-v 2.12 grew the deferred domAnimation chunk by 1.32 kB.
-    expect(budget.maxRevealMotionGzipKb).toBeLessThanOrEqual(32.5)
+    // 35.7: motion-v 2.14 grew the deferred domAnimation chunk by 2.93 kB.
+    expect(budget.maxRevealMotionGzipKb).toBeLessThanOrEqual(35.7)
   })
 
   it('keeps optional integration defaults in their capability layers', async () => {
