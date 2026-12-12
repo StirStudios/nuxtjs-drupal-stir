@@ -31,9 +31,11 @@ function optional(value: unknown): unknown {
 
 const runtime = vi.hoisted(() => ({
   fetch: vi.fn(),
+  navigateTo: vi.fn(),
 }))
 
 mockNuxtImport('$fetch', () => runtime.fetch)
+mockNuxtImport('navigateTo', () => runtime.navigateTo)
 
 const webform = {
   schemaVersion: 1,
@@ -306,6 +308,33 @@ describe('Webform (Nuxt runtime)', () => {
     expect(wrapper.findComponent(WebformContent).props('turnstileToken')).toBe('')
     expect(wrapper.findComponent(WebformContent).props('submissionError'))
       .toBe('Error submitting form: CAPTCHA validation failed')
+  })
+
+  it('shows the confirmation while leaving for another site', async () => {
+    runtime.fetch.mockReset()
+    runtime.navigateTo.mockReset()
+    runtime.fetch.mockResolvedValue({
+      sid: 'abc',
+      confirmation_type: 'url',
+      confirmation_url: 'https://booking.example.com/new?start=10',
+      confirmation_message: '<p>Taking you to booking.example.com</p>',
+    })
+    const wrapper = await mountSuspended(Webform, {
+      props: {
+        webform: {
+          ...webform,
+          fields: { name: { ...webform.fields.name, '#required': false } },
+        },
+      },
+    })
+
+    await flushPromises()
+    wrapper.findComponent(WebformContent).vm.$emit('update:turnstileToken', 'token')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Taking you to booking.example.com')
+    expect(runtime.navigateTo).toHaveBeenCalledWith('https://booking.example.com/new?start=10', { external: true })
   })
 
   it('shows a refusal inline only when toasts are off', async () => {

@@ -237,8 +237,8 @@ async function onSubmit(_event: { data: Record<string, unknown> }) {
       webformRedirect,
     )
 
-    if (redirectTarget) {
-      await navigateTo(redirectTarget.to, { external: redirectTarget.external })
+    if (redirectTarget && !redirectTarget.external) {
+      await navigateTo(redirectTarget.to)
       return
     }
 
@@ -247,6 +247,12 @@ async function onSubmit(_event: { data: Record<string, unknown> }) {
     turnstileToken.value = ''
     submittedConfirmation.value = resolveSubmissionMessage(response, webformConfirmation)
     isFormSubmitted.value = true
+
+    // Another site can be slow to open or blocked, so the message, which can
+    // link to it, shows while the browser leaves.
+    if (redirectTarget) {
+      await navigateTo(redirectTarget.to, { external: true })
+    }
   } catch (error) {
     console.error('Submission Error:', error)
     // Drupal spent the token; clearing it asks FieldTurnstile for a fresh one.

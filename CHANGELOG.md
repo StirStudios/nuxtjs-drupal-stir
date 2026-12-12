@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Webform redirects to another site show the confirmation first.** A
+  submission whose confirmation URL is on another site now shows the
+  confirmation message, then leaves, so a slow or blocked redirect no longer
+  leaves the visitor on an empty form. A site can put a link to the same
+  address in the message as a fallback. Redirects within the site are
+  unchanged.
+
 - **Feature card colours typecheck.** Setting `stirTheme.feature.spotlightColor`
   or `highlightColor` in a site's app config made the config's type reference
   itself and failed `nuxi typecheck`. The keys now take a Nuxt UI colour name
