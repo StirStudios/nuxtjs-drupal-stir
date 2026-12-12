@@ -80,7 +80,9 @@ export const DEFAULT_FOOTER_THEME: Omit<FooterThemeConfig, 'sections'> = {
   leftSlot: 'order-1',
   right: 'flex flex-col items-center gap-3 text-center lg:items-end lg:text-right',
   rightSlot: 'order-2 lg:order-3',
-  footerInlineLinks: 'text-primary-800 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-200 underline underline-offset-4 transition-colors',
+  // The footer's own text colour, which contrasts whatever background a site
+  // gives its footer; a fixed brand shade tied to the colour mode did not.
+  footerInlineLinks: 'underline underline-offset-4 hover:no-underline',
   footerLinks: '',
   logo: 'h-16 w-auto',
   menu: '',

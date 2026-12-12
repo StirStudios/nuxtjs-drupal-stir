@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useWindowScroll } from '@vueuse/core'
+import { useIntersectionObserver, useWindowScroll } from '@vueuse/core'
 import {
   resolveUiButtonVariant,
   type UiButtonVariant,
@@ -28,7 +28,23 @@ const theme = computed<Required<ScrollButtonTheme>>(() => {
   }
 })
 
-const showButton = computed(() => y.value > theme.value.showAtScrollY)
+// The fixed button must not cover what it sits over (WCAG 2.4.11). It steps
+// aside while the site footer, whose credits sit in its corner, is on screen,
+// and keyboard focus scrolls clear of it everywhere else.
+const footer = shallowRef<HTMLElement | null>(null)
+const footerInView = ref(false)
+
+useIntersectionObserver(footer, ([entry]) => {
+  footerInView.value = Boolean(entry?.isIntersecting)
+})
+onMounted(() => {
+  footer.value = document.querySelector<HTMLElement>('.app-footer')
+})
+useHead({
+  style: [{ id: 'stir-scroll-button-clearance', innerHTML: 'html{scroll-padding-bottom:5rem}' }],
+})
+
+const showButton = computed(() => y.value > theme.value.showAtScrollY && !footerInView.value)
 
 const scrollToTop = () => {
   if (!import.meta.client) return

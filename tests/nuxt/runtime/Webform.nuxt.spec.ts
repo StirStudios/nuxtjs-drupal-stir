@@ -453,6 +453,11 @@ describe('Webform (Nuxt runtime)', () => {
 
     expect(wrapper.text()).toContain('Enter your name')
     expect(wrapper.text()).toContain('Step 1 of 2')
+    // The page's errors go to the form's error handler, which focuses the
+    // first invalid field, as a failed submit does.
+    const pageErrors = wrapper.findComponent(WebformContent).emitted('error')?.[0]?.[0] as { errors: { name?: string }[] }
+
+    expect(pageErrors.errors.map(error => error.name)).toContain('name')
 
     wrapper.findComponent(WebformContent).props('state').name = 'Ada'
     await next().trigger('click')

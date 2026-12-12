@@ -83,7 +83,7 @@ export function useValidation(options: ValidationOptions = {}) {
   const toast = useToast()
   const instance = getCurrentInstance()
 
-  const onError = (event: FormErrorEvent) => {
+  const onError = (event: ValidationErrorEvent) => {
     // A form inside a shadow DOM, such as an embedded widget, is out of
     // document's reach, so look its fields up from the form's own root.
     // Nuxt UI's error event is a copy without the form as its target.
