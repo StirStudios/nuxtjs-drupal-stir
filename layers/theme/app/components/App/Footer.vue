@@ -86,6 +86,7 @@ const shouldRenderFooter = computed(() =>
   <UFooter
     v-if="shouldRenderFooter"
     aria-label="Site Footer"
+    class="app-footer"
     :ui="{
       root: footerConfig.base,
       container: footerContainerClass,

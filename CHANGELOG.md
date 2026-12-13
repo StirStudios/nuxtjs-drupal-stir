@@ -13,6 +13,20 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Accessibility fixes from a WCAG 2.2 AA audit.**
+  - Footer email, copyright and credit links now use the footer's own text
+    colour (`footerInlineLinks` default), so they contrast whatever background
+    a site gives its footer. Sites that set `footerInlineLinks` keep theirs.
+  - Header menu focus outlines use the link's text colour instead of Nuxt UI's
+    faint primary outline, which was hard to see on dark headers.
+    `headerNavUi` now always returns classes, adding them to `link` and
+    `childLink`.
+  - A wizard webform's Next with invalid fields moves focus to the first one,
+    as a failed submit already did. `useValidation().onError` accepts any
+    object with `errors`.
+  - The scroll-to-top button hides while the site footer (now classed
+    `app-footer`) is on screen, and keyboard focus scrolls clear of it.
+
 - **Webform redirects to another site show the confirmation first.** A
   submission whose confirmation URL is on another site now shows the
   confirmation message, then leaves, so a slow or blocked redirect no longer

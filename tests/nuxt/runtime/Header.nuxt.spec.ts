@@ -70,7 +70,7 @@ describe('App header', () => {
     const menus = wrapper.findAllComponents({ name: 'UNavigationMenu' })
 
     expect(menus.length).toBeGreaterThan(0)
-    for (const navMenu of menus) expect(navMenu.props('ui')).toMatchObject({ link: 'uppercase' })
+    for (const navMenu of menus) expect(navMenu.props('ui').link).toContain('uppercase')
     wrapper.unmount()
   })
 

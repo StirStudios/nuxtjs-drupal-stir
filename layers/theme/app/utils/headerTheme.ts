@@ -73,22 +73,27 @@ export const headerTransparentSurface = (value: unknown, overDarkHero: boolean):
   overDarkHero ? headerLogoSurface(value) : 'auto'
 
 /**
- * Desktop menu classes for the header's surface. On a dark transparent header
- * the top-level links take the surface's highlighted text (white), and the
- * dropdown panel returns to a light page's surface instead of inheriting the
- * header's dark mode. A site's own `navigation.ui` classes come last and win.
+ * Desktop menu classes for the header's surface. Focus outlines take the
+ * link's own text colour, which already contrasts the header, rather than
+ * Nuxt UI's primary outline, which can vanish on a dark header. On a dark
+ * transparent header the top-level links take the surface's highlighted text
+ * (white), and the dropdown panel returns to a light page's surface instead of
+ * inheriting the header's dark mode. A site's own `navigation.ui` classes come
+ * last and win.
  */
 export const headerNavUi = (
   ui: Partial<Record<string, unknown>> | undefined,
   surface: HeaderLogoSurface,
   pageIsDark: boolean,
-): Record<string, string> | undefined => {
-  if (surface !== 'dark') return ui as Record<string, string> | undefined
+): Record<string, string> => {
+  const focus = 'focus-visible:before:outline-current'
+  const dark = surface === 'dark'
 
   return {
     ...ui as Record<string, string>,
-    link: joinHeaderClasses('text-highlighted', ui?.link),
-    viewport: joinHeaderClasses(!pageIsDark && 'light', ui?.viewport),
+    link: joinHeaderClasses(focus, dark && 'text-highlighted', ui?.link),
+    childLink: joinHeaderClasses(focus, ui?.childLink),
+    ...(dark ? { viewport: joinHeaderClasses(!pageIsDark && 'light', ui?.viewport) } : {}),
   }
 }
 

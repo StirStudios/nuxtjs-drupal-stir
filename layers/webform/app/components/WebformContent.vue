@@ -47,7 +47,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'submit', event: { data: Record<string, unknown> }): void
-  (e: 'error', event: FormErrorEvent): void
+  (e: 'error', event: Pick<FormErrorEvent, 'errors'>): void
   (e: 'update:turnstileToken', value: string): void
 }>()
 
@@ -156,8 +156,13 @@ async function nextPage() {
 
   try {
     await form.value?.validate({ name: names, silent: false })
-  } catch {
-    // UForm shows the errors on the fields of this page.
+  } catch (error) {
+    // UForm shows the errors on this page's fields; hand them on like a
+    // failed submit, so focus moves to the first invalid field.
+    // Nuxt UI rejects with its FormValidationException, which lists them.
+    const errors = (error as { errors?: unknown })?.errors
+
+    if (Array.isArray(errors)) emit('error', { errors })
     return
   }
 

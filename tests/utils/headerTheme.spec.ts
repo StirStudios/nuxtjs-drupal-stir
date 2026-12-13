@@ -44,13 +44,25 @@ describe('header theme', () => {
   it('keeps menu links white and the dropdown on the page surface over a dark hero', () => {
     const ui = { link: 'uppercase', item: 'px-2' }
 
-    expect(headerNavUi(ui, 'auto', false)).toBe(ui)
+    const focus = 'focus-visible:before:outline-current'
+
+    // Focus outlines follow the link's text colour on every header surface.
+    expect(headerNavUi(ui, 'auto', false)).toEqual({
+      link: `${focus} uppercase`,
+      childLink: focus,
+      item: 'px-2',
+    })
     expect(headerNavUi(ui, 'dark', false)).toEqual({
-      link: 'text-highlighted uppercase',
+      link: `${focus} text-highlighted uppercase`,
+      childLink: focus,
       item: 'px-2',
       viewport: 'light',
     })
-    expect(headerNavUi(undefined, 'dark', true)).toEqual({ link: 'text-highlighted', viewport: '' })
+    expect(headerNavUi(undefined, 'dark', true)).toEqual({
+      link: `${focus} text-highlighted`,
+      childLink: focus,
+      viewport: '',
+    })
   })
 
   it('treats a hero as dark under the header only when it renders dark', () => {
