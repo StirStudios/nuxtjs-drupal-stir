@@ -16,7 +16,9 @@ untouched do not need one.
 - **Invalid radio and checkbox groups take focus.** When a group such as a
   required radio list fails validation, `useValidation` now focuses its
   chosen option, or its first one. Before, focus stayed on the page because
-  the group's fieldset has no id.
+  the group's fieldset has no id, and a radio group Nuxt UI could not bind
+  to the form reports its error by name only. `handleValidationError` takes
+  an optional `getElementByName` for that case.
 
 - **Accessibility fixes from a WCAG 2.2 AA audit.**
   - Footer email, copyright and credit links now use the footer's own text

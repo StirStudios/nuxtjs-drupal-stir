@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useAppConfig } from '#imports'
+import { useAppConfig, useToast } from '#imports'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import WebformContent from '../../../layers/webform/app/components/WebformContent.vue'
@@ -470,6 +470,31 @@ describe('Webform (Nuxt runtime)', () => {
     expect(buttons()).toContain('Change your name')
     expect(wrapper.find('button[type="submit"]').exists()).toBe(true)
     expect(runtime.fetch.mock.calls.filter(([url]) => url === '/api/webform/submit')).toHaveLength(0)
+  })
+
+  it('focuses a required chooser\'s first option when Next finds it unanswered', async () => {
+    const wrapper = await mountSuspended(Webform, {
+      attachTo: document.body,
+      props: {
+        webform: {
+          ...webform,
+          fields: {
+            start: { '#type': 'webform_wizard_page', '#name': 'start', '#title': 'Get started', children: { path: { '#type': 'radio', '#name': 'path', '#title': 'Path', '#required': true, '#options': { book: 'Book', info: 'Info' }, '#optionKeys': ['book', 'info'] } } },
+            details: { '#type': 'webform_wizard_page', '#name': 'details', '#title': 'Details', children: { notes: { '#type': 'textarea', '#name': 'notes', '#title': 'Notes' } } },
+          },
+        } as unknown as WebformDefinition,
+      },
+    })
+
+    // Validation loads after mount.
+    await vi.dynamicImportSettled()
+    await flushPromises()
+    await wrapper.findAll('button').find(button => button.text() === 'Next')!.trigger('click')
+    await flushPromises()
+
+    // Nuxt UI reports a radio group's error by name only.
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Book'))
+    expect(useToast().toasts.value.map(toast => toast.title)).toContain('Form Incomplete')
   })
 
   it('says a one-question page moves on when answered, and stays put without that notice', async () => {
