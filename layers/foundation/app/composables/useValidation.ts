@@ -50,15 +50,17 @@ export function handleValidationError(
     showToast?: boolean
     toast: ToastLike
     getElementById: (id: string) => ValidationField | null
+    getElementByName?: (name: string) => ValidationField | null
   },
 ) {
   if (!validationContext.isClient || !event?.errors?.length) return
 
   // Nuxt UI lists errors in its own order, not the page's, so take the
   // invalid field that comes first on the page. It only carries an id for
-  // errors it could bind to an input.
+  // errors it could bind to an input; others are found by name.
   const element = event.errors.reduce<ValidationField | null>((first, error) => {
-    const field = error.id ? validationContext.getElementById(error.id) : null
+    const field = (error.id ? validationContext.getElementById(error.id) : null)
+      ?? (error.name ? validationContext.getElementByName?.(error.name) ?? null : null)
 
     return field && (!first || comesBefore(field, first)) ? field : first
   }, null)
@@ -79,19 +81,32 @@ export function handleValidationError(
   })
 }
 
-// A field group such as a radio group renders a fieldset that carries no id,
-// only aria-describedby pointing at its error. Focus the chosen option in it,
-// or the first one, as arrow-key navigation expects.
-function findField(scope: Document | ShadowRoot, id: string): HTMLElement | null {
-  const field = scope.getElementById(id)
+const OPTION = '[role="radio"], [role="checkbox"]'
 
-  if (field) return field
-
-  const group = scope.querySelector<HTMLElement>(`[aria-describedby~="${CSS.escape(`${id}-error`)}"]`)
-
+// The control to focus in a field group, such as a radio group: its chosen
+// option, or the first one, as arrow-key navigation expects.
+function groupOption(group: Element | null | undefined): HTMLElement | null {
   return group?.querySelector<HTMLElement>('[aria-checked="true"], input:checked')
-    ?? group?.querySelector<HTMLElement>('[role="radio"], [role="checkbox"], input:not([type="hidden"]):not([aria-hidden="true"])')
+    ?? group?.querySelector<HTMLElement>(`${OPTION}, input:not([type="hidden"]):not([aria-hidden="true"])`)
     ?? null
+}
+
+// A field group renders a fieldset that has no id, only aria-describedby
+// pointing at its error.
+function findById(scope: Document | ShadowRoot, id: string): HTMLElement | null {
+  return scope.getElementById(id)
+    ?? groupOption(scope.querySelector(`[aria-describedby~="${CSS.escape(`${id}-error`)}"]`))
+}
+
+// A field Nuxt UI could not bind to the form, such as a radio group, reports
+// its error by name only. Its named input is then a hidden copy inside the
+// group, so focus the group's option instead.
+function findByName(scope: Document | ShadowRoot, name: string): HTMLElement | null {
+  const field = scope.querySelector<HTMLElement>(`[name="${CSS.escape(name)}"]`)
+
+  if (!field || field.getAttribute('aria-hidden') !== 'true') return field
+
+  return groupOption(field.closest('[role="radiogroup"], [role="group"], fieldset') ?? field.parentElement)
 }
 
 export function useValidation(options: ValidationOptions = {}) {
@@ -113,7 +128,8 @@ export function useValidation(options: ValidationOptions = {}) {
         isClient: import.meta.client,
         showToast: options.showToast,
         toast,
-        getElementById: id => findField(scope, id),
+        getElementById: id => findById(scope, id),
+        getElementByName: name => findByName(scope, name),
       })
     })
   }
