@@ -187,7 +187,7 @@
     "@vue/test-utils": "^2.6.0",
     "ajv": "8.20.0",
     "chrome-launcher": "^1.2.3",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "lighthouse": "^13.8.0",
