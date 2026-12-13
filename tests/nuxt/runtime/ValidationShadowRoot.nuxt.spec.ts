@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
-import { UForm, UFormField, UInput } from '#components'
+import { UForm, UFormField, UInput, URadioGroup } from '#components'
 import type { FormErrorEvent } from '@nuxt/ui'
 import { useValidation } from '../../../layers/foundation/app/composables/useValidation'
 
@@ -52,6 +52,31 @@ describe('useValidation', () => {
     await wrapper.get('form').trigger('submit')
 
     await vi.waitFor(() => expect(document.activeElement).toBe(field))
+    wrapper.unmount()
+  })
+
+  it('focuses the first option of an invalid radio group, whose fieldset has no id', async () => {
+    let onError: ((event: FormErrorEvent) => void) | undefined
+    const SpaceForm = defineComponent({
+      setup() {
+        ;({ onError } = useValidation({ showToast: false }))
+
+        return () => h(UForm, { state: reactive({}) }, () =>
+          h(UFormField, { name: 'space', label: 'Space', error: 'Required' }, () =>
+            h(URadioGroup, { items: ['Hall', 'Studio'] })))
+      },
+    })
+
+    const wrapper = await mountSuspended(SpaceForm, { attachTo: document.body })
+    // The error names the form field, as the webform's schema errors do;
+    // only its message element carries that id.
+    const id = wrapper.get('[data-slot="error"]').attributes('id')!.replace(/-error$/, '')
+
+    expect(document.getElementById(id)).toBeNull()
+
+    onError!({ errors: [{ id, name: 'space', message: 'Required' }] } as unknown as FormErrorEvent)
+
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Hall'))
     wrapper.unmount()
   })
 
