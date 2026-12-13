@@ -79,6 +79,21 @@ export function handleValidationError(
   })
 }
 
+// A field group such as a radio group renders a fieldset that carries no id,
+// only aria-describedby pointing at its error. Focus the chosen option in it,
+// or the first one, as arrow-key navigation expects.
+function findField(scope: Document | ShadowRoot, id: string): HTMLElement | null {
+  const field = scope.getElementById(id)
+
+  if (field) return field
+
+  const group = scope.querySelector<HTMLElement>(`[aria-describedby~="${CSS.escape(`${id}-error`)}"]`)
+
+  return group?.querySelector<HTMLElement>('[aria-checked="true"], input:checked')
+    ?? group?.querySelector<HTMLElement>('[role="radio"], [role="checkbox"], input:not([type="hidden"]):not([aria-hidden="true"])')
+    ?? null
+}
+
 export function useValidation(options: ValidationOptions = {}) {
   const toast = useToast()
   const instance = getCurrentInstance()
@@ -98,7 +113,7 @@ export function useValidation(options: ValidationOptions = {}) {
         isClient: import.meta.client,
         showToast: options.showToast,
         toast,
-        getElementById: id => scope.getElementById(id),
+        getElementById: id => findField(scope, id),
       })
     })
   }
