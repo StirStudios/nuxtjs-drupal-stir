@@ -19,6 +19,8 @@ untouched do not need one.
   the group's fieldset has no id, and a radio group Nuxt UI could not bind
   to the form reports its error by name only. `handleValidationError` takes
   an optional `getElementByName` for that case.
+  - A wizard's Next stays disabled until validation has loaded, as Submit
+    already did, so an unanswered required field can no longer pass.
 
 - **Accessibility fixes from a WCAG 2.2 AA audit.**
   - Footer email, copyright and credit links now use the footer's own text

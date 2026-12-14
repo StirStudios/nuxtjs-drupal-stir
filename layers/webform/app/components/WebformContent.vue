@@ -152,6 +152,9 @@ onMounted(() => {
 })
 
 async function nextPage() {
+  // Until validation loads, every answer would pass.
+  if (submitDisabled.value) return
+
   const names = wizardPageFieldNames(props.fields, props.orderedFieldNames, currentPage.value?.key)
 
   try {
@@ -375,6 +378,7 @@ defineExpose({
         <UButton
           v-if="!isLastPage"
           :class="props.themeWebform.buttonClass"
+          :disabled="submitDisabled"
           :label="currentPage?.nextLabel || 'Next'"
           :size="buttonSize"
           @click="nextPage"
