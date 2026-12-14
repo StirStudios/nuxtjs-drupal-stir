@@ -486,10 +486,13 @@ describe('Webform (Nuxt runtime)', () => {
       },
     })
 
-    // Validation loads after mount.
+    const next = () => wrapper.findAll('button').find(button => button.text() === 'Next')!
+
+    // Next waits for validation, which loads after mount, as Submit does.
+    expect(next().attributes('disabled')).toBeDefined()
     await vi.dynamicImportSettled()
     await flushPromises()
-    await wrapper.findAll('button').find(button => button.text() === 'Next')!.trigger('click')
+    await next().trigger('click')
     await flushPromises()
 
     // Nuxt UI reports a radio group's error by name only.
