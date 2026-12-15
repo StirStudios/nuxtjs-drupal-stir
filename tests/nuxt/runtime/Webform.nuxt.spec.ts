@@ -714,6 +714,61 @@ describe('Webform (Nuxt runtime)', () => {
     })
   })
 
+  it('clears and leaves out a field its #states disable, keeping an always-#disabled one', async () => {
+    runtime.fetch.mockClear()
+    runtime.fetch.mockResolvedValue(undefined)
+    const unlessYes = { state: 'disabled', logic: 'and', rules: [{ name: 'answer', selector: ':input[name="answer"]', triggers: [{ trigger: '!value', value: 'yes' }] }] }
+    const wrapper = await mountSuspended(Webform, {
+      props: {
+        prefill: { where: 'deck' },
+        webform: {
+          ...webform,
+          fields: {
+            answer: { '#type': 'radios', '#name': 'answer', '#title': 'Ceremony?', '#options': { yes: 'Yes', no: 'No' }, '#optionKeys': ['yes', 'no'], '#defaultValue': 'yes' },
+            where: { '#type': 'textfield', '#name': 'where', '#title': 'Where', '#prepopulate': true, '#conditions': [unlessYes] },
+            fee: { '#type': 'textfield', '#name': 'fee', '#title': 'Fee', '#disabled': true, '#defaultValue': 'site' },
+          },
+        } as unknown as WebformDefinition,
+      },
+    })
+
+    await flushPromises()
+    expect((wrapper.get('input[name="where"]').element as HTMLInputElement).value).toBe('deck')
+
+    await wrapper.findAll('[role="radio"]')[1]!.trigger('click')
+    await flushPromises()
+    expect((wrapper.get('input[name="where"]').element as HTMLInputElement).value).toBe('')
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    const [, options] = runtime.fetch.mock.calls.find(([url]) => url === '/api/webform/submit')!
+
+    expect(JSON.parse((options as { body: string }).body)).toEqual({ webform_id: 'contact', answer: 'no', fee: 'site', turnstile_response: '' })
+  })
+
+  it('lays options out by #options_display and sets an inline title beside them', async () => {
+    const wrapper = await mountSuspended(Webform, {
+      props: {
+        webform: {
+          ...webform,
+          fields: {
+            side: { '#type': 'radios', '#name': 'side', '#title': 'Side', '#title_display': 'inline', '#description': 'Pick one.', '#options_display': 'side_by_side', '#options': { y: 'Yes', n: 'No' }, '#optionKeys': ['y', 'n'] },
+            cols: { '#type': 'checkboxes', '#name': 'cols', '#title': 'Cols', '#options_display': 'two_columns', '#options': { a: 'A', b: 'B' }, '#optionKeys': ['a', 'b'] },
+          },
+        } as unknown as WebformDefinition,
+      },
+    })
+
+    await flushPromises()
+    const [, cols] = wrapper.findAll('[data-slot="fieldset"]')
+
+    expect(wrapper.get('[role="radiogroup"]').attributes('aria-orientation')).toBe('horizontal')
+    expect(cols!.classes()).toContain('sm:grid-cols-2')
+    const root = wrapper.get('[data-orientation="horizontal"][data-slot="root"]')
+
+    expect(root.text()).toContain('Pick one.')
+  })
+
   it('renders every element of Drupal\'s kitchen sink and submits under Drupal\'s keys', async () => {
     runtime.fetch.mockClear()
     runtime.fetch.mockResolvedValue(undefined)

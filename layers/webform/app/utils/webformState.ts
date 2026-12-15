@@ -2,6 +2,7 @@ import type { WebformFieldProps, WebformState } from '#stir/types'
 import { isWebformDisplayElement } from './webformDisplayUtils'
 import { isCompositeField, isSupportedWebformField } from './webformFieldTypes'
 import { isWebformFileField } from './webformFileUtils'
+import { resolveWebformFieldStates } from './webformConditions'
 
 /**
  * A field's starting value, in the shape Webform stores for it.
@@ -120,3 +121,35 @@ export function applyWebformPrepopulate(
 
 const TRUE_VALUES = new Set(['1', 'true', 'on', 'yes'])
 const FALSE_VALUES = new Set(['0', 'false', 'off', 'no'])
+
+/**
+ * Fields whose `#states` conditions currently disable them. A field that is
+ * always `#disabled` is not one: it keeps its value, as an auto-selected
+ * field must.
+ */
+export function getConditionallyDisabledFields(
+  fields: Record<string, WebformFieldProps>,
+  state: WebformState,
+): string[] {
+  return Object.keys(fields).filter((key) => {
+    const field = fields[key]!
+
+    return key in state && field['#disabled'] !== true && resolveWebformFieldStates(field, state).disabled
+  })
+}
+
+/**
+ * Empties the given fields, as a browser drops the value of a disabled
+ * input. Their values are left out of the submission too.
+ */
+export function clearWebformFields(
+  fields: Record<string, WebformFieldProps>,
+  state: WebformState,
+  keys: string[],
+): void {
+  for (const key of keys) {
+    const field = fields[key]
+
+    if (field) state[key] = createWebformState({ [key]: { ...field, '#defaultValue': undefined } })[key]
+  }
+}

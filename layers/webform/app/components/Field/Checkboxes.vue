@@ -8,6 +8,7 @@ import {
 } from '#stir-webform/utils/selectionUtils'
 import { normalizeValue } from '#stir/utils/stringUtils'
 import { handleTabChange } from '#stir-webform/utils/visibilityUtils'
+import { resolveWebformOptionsLayout } from '#stir-webform/utils/webformOptionsDisplay'
 
 const props = defineProps<{
   field: WebformFieldProps
@@ -41,6 +42,7 @@ onBeforeUnmount(() => {
   stopTabBus = null
 })
 
+const layout = computed(() => resolveWebformOptionsLayout(props.field))
 const isFieldDisabled = computed(() => props.field['#disabled'] === true)
 const toStringArray = (value: unknown): string[] =>
   Array.isArray(value)
@@ -143,6 +145,8 @@ const handleModelUpdate = (val: unknown) => {
     class="form-input w-full pb-2"
     :items="items"
     :model-value="toStringArray(props.state[props.fieldName])"
+    :orientation="layout.orientation"
+    :ui="layout.columns ? { fieldset: layout.columns } : undefined"
     @update:model-value="handleModelUpdate"
   >
     <template #label="{ item }">
