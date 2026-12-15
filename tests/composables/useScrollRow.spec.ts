@@ -26,4 +26,9 @@ describe('useScrollRow', () => {
     expect(scrollTo).not.toHaveBeenCalled()
     expect(fade.value).toEqual([])
   })
+  it('fades the row with the scroll-fade utility while enabled', () => {
+    const row = { scrollLeft: 0, clientWidth: 300, scrollTo() {}, addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => box(0, 300) } as unknown as HTMLElement
+
+    expect(effectScope().run(() => useScrollRow(row))!.fade.value).toEqual(['scroll-fade'])
+  })
 })
