@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { effectScope } from 'vue'
+import { effectScope, nextTick } from 'vue'
 import { useScrollRow } from '../../layers/theme/app/composables/useScrollRow'
 
 const box = (left: number, width: number) => ({ left, width } as DOMRect)
@@ -25,5 +25,18 @@ describe('useScrollRow', () => {
     center(item)
     expect(scrollTo).not.toHaveBeenCalled()
     expect(fade.value).toEqual([])
+  })
+  it('narrows each fade as the row nears that edge, so it never snaps off', async () => {
+    const props = new Map<string, string>()
+    const row = {
+      scrollLeft: 0, scrollWidth: 700, clientWidth: 300, scrollTo() {}, addEventListener() {}, removeEventListener() {},
+      getBoundingClientRect: () => box(0, 300), style: { setProperty: (k: string, v: string) => props.set(k, v) },
+    } as unknown as HTMLElement
+    const fade = effectScope().run(() => useScrollRow(row))!.fade
+
+    await nextTick()
+    // At the start: no left fade, the full 3rem on the right.
+    expect([props.get('--scroll-fade-l'), props.get('--scroll-fade-r')]).toEqual(['0px', '48px'])
+    expect(fade.value).toHaveLength(2)
   })
 })
