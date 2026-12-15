@@ -752,8 +752,8 @@ describe('Webform (Nuxt runtime)', () => {
         webform: {
           ...webform,
           fields: {
-            side: { '#type': 'radios', '#name': 'side', '#title': 'Side', '#title_display': 'inline', '#description': 'Pick one.', '#options_display': 'side_by_side', '#options': { y: 'Yes', n: 'No' }, '#optionKeys': ['y', 'n'] },
-            cols: { '#type': 'checkboxes', '#name': 'cols', '#title': 'Cols', '#options_display': 'two_columns', '#options': { a: 'A', b: 'B' }, '#optionKeys': ['a', 'b'] },
+            side: { '#type': 'radios', '#name': 'side', '#title': 'Side', '#titleDisplay': 'inline', '#description': 'Pick one.', '#optionsDisplay': 'side_by_side', '#options': { y: 'Yes', n: 'No' }, '#optionKeys': ['y', 'n'] },
+            cols: { '#type': 'checkboxes', '#name': 'cols', '#title': 'Cols', '#optionsDisplay': 'two_columns', '#options': { a: 'A', b: 'B' }, '#optionKeys': ['a', 'b'] },
           },
         } as unknown as WebformDefinition,
       },

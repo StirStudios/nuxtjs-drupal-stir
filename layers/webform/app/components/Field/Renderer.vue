@@ -160,7 +160,7 @@ const shouldShowDescription = computed(
 )
 
 // Webform's `#title_display: inline` sets the title beside the field.
-const titleInline = computed(() => shouldShowLabel.value && props.field['#title_display'] === 'inline')
+const titleInline = computed(() => shouldShowLabel.value && props.field['#titleDisplay'] === 'inline')
 const descriptionContent = computed(() =>
   trustedDrupalHtml(String(props.field['#description'] ?? '')),
 )

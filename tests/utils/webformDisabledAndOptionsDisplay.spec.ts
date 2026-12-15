@@ -40,10 +40,10 @@ describe('resolveWebformOptionsLayout', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('maps Webform\'s #options_display', () => {
-    expect(resolveWebformOptionsLayout(radios({ '#options_display': 'side_by_side' }))).toEqual({ orientation: 'horizontal' })
-    expect(resolveWebformOptionsLayout(radios({ '#options_display': 'one_column' }))).toEqual({ orientation: 'vertical' })
-    expect(resolveWebformOptionsLayout(radios({ '#options_display': 'two_columns' })).columns).toContain('sm:grid-cols-2')
-    expect(resolveWebformOptionsLayout(radios({ '#options_display': 'three_columns' })).columns).toContain('sm:grid-cols-3')
+    expect(resolveWebformOptionsLayout(radios({ '#optionsDisplay': 'side_by_side' }))).toEqual({ orientation: 'horizontal' })
+    expect(resolveWebformOptionsLayout(radios({ '#optionsDisplay': 'one_column' }))).toEqual({ orientation: 'vertical' })
+    expect(resolveWebformOptionsLayout(radios({ '#optionsDisplay': 'two_columns' })).columns).toContain('sm:grid-cols-2')
+    expect(resolveWebformOptionsLayout(radios({ '#optionsDisplay': 'three_columns' })).columns).toContain('sm:grid-cols-3')
     expect(resolveWebformOptionsLayout(radios())).toEqual({ orientation: 'vertical' })
   })
 
@@ -57,6 +57,6 @@ describe('resolveWebformOptionsLayout', () => {
   })
 
   it('prefers #options_display over #orientation', () => {
-    expect(resolveWebformOptionsLayout(radios({ '#orientation': 'horizontal', '#options_display': 'one_column' }))).toEqual({ orientation: 'vertical' })
+    expect(resolveWebformOptionsLayout(radios({ '#orientation': 'horizontal', '#optionsDisplay': 'one_column' }))).toEqual({ orientation: 'vertical' })
   })
 })
