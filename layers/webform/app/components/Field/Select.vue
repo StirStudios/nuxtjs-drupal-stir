@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
 import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
-import { useEventBus } from '@vueuse/core'
+import { breakpointsTailwind, useBreakpoints, useEventBus } from '@vueuse/core'
 import { USelect, USelectMenu } from '#components'
 import { transformOptions } from '#stir-webform/utils/transformUtils'
 import {
@@ -50,16 +50,30 @@ const isSearchable = computed(() =>
   || Boolean(props.field?.['#select2'] || props.field?.['#choices'] || props.field?.['#chosen']),
 )
 
-const handleButtonClick = (value: string) => {
+// Smaller screens: the buttons scroll sideways in one row, as the Tabs
+// paragraph's do, with the chosen one kept in view.
+const buttonRow = useTemplateRef<HTMLElement>('buttonRow')
+const isMobile = useBreakpoints(breakpointsTailwind, { ssrWidth: 1024 }).smaller('lg')
+const { fade: buttonRowFade, center } = useScrollRow(buttonRow, isMobile)
+
+const handleButtonClick = (value: string, event: MouseEvent) => {
   if (props.disabled) return
   props.state[props.fieldName] = value
   tabBus.emit(value)
+  center(event.currentTarget as HTMLElement | null)
 }
 </script>
 
 <template>
   <template v-if="renderAsButtons">
-    <div class="flex flex-wrap gap-2">
+    <!-- The padding keeps focus rings clear of the scrolling row's edge. -->
+    <div
+      ref="buttonRow"
+      :class="[
+        'flex gap-2 overflow-x-auto [scrollbar-width:none] max-lg:-m-1 max-lg:p-1 lg:flex-wrap lg:overflow-visible',
+        buttonRowFade,
+      ]"
+    >
       <UButton
         v-for="item in selectItems"
         :key="item.value"
@@ -67,10 +81,11 @@ const handleButtonClick = (value: string) => {
         active-color="primary"
         active-variant="solid"
         :aria-pressed="state[fieldName] === item.value"
+        class="shrink-0 whitespace-nowrap lg:whitespace-normal"
         :disabled="props.disabled"
         :label="item.label"
         :variant="buttonVariant"
-        @click="handleButtonClick(item.value)"
+        @click="handleButtonClick(item.value, $event)"
       />
     </div>
   </template>
