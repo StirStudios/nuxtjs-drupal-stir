@@ -146,6 +146,12 @@ export interface WebformFieldProps {
   '#requiredError'?: string
   // A radio or checkbox option may carry a description (Webform's "label -- description").
   '#options'?: Record<string, string | { label: string, description?: string }>
+  /** Webform's options display: `side_by_side`, `two_columns`, `three_columns`, ... */
+  '#options_display'?: string
+  /** Webform's title display; `inline` puts the title beside the field. */
+  '#title_display'?: string
+  /** @deprecated Use `#options_display: side_by_side`. */
+  '#orientation'?: string
   '#optionProperties'?: Record<string, WebformOptionProperties>
   '#text'?: string
   '#markup'?: string

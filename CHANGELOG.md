@@ -13,6 +13,24 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Behaviour change: a field its `#states` disable loses its value.** As a
+  browser drops a disabled input, a webform field that its conditions
+  currently disable is now emptied in form state and left out of the
+  submission. Before, it kept whatever the visitor had chosen, and that
+  stale value was submitted and seen by pricing and other rules. A field
+  that is always `#disabled` (an auto-selected fee, say) keeps its value.
+  Update path: a site that relied on a conditionally disabled field keeping
+  its value should make it `#readonly` instead.
+
+- **Radios and checkboxes follow Webform's `#options_display`.**
+  `side_by_side` sets options on one line, and `two_columns` to
+  `six_columns` set them in columns; `one_column` and the rest stay
+  stacked. Webform's `#title_display: inline` now puts a field's title and
+  description beside it, so a Yes/No can sit next to its question.
+  - Deprecated: the layer's own `#orientation: horizontal` still works for
+    this release, with a console warning, and will then be removed. Update
+    path: replace it with `#options_display: side_by_side` in each form.
+
 - **Invalid radio and checkbox groups take focus.** When a group such as a
   required radio list fails validation, `useValidation` now focuses its
   chosen option, or its first one. Before, focus stayed on the page because

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
 import { transformOptions } from '#stir-webform/utils/transformUtils'
+import { resolveWebformOptionsLayout } from '#stir-webform/utils/webformOptionsDisplay'
 
 const props = defineProps<{
   field: WebformFieldProps
@@ -13,6 +14,7 @@ const transformedOptions = computed(() =>
 )
 // Options with descriptions (Webform's "label -- description") read as cards.
 const hasDescriptions = computed(() => transformedOptions.value.some((option) => option.description))
+const layout = computed(() => resolveWebformOptionsLayout(props.field))
 const card = useStirWebformTheme().cardRadio
 const cardUi = computed(() => {
   // A selected card gets a solid ring, a change of weight and not only of
@@ -36,9 +38,9 @@ const cardUi = computed(() => {
     class="form-input w-full"
     :indicator="hasDescriptions ? card?.indicator : undefined"
     :items="transformedOptions"
-    :orientation="hasDescriptions || field['#orientation'] === 'horizontal' ? 'horizontal' : 'vertical'"
+    :orientation="hasDescriptions ? 'horizontal' : layout.orientation"
     :size="hasDescriptions ? card?.size : undefined"
-    :ui="hasDescriptions ? cardUi : undefined"
+    :ui="hasDescriptions ? cardUi : layout.columns ? { fieldset: layout.columns } : undefined"
     :variant="hasDescriptions ? 'card' : 'list'"
   >
     <template #description="{ item }">

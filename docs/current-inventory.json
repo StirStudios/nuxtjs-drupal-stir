@@ -449,6 +449,7 @@
       "layers/webform/app/utils/webformFieldTypes.ts",
       "layers/webform/app/utils/webformFieldUtils.ts",
       "layers/webform/app/utils/webformFileUtils.ts",
+      "layers/webform/app/utils/webformOptionsDisplay.ts",
       "layers/webform/app/utils/webformRedirect.ts",
       "layers/webform/app/utils/webformScrollToTop.ts",
       "layers/webform/app/utils/webformState.ts",
@@ -854,6 +855,7 @@
         "layers/webform/app/utils/webformFieldTypes.ts",
         "layers/webform/app/utils/webformFieldUtils.ts",
         "layers/webform/app/utils/webformFileUtils.ts",
+        "layers/webform/app/utils/webformOptionsDisplay.ts",
         "layers/webform/app/utils/webformRedirect.ts",
         "layers/webform/app/utils/webformScrollToTop.ts",
         "layers/webform/app/utils/webformState.ts",
@@ -870,13 +872,13 @@
   "counts": {
     "components": 144,
     "composables": 78,
-    "utils": 81,
+    "utils": 82,
     "plugins": 12,
     "middleware": 5,
     "serverRoutes": 37,
     "productionDependencies": 36,
     "developmentDependencies": 24,
-    "tests": 280,
+    "tests": 281,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
@@ -884,7 +886,7 @@
       "scripts": 7,
       "server": 41,
       "unit": 12,
-      "utils": 76
+      "utils": 77
     }
   },
   "tests": [
@@ -1159,6 +1161,7 @@
     "tests/utils/trustedDrupalHtml.spec.ts",
     "tests/utils/validationErrors.spec.ts",
     "tests/utils/webformConditions.spec.ts",
+    "tests/utils/webformDisabledAndOptionsDisplay.spec.ts",
     "tests/utils/webformDisplayUtils.spec.ts",
     "tests/utils/webformFieldUtils.spec.ts",
     "tests/utils/webformFileUtils.spec.ts",

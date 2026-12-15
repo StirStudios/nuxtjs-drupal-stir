@@ -13,7 +13,12 @@ import {
 import { resolveSubmissionMessage, resolveSubmissionRedirect } from '#stir-webform/utils/webformRedirect'
 import { resolveWebformSubmissionIssues } from '#stir-webform/utils/webformSubmissionErrors'
 import { resolveWebformFieldStates } from '#stir-webform/utils/webformConditions'
-import { applyWebformPrepopulate, createWebformState } from '#stir-webform/utils/webformState'
+import {
+  applyWebformPrepopulate,
+  clearWebformFields,
+  createWebformState,
+  getConditionallyDisabledFields,
+} from '#stir-webform/utils/webformState'
 import { isWebformContainer } from '#stir-webform/utils/webformFieldTypes'
 import {
   buildWebformFormData,
@@ -105,6 +110,15 @@ watch(
   { flush: 'post' },
 )
 
+// A field its conditions disable loses its value and is not submitted, as a
+// browser drops a disabled input.
+const conditionallyDisabled = computed(() => getConditionallyDisabledFields(fields, state))
+
+watch(
+  () => conditionallyDisabled.value.join(','),
+  () => clearWebformFields(fields, state, conditionallyDisabled.value),
+)
+
 function requestSchema(): void {
   void ensureSchemaReady().catch((error: unknown) => {
     console.error('Unable to load webform validation:', error)
@@ -151,6 +165,7 @@ const groupedFields = computed(() => {
 const formResetKey = ref(0)
 const resetFormState = (resetOptions: { bumpKey?: boolean } = {}) => {
   Object.assign(state, createWebformState(fields))
+  clearWebformFields(fields, state, getConditionallyDisabledFields(fields, state))
 
   if (resetOptions.bumpKey !== false) {
     formResetKey.value += 1
@@ -206,7 +221,9 @@ async function onSubmit(_event: { data: Record<string, unknown> }) {
     const hiddenDefaults = getHiddenDefaults(fields)
     const payload = {
       webform_id: webformId,
-      ...serializeWebformSubmission(state),
+      ...serializeWebformSubmission(
+        Object.fromEntries(Object.entries(state).filter(([key]) => !conditionallyDisabled.value.includes(key))),
+      ),
       ...serializeWebformSubmission(hiddenDefaults),
       turnstile_response: await awaitTurnstileToken(turnstileToken),
     }
