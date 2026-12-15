@@ -1,5 +1,7 @@
-import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { clearNuxtData } from '#app'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { drupalPageKey } from '../../../layers/theme/app/utils/drupalPage'
 import ParagraphCalculator from '../../../layers/theme/app/components/global/Paragraph/Calculator.vue'
 
 const loader = vi.hoisted(() => ({ src: '', options: undefined as Record<string, unknown> | undefined }))
@@ -10,6 +12,10 @@ mockNuxtImport('useThirdPartyScript', () => (src: string, options: Record<string
 
   return { isLoaded: { value: false } }
 })
+
+let previewState: unknown = { active: false }
+
+registerEndpoint('/api/workspace-preview', () => previewState)
 
 const configured = 'https://assets.example.com/widgets/loader.js'
 
@@ -32,6 +38,23 @@ describe('ParagraphCalculator (Nuxt runtime)', () => {
     expect(widget.attributes('data-piper-venue')).toBe('42')
     // The deprecated content field is never rendered.
     expect(wrapper.html()).not.toContain('editor-typed')
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['an upcoming update', true, true, true],
+    ['an unpublished page', false, false, true],
+    ['a live page', false, true, false],
+    ['a page without a published state', false, undefined, false],
+  ])('test mode: %s', async (_, active, published, tested) => {
+    previewState = { active, mode: 'preview', label: 'Launch', publishOn: 0, expires: 0 }
+    clearNuxtData('stir-workspace-preview')
+    const wrapper = await mountSuspended(ParagraphCalculator, {
+      props: { venueId: '42' },
+      global: { provide: { [drupalPageKey as symbol]: ref({ published }) } },
+    })
+
+    expect(wrapper.get('[data-piper-widget]').attributes('data-piper-test')).toBe(tested ? '' : undefined)
     wrapper.unmount()
   })
 

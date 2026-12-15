@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { normalizeScriptOrigin } from '#stir/composables/useThirdPartyScript'
+import { drupalPageKey } from '../../../utils/drupalPage'
 
 const props = defineProps<{
   id?: number | string
@@ -33,10 +34,17 @@ if (!loaderSrc && import.meta.dev) {
   console.warn('[stir] The calculator has no loader: set runtimeConfig.public.calculator.loaderUrl.')
 }
 
+// In an upcoming update or on an unpublished page the calculator runs in test
+// mode, so trying it never saves or emails an estimate. Never an editor
+// setting: one saved with the page would go live with it.
+const page = inject(drupalPageKey, undefined)
+const { data: preview } = await useWorkspacePreview()
+
 const widgetAttrs = computed(() => {
   const elementAttrs: Record<string, string> = { 'data-piper-widget': '' }
 
   if (venueId.value) elementAttrs['data-piper-venue'] = venueId.value
+  if (preview.value?.active || page?.value?.published === false) elementAttrs['data-piper-test'] = ''
 
   return elementAttrs
 })

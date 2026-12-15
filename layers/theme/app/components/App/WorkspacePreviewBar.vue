@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import {
-  WORKSPACE_PREVIEW_INACTIVE,
-  type WorkspacePreviewState,
-} from '../../../../core/shared/types/workspacePreview'
-
 // Tells a visitor they are seeing an upcoming update, not Live, with a way
 // back: a client who followed a review link, or an editor working in the
 // update. Renders nothing on Live.
-const { data } = await useFetch<WorkspacePreviewState>('/api/workspace-preview', {
-  key: 'stir-workspace-preview',
-  default: () => WORKSPACE_PREVIEW_INACTIVE,
-})
+const { data } = await useWorkspacePreview()
 
 const state = computed(() => (data.value?.active ? data.value : null))
 const releaseDate = computed(() => {
