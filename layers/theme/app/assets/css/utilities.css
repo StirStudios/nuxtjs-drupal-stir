@@ -17,3 +17,43 @@
   }
 }
 
+
+/*
+ * A row that scrolls sideways fades the edge on whichever side has more. The
+ * fade's width follows the scroll (a scroll-driven animation), so it narrows
+ * to nothing over the last 3rem before an edge instead of snapping off.
+ * Browsers without scroll-driven animations show no fade.
+ */
+@property --scroll-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-l {
+  from { --scroll-fade-l: 0px; }
+  to { --scroll-fade-l: 3rem; }
+}
+
+@keyframes scroll-fade-r {
+  from { --scroll-fade-r: 3rem; }
+  to { --scroll-fade-r: 0px; }
+}
+
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--scroll-fade-l)),
+      linear-gradient(to left, transparent, #000 var(--scroll-fade-r));
+    mask-composite: intersect;
+    animation: scroll-fade-l linear both, scroll-fade-r linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0 3rem, calc(100% - 3rem) 100%;
+  }
+}
