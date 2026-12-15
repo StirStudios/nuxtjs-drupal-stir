@@ -148,8 +148,6 @@ export interface WebformFieldProps {
   '#options'?: Record<string, string | { label: string, description?: string }>
   /** Webform's options display: `side_by_side`, `two_columns`, `three_columns`, ... */
   '#optionsDisplay'?: string
-  /** Webform's title display; `inline` puts the title beside the field. */
-  '#titleDisplay'?: string
   /** @deprecated Use `#options_display: side_by_side`. */
   '#orientation'?: string
   '#optionProperties'?: Record<string, WebformOptionProperties>

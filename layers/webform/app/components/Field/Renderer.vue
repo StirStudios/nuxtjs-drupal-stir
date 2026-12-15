@@ -159,8 +159,6 @@ const shouldShowDescription = computed(
     resolvedFieldType.value !== 'hidden',
 )
 
-// Webform's `#title_display: inline` sets the title beside the field.
-const titleInline = computed(() => shouldShowLabel.value && props.field['#titleDisplay'] === 'inline')
 const descriptionContent = computed(() =>
   trustedDrupalHtml(String(props.field['#description'] ?? '')),
 )
@@ -169,8 +167,6 @@ const helpContent = computed(() =>
 )
 const labelClass = computed(() => String(props.field['#class'] ?? ''))
 const fieldContainerClass = computed(() => {
-  if (titleInline.value) return undefined
-
   if (
     (resolvedFieldType.value === 'checkboxes' ||
       resolvedFieldType.value === 'radio') &&
@@ -189,10 +185,6 @@ const fieldContainerClass = computed(() => {
 
   return undefined
 })
-// Nuxt UI's horizontal field pushes the label and field apart; Webform's
-// inline title sits the field straight after it.
-const inlineRoot = computed(() => titleInline.value ? { root: 'justify-start gap-x-6 max-sm:flex-col max-sm:gap-y-2', container: 'shrink-0' } : {})
-
 const fieldUi = computed(() => {
   if (
     resolvedFieldType.value === 'checkbox' ||
@@ -200,7 +192,6 @@ const fieldUi = computed(() => {
   ) {
     return {
       container: fieldContainerClass.value,
-      ...inlineRoot.value,
       label: labelClass.value,
       error: 'mt-1 ms-6 text-error',
     }
@@ -208,7 +199,6 @@ const fieldUi = computed(() => {
 
   return {
     container: fieldContainerClass.value,
-    ...inlineRoot.value,
     label: labelClass.value,
   }
 })
@@ -251,23 +241,16 @@ const fieldUi = computed(() => {
     v-else-if="visible && shouldRender && resolvedComponent"
     :label="shouldShowLabel ? effectiveField['#title'] : undefined"
     :name="formName ?? fieldName"
-    :orientation="titleInline ? 'horizontal' : undefined"
     :required="effectiveField['#required']"
     :ui="fieldUi"
   >
-    <!-- An inline title keeps its description beside it, with the field
-         on the same line. -->
-    <template v-if="titleInline && descriptionContent && shouldShowDescription" #description>
-      <div :class="webform.description" v-html="descriptionContent" />
-    </template>
-
     <LazyButtonModal
       v-if="effectiveField['#modal']"
       :modal-id="effectiveField['#name']"
     />
 
     <div
-      v-if="descriptionContent && shouldShowDescription && !titleInline"
+      v-if="descriptionContent && shouldShowDescription"
       :class="webform.description"
       v-html="descriptionContent"
     />
