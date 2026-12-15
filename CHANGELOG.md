@@ -25,8 +25,7 @@ untouched do not need one.
 - **Radios and checkboxes follow Webform's `#options_display`.**
   `side_by_side` sets options on one line, and `two_columns` to
   `six_columns` set them in columns; `one_column` and the rest stay
-  stacked. Webform's `#title_display: inline` now puts a field's title and
-  description beside it, so a Yes/No can sit next to its question.
+  stacked.
   - Deprecated: the layer's own `#orientation: horizontal` still works for
     this release, with a console warning, and will then be removed. Update
     path: replace it with `#options_display: side_by_side` in each form.

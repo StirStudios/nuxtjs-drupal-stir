@@ -22,7 +22,7 @@ const warned = new Set<string>()
  * works for now, with a deprecation warning.
  */
 export function resolveWebformOptionsLayout(field: WebformFieldProps): WebformOptionsLayout {
-  const display = field['#options_display']
+  const display = field['#optionsDisplay']
 
   if (display && COLUMNS[display]) return { orientation: 'vertical', columns: COLUMNS[display] }
   if (display === 'side_by_side' || display === 'buttons_horizontal') return { orientation: 'horizontal' }

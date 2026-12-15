@@ -159,8 +159,6 @@ const shouldShowDescription = computed(
     resolvedFieldType.value !== 'hidden',
 )
 
-// Webform's `#title_display: inline` sets the title beside the field.
-const titleInline = computed(() => shouldShowLabel.value && props.field['#title_display'] === 'inline')
 const descriptionContent = computed(() =>
   trustedDrupalHtml(String(props.field['#description'] ?? '')),
 )
@@ -243,23 +241,16 @@ const fieldUi = computed(() => {
     v-else-if="visible && shouldRender && resolvedComponent"
     :label="shouldShowLabel ? effectiveField['#title'] : undefined"
     :name="formName ?? fieldName"
-    :orientation="titleInline ? 'horizontal' : undefined"
     :required="effectiveField['#required']"
     :ui="fieldUi"
   >
-    <!-- An inline title keeps its description beside it, with the field
-         on the same line. -->
-    <template v-if="titleInline && descriptionContent && shouldShowDescription" #description>
-      <div :class="webform.description" v-html="descriptionContent" />
-    </template>
-
     <LazyButtonModal
       v-if="effectiveField['#modal']"
       :modal-id="effectiveField['#name']"
     />
 
     <div
-      v-if="descriptionContent && shouldShowDescription && !titleInline"
+      v-if="descriptionContent && shouldShowDescription"
       :class="webform.description"
       v-html="descriptionContent"
     />

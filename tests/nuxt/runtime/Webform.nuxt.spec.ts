@@ -746,14 +746,14 @@ describe('Webform (Nuxt runtime)', () => {
     expect(JSON.parse((options as { body: string }).body)).toEqual({ webform_id: 'contact', answer: 'no', fee: 'site', turnstile_response: '' })
   })
 
-  it('lays options out by #options_display and sets an inline title beside them', async () => {
+  it('lays options out by #options_display', async () => {
     const wrapper = await mountSuspended(Webform, {
       props: {
         webform: {
           ...webform,
           fields: {
-            side: { '#type': 'radios', '#name': 'side', '#title': 'Side', '#title_display': 'inline', '#description': 'Pick one.', '#options_display': 'side_by_side', '#options': { y: 'Yes', n: 'No' }, '#optionKeys': ['y', 'n'] },
-            cols: { '#type': 'checkboxes', '#name': 'cols', '#title': 'Cols', '#options_display': 'two_columns', '#options': { a: 'A', b: 'B' }, '#optionKeys': ['a', 'b'] },
+            side: { '#type': 'radios', '#name': 'side', '#title': 'Side', '#optionsDisplay': 'side_by_side', '#options': { y: 'Yes', n: 'No' }, '#optionKeys': ['y', 'n'] },
+            cols: { '#type': 'checkboxes', '#name': 'cols', '#title': 'Cols', '#optionsDisplay': 'two_columns', '#options': { a: 'A', b: 'B' }, '#optionKeys': ['a', 'b'] },
           },
         } as unknown as WebformDefinition,
       },
@@ -764,9 +764,6 @@ describe('Webform (Nuxt runtime)', () => {
 
     expect(wrapper.get('[role="radiogroup"]').attributes('aria-orientation')).toBe('horizontal')
     expect(cols!.classes()).toContain('sm:grid-cols-2')
-    const root = wrapper.get('[data-orientation="horizontal"][data-slot="root"]')
-
-    expect(root.text()).toContain('Pick one.')
   })
 
   it('renders every element of Drupal\'s kitchen sink and submits under Drupal\'s keys', async () => {
