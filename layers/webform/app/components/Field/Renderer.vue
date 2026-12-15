@@ -191,7 +191,7 @@ const fieldContainerClass = computed(() => {
 })
 // Nuxt UI's horizontal field pushes the label and field apart; Webform's
 // inline title sits the field straight after it.
-const inlineRoot = computed(() => titleInline.value ? { root: 'justify-start gap-x-6' } : {})
+const inlineRoot = computed(() => titleInline.value ? { root: 'justify-start gap-x-6 max-sm:flex-col max-sm:gap-y-2', container: 'shrink-0' } : {})
 
 const fieldUi = computed(() => {
   if (
@@ -199,16 +199,16 @@ const fieldUi = computed(() => {
     resolvedFieldType.value === 'checkboxes'
   ) {
     return {
-      ...inlineRoot.value,
       container: fieldContainerClass.value,
+      ...inlineRoot.value,
       label: labelClass.value,
       error: 'mt-1 ms-6 text-error',
     }
   }
 
   return {
-    ...inlineRoot.value,
     container: fieldContainerClass.value,
+    ...inlineRoot.value,
     label: labelClass.value,
   }
 })
