@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The Calculator paragraph runs in test mode until its page is live.** It
+  adds `data-piper-test` to the embed in a Workspaces preview (a review link
+  or an editor working in an update) and on an unpublished page, so a widget that supports it neither saves nor emails
+  their estimates. Live pages are unchanged. The preview state is available
+  to components through the new `useWorkspacePreview()`.
+
 - **Webform tab buttons scroll in one row on smaller screens.** The buttons a
   `tabs` select renders now stay on one line below `lg` and scroll sideways,
   with the same edge fade and kept-in-view chosen button as the Tabs
