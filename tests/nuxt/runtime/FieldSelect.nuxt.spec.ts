@@ -20,4 +20,17 @@ describe('FieldSelect filter buttons', () => {
     expect(state.tabs).toBe('two')
     wrapper.unmount()
   })
+
+  it('keeps the buttons in one row that scrolls sideways below lg, and wraps them above', async () => {
+    const wrapper = await mountSuspended(FieldSelect, {
+      props: { fieldName: 'tabs', state: { tabs: 'one' }, items: { one: 'A long first label', two: 'A long second label', three: 'A long third label' } },
+    })
+    const row = wrapper.get('button').element.parentElement!
+
+    expect(row.className).toContain('overflow-x-auto')
+    expect(row.className).toContain('lg:flex-wrap')
+    expect(row.className).not.toMatch(/(^|\s)flex-wrap/)
+    for (const button of wrapper.findAll('button')) expect(button.classes()).toEqual(expect.arrayContaining(['shrink-0', 'whitespace-nowrap']))
+    wrapper.unmount()
+  })
 })

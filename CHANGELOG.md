@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Webform tab buttons scroll in one row on smaller screens.** The buttons a
+  `tabs` select renders now stay on one line below `lg` and scroll sideways,
+  with the same edge fade and kept-in-view chosen button as the Tabs
+  paragraph (`useScrollRow`). Wider screens still wrap them.
+
 - **Behaviour change: a field its `#states` disable loses its value.** As a
   browser drops a disabled input, a webform field that its conditions
   currently disable is now emptied in form state and left out of the
