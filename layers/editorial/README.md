@@ -14,7 +14,9 @@ The panel loads the sections from the layer's `GET /api/admin-menu` route, which
 forwards the editor's session to Stir Tools' `/api/auth/admin-menu`, the first
 time it opens; each link opens the Drupal page with a return destination. Like the tabs, the panel uses the admin UI
 scope, so a site's theme and `app.config` do not restyle it.
-Drupal decides which sections and pages appear. Other editors, and sites on an
+With Stir Tools contract 1.46.0 the panel starts with **Create**: the add forms
+the editor may open, content types first, then blocks, media and taxonomy as
+groups. Drupal decides which sections and pages appear. Other editors, and sites on an
 older Stir Tools, keep the dashboard link.
 
 `EditableRichText` accepts an `editTarget` containing `entityType`, `entityId`,

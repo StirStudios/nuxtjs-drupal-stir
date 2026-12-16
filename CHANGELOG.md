@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The Drupal CMS panel has a Create menu.** On Stir Tools contract 1.46.0,
+  the panel starts with the add forms the editor may open, as Drupal's own
+  sidebar does. Sites on an older Stir Tools see the panel as before.
+
 - **A required checkbox group takes focus when it is missing.** When it was
   the only invalid field, `useValidation` found nothing to focus, so the page
   neither moved nor said why. It now goes to the first field marked invalid,
