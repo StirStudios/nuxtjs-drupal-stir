@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
-import { UForm, UFormField, UInput, URadioGroup } from '#components'
+import { UCheckboxGroup, UForm, UFormField, UInput, URadioGroup } from '#components'
 import type { FormErrorEvent } from '@nuxt/ui'
 import { useValidation } from '../../../layers/foundation/app/composables/useValidation'
 
@@ -77,6 +77,35 @@ describe('useValidation', () => {
     onError!({ errors: [{ id, name: 'space', message: 'Required' }] } as unknown as FormErrorEvent)
 
     await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Hall'))
+    wrapper.unmount()
+  })
+
+  it('focuses the first enabled option of an invalid checkbox group above another invalid field', async () => {
+    const DinnerForm = defineComponent({
+      setup() {
+        const { onError } = useValidation({ showToast: false })
+        const validate = () => [
+          { name: 'email', message: 'Required' },
+          { name: 'dinner', message: 'Required' },
+        ]
+
+        return () => h('div', h(UForm, { state: reactive({}), validate, onError }, () => [
+          h(UFormField, { name: 'dinner', label: 'Dinner' }, () =>
+            h(UCheckboxGroup, { items: [
+              { label: 'Small room', value: 'small', disabled: true },
+              { label: 'Deck', value: 'deck' },
+            ] })),
+          h(UFormField, { name: 'email', label: 'Email' }, () => h(UInput)),
+        ]))
+      },
+    })
+
+    const wrapper = await mountSuspended(DinnerForm, { attachTo: document.body })
+    const deck = wrapper.findAll('[role="checkbox"]')[1]!
+
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(deck.element))
     wrapper.unmount()
   })
 
