@@ -1,64 +1,22 @@
-import type { Ref, ShallowRef } from 'vue'
+import type { Ref } from 'vue'
 
+/**
+ * Holds a route-derived value while a navigation is pending, so chrome outside
+ * the page (a hero, a header) keeps matching the page still on screen. It
+ * takes the new value as the lock ends, in the same frame as the new page:
+ * a frame later, the new page would paint under the old value and then jump.
+ */
 export function useNavLockedSnapshot<T>(source: Ref<T>) {
   const { locked } = useNavLock()
-  const holding = ref(locked.value)
-  const snapshot = shallowRef(source.value) as ShallowRef<T>
-
-  let frameId = 0
-
-  function cancelFrame() {
-    if (import.meta.client && frameId) {
-      cancelAnimationFrame(frameId)
-    }
-
-    frameId = 0
-  }
-
-  function commitSnapshot() {
-    snapshot.value = source.value
-    holding.value = false
-    frameId = 0
-  }
-
-  function scheduleCommit() {
-    cancelFrame()
-
-    if (!import.meta.client) {
-      commitSnapshot()
-      return
-    }
-
-    nextTick(() => {
-      frameId = requestAnimationFrame(commitSnapshot)
-    })
-  }
+  const snapshot = shallowRef(source.value) as Ref<T>
 
   watch(
-    locked,
-    (isLocked) => {
-      if (isLocked) {
-        cancelFrame()
-        holding.value = true
-        return
-      }
-
-      scheduleCommit()
-    },
-    { flush: 'sync' },
-  )
-
-  watch(
-    source,
+    [locked, source],
     () => {
-      if (!locked.value && !holding.value) {
-        snapshot.value = source.value
-      }
+      if (!locked.value) snapshot.value = source.value
     },
     { flush: 'sync' },
   )
 
-  onScopeDispose(cancelFrame)
-
-  return computed(() => (locked.value || holding.value ? snapshot.value : source.value))
+  return computed(() => snapshot.value)
 }

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import type { Router } from 'vue-router'
 import { useNavLock } from '../../../layers/theme/app/composables/useNavLock'
+import { useNavLockedSnapshot } from '../../../layers/theme/app/composables/useNavLockedSnapshot'
 
 const NavLockHarness = defineComponent({
   setup() {
@@ -130,5 +131,31 @@ describe('useNavLock', () => {
 
     firstWrapper.unmount()
     secondWrapper.unmount()
+  })
+})
+
+describe('useNavLockedSnapshot', () => {
+  it('holds the value while navigating and takes the new one as the lock ends, not a frame later', async () => {
+    const source = ref('Classes')
+    let shown: { value: string } | undefined
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        shown = useNavLockedSnapshot(source)
+        return () => h('h1', shown!.value)
+      },
+    }))
+    const nuxtApp = useNuxtApp()
+
+    await nuxtApp.callHook('page:loading:start')
+    source.value = 'Auditions'
+    expect(shown!.value).toBe('Classes')
+
+    await nuxtApp.callHook('page:loading:end')
+    // A frame here would paint the new page under the old hero.
+    expect(shown!.value).toBe('Auditions')
+
+    source.value = 'Auditions, edited'
+    expect(shown!.value).toBe('Auditions, edited')
+    wrapper.unmount()
   })
 })

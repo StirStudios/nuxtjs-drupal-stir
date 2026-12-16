@@ -13,6 +13,9 @@ defineSlots<{
 }>()
 
 const theme = useAppConfig().stirTheme.routeHero
+// Another page's hero replaces this one instead of resizing it, which browsers
+// count as a layout shift.
+const heroKey = computed(() => props.hero.title)
 const variant = computed(() => props.hero.variant ?? (props.hero.image ? 'cover' : 'simple'))
 const variantTheme = computed(() => theme.variants[variant.value] ?? {})
 const image = computed(() =>
@@ -26,6 +29,7 @@ const parallaxStyle = useParallaxStyle({
 
 <template>
   <section
+    :key="heroKey"
     :class="[theme.base, variantTheme.base]"
     :data-variant="variant"
   >

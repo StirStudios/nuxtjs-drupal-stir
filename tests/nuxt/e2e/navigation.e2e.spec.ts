@@ -35,6 +35,9 @@ const pageFixture = (title: string, body: string, link?: { url: string, title: s
 })
 
 const pages: Record<string, unknown> = {
+  // Their heroes come from the fixture's app.config.ts.
+  '/short-hero': pageFixture('Short', 'Short body', { url: '/tall-hero', title: 'Go to tall' }),
+  '/tall-hero': pageFixture('Tall', 'Tall body', { url: '/short-hero', title: 'Go to short' }),
   '/first': pageFixture('First', 'First page body', { url: '/second', title: 'Go to second' }),
   '/second': pageFixture('Second', 'Second page body', { url: '/old-path', title: 'Go to old path' }),
   '/broken-section': {
@@ -83,7 +86,7 @@ const drupalFixtureServer = createServer((request, response) => {
     response.end(JSON.stringify(payload ?? { ...pageFixture('Page not found', 'Missing'), content: { element: 'drupal-markup', slots: { default: 'Missing' }, props: [] } }))
   }
 
-  if (pagePath === '/second') setTimeout(send, SLOW_PAGE_DELAY_MS)
+  if (pagePath === '/second' || pagePath === '/tall-hero') setTimeout(send, SLOW_PAGE_DELAY_MS)
   else send()
 })
 
@@ -208,5 +211,57 @@ describe('Drupal page navigation', async () => {
     expect(await page.textContent('#shared-title')).toBe('First')
     await page.close()
   }, 60_000)
-})
+  it.runIf(browserEnabled)('changes the layout\'s hero with the page, moving nothing', async () => {
+    const page = await createPage()
 
+    await page.goto(url('/short-hero'), { waitUntil: 'networkidle' })
+    await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+
+    // What each painted frame shows, and every layout shift, including those
+    // browsers forgive within 500 ms of a click.
+    await page.evaluate(() => {
+      const frames: Array<[string, string]> = []
+      const shifts: number[] = []
+      const sample = () => {
+        frames.push([
+          document.querySelector('section.route-hero h1')?.textContent?.trim() ?? '',
+          document.querySelector('#page-body')?.textContent?.replace(' body', '') ?? '',
+        ])
+        requestAnimationFrame(sample)
+      }
+
+      requestAnimationFrame(sample)
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value)
+      }).observe({ type: 'layout-shift' })
+      Object.assign(window, { heroFrames: frames, heroShifts: shifts })
+    })
+    const heroHeight = () => page.evaluate(() =>
+      document.querySelector('section.route-hero h1')!.closest('section')!.getBoundingClientRect().height)
+    const arriveAt = async (title: string) => {
+      await page.waitForFunction(expected => document.querySelector('#page-body')?.textContent === `${expected} body`, title)
+      await page.waitForTimeout(500)
+    }
+    const shortHeight = await heroHeight()
+
+    await page.getByRole('link', { name: 'Go to tall' }).click()
+    await arriveAt('Tall')
+    // Heroes of one height would hide a shift.
+    expect(await heroHeight()).toBeGreaterThan(shortHeight + 50)
+
+    await page.goBack()
+    await arriveAt('Short')
+    await page.goForward()
+    await arriveAt('Tall')
+
+    const { frames, shifts } = await page.evaluate(() => {
+      const { heroFrames, heroShifts } = window as unknown as { heroFrames: Array<[string, string]>, heroShifts: number[] }
+
+      return { frames: heroFrames, shifts: heroShifts }
+    })
+
+    expect(frames.filter(([hero, body]) => hero !== body), 'hero and page always match').toEqual([])
+    expect(shifts.reduce((total, value) => total + value, 0)).toBeLessThan(0.01)
+    await page.close()
+  }, 60_000)
+})
