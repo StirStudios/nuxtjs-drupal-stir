@@ -35,5 +35,31 @@
         }
       ]
     }
+  ],
+  "create": [
+    {
+      "id": "node",
+      "title": "Content",
+      "links": [
+        {
+          "title": "Page",
+          "url": "/node/add/page"
+        },
+        {
+          "title": "Testimonial",
+          "url": "/node/add/testimonial"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "Media",
+      "links": [
+        {
+          "title": "Image",
+          "url": "/media/add/image"
+        }
+      ]
+    }
   ]
 }

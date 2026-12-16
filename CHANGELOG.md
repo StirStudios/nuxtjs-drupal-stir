@@ -13,6 +13,17 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Pages no longer jump as the hero changes.** After a link was followed, the
+  new page painted for one frame under the previous page's hero, then moved
+  as its own hero came in, which counts towards CLS. `useNavLockedSnapshot`
+  now takes the new value together with the page, and `RouteHeroSection`
+  replaces its element for a new title instead of resizing it. Sites with
+  their own route hero around `RouteHeroSection` need no change.
+
+- **The Drupal CMS panel has a Create menu.** On Stir Tools contract 1.46.0,
+  the panel starts with the add forms the editor may open, as Drupal's own
+  sidebar does. Sites on an older Stir Tools see the panel as before.
+
 - **A required checkbox group takes focus when it is missing.** When it was
   the only invalid field, `useValidation` found nothing to focus, so the page
   neither moved nor said why. It now goes to the first field marked invalid,

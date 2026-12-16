@@ -36,6 +36,20 @@ describe('/api/admin-menu', () => {
     )
   })
 
+  it('passes on a menu without Create, from a site on older Stir Tools', async () => {
+    const older = { sections: adminMenu.sections }
+
+    vi.stubGlobal('useRuntimeConfig', vi.fn().mockReturnValue({
+      apiKey: 'api-key',
+      public: { drupalCe: { drupalBaseUrl: 'https://cms.example.test' } },
+    }))
+    vi.stubGlobal('$fetch', {
+      raw: vi.fn().mockResolvedValue({ _data: older, headers: { getSetCookie: () => [] } }),
+    })
+
+    await expect(adminMenuHandler(createEvent())).resolves.toEqual(older)
+  })
+
   it('passes Drupal\'s refusal through for editors without the menu', async () => {
     vi.stubGlobal('useRuntimeConfig', vi.fn().mockReturnValue({
       apiKey: 'api-key',

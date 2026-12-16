@@ -80,7 +80,19 @@ const content = {
   },
 }
 
-const items = computed<NavigationMenuItem[]>(() =>
+// As in Drupal's own sidebar: content types sit directly under Create, and
+// the other entity types open as groups.
+const createItem = computed<NavigationMenuItem | undefined>(() => {
+  const children = (data.value?.create ?? []).flatMap<NavigationMenuItem>(({ id, title, links }) => {
+    const linkItems = links.map(link => ({ label: link.title, ...props.resolveLink(link.url) }))
+
+    return id === 'node' ? linkItems : [{ label: title, children: linkItems }]
+  })
+
+  return children.length ? { label: 'Create', icon: 'i-lucide-plus', children } : undefined
+})
+
+const sectionItems = computed<NavigationMenuItem[]>(() =>
   (data.value?.sections ?? []).map((section) => {
     const sectionLink = props.resolveLink(section.url)
 
@@ -102,6 +114,10 @@ const items = computed<NavigationMenuItem[]>(() =>
     }
   }),
 )
+
+const items = computed(() => createItem.value
+  ? [createItem.value, ...sectionItems.value]
+  : sectionItems.value)
 </script>
 
 <template>

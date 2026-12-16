@@ -234,6 +234,20 @@ describe('route hero rendering', () => {
     article.unmount()
   })
 
+  it('replaces the hero for another page, and updates it in place for the same one', async () => {
+    const wrapper = await mountSuspended(RouteHeroSection, { props: { hero: { title: 'Classes' } } })
+    const heading = wrapper.get('h1').element
+
+    await wrapper.setProps({ hero: { title: 'Classes', description: 'Every level' } })
+    expect(wrapper.get('h1').element).toBe(heading)
+
+    // A resized element counts as a layout shift; a new one does not.
+    await wrapper.setProps({ hero: { title: 'Auditions' } })
+    expect(wrapper.get('h1').element).not.toBe(heading)
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('renders nothing from the layout wrapper when no hero resolves', async () => {
     const wrapper = await mountSuspended(RouteHero)
 

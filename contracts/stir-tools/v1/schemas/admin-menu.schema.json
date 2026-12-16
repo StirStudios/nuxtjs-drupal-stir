@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://stirstudios.dev/contracts/v1/admin-menu.schema.json",
   "title": "Stir administration menu",
-  "description": "Drupal's administration sections the account may open, with one level of children, from GET /api/auth/admin-menu. Only internal Drupal paths; links leaving Drupal are left out. Requires the adminMenu capability.",
+  "description": "Drupal's administration sections the account may open, with one level of children, and what it may create, from GET /api/auth/admin-menu. Only internal Drupal paths; links leaving Drupal are left out. Requires the adminMenu capability.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,9 +14,67 @@
       "items": {
         "$ref": "#/definitions/section"
       }
+    },
+    "create": {
+      "description": "Add forms the account may open, grouped by entity type in display order, as in the Create menu of Drupal's sidebar. Empty when it may create nothing; absent before contract 1.46.0.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/createGroup"
+      }
     }
   },
   "definitions": {
+    "createGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "links"
+      ],
+      "properties": {
+        "id": {
+          "description": "The entity type created, the same in every site language.",
+          "type": "string",
+          "enum": [
+            "node",
+            "block_content",
+            "media",
+            "taxonomy_term"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/createLink"
+          }
+        }
+      }
+    },
+    "createLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "description": "A Drupal path, never an absolute URL.",
+          "type": "string",
+          "pattern": "^/(?!/)"
+        }
+      }
+    },
     "link": {
       "type": "object",
       "additionalProperties": false,

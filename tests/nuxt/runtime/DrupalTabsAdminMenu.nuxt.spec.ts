@@ -86,4 +86,56 @@ describe('Drupal/Tabs administration menu', () => {
     bar.unmount()
   })
 
+  const openPanel = async (pageKey: string, create?: unknown) => {
+    registerEndpoint('/api/admin-menu', () => ({ sections, ...(create ? { create } : {}) }))
+    const bar = await mountBar(pageKey, { editorialUi: true, adminMenu: true })
+
+    await drupalCms(bar)?.trigger('click')
+    const panel = await vi.waitFor(() => {
+      const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')
+
+      expect(dialog?.textContent).toContain('Dashboard')
+      return dialog!
+    })
+    const control = (label: string) =>
+      [...panel.querySelectorAll<HTMLElement>('nav a, nav button')].find(item => item.textContent?.trim() === label)
+
+    return { bar, panel, control }
+  }
+
+  it('puts Create first, with content types directly under it and the rest as groups', async () => {
+    const { bar, panel, control } = await openPanel('page-admin-menu-create', [
+      { id: 'node', title: 'Content', links: [{ title: 'Page', url: '/node/add/page' }] },
+      { id: 'media', title: 'Media', links: [{ title: 'Image', url: '/media/add/image' }] },
+    ])
+
+    expect(panel.querySelector('nav a, nav button')?.textContent?.trim()).toBe('Create')
+    // Native buttons that say whether they are open, so they work by keyboard
+    // and are announced.
+    expect(control('Create')?.tagName).toBe('BUTTON')
+    expect(control('Create')?.getAttribute('aria-expanded')).toBe('false')
+
+    control('Create')!.click()
+    await vi.waitFor(() => expect(control('Page')?.getAttribute('href')).toContain('/node/add/page'))
+    expect(control('Media')?.tagName).toBe('BUTTON')
+    expect(control('Image')).toBeUndefined()
+
+    control('Media')!.click()
+    await vi.waitFor(() => expect(control('Image')?.getAttribute('href')).toContain('/media/add/image'))
+    // Opening the inner group leaves its parent open.
+    expect(control('Create')?.getAttribute('aria-expanded')).toBe('true')
+    expect(control('Media')?.getAttribute('aria-expanded')).toBe('true')
+    bar.unmount()
+  })
+
+  it.each([
+    ['missing', undefined],
+    ['empty', []],
+  ])('shows no Create when the list is %s', async (name, create) => {
+    const { bar, control } = await openPanel(`page-admin-menu-create-${name}`, create)
+
+    expect(control('Create')).toBeUndefined()
+    expect(control('Dashboard')).toBeDefined()
+    bar.unmount()
+  })
 })
