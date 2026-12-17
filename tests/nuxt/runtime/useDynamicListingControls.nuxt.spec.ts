@@ -1,9 +1,15 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h } from 'vue'
 import { useDynamicListingControls } from '../../../layers/theme/app/composables/useDynamicListingControls'
 
 type ControlsOptions = Parameters<typeof useDynamicListingControls>[0]
+
+const spyOnNavigation = () => ({
+  push: vi.spyOn(useRouter(), 'push'),
+  replace: vi.spyOn(useRouter(), 'replace'),
+})
+let navigation: ReturnType<typeof spyOnNavigation>
 
 async function controls(options: ControlsOptions) {
   let result!: ReturnType<typeof useDynamicListingControls>
@@ -15,9 +21,20 @@ async function controls(options: ControlsOptions) {
       return () => h('div')
     },
   }))
+  // Mounting navigates too, so watch only from here.
+  navigation = spyOnNavigation()
 
   return result
 }
+
+// The controls start navigations without waiting for them. Wait here, so none
+// is still running when the test environment closes.
+afterEach(async () => {
+  const { push, replace } = navigation
+
+  await Promise.all([...push.mock.results, ...replace.mock.results].map(({ value }) => value))
+  vi.restoreAllMocks()
+})
 
 describe('useDynamicListingControls isFacetDisabled', () => {
   it('keeps the option-count rule when the backend sends no counts', async () => {
@@ -73,9 +90,7 @@ describe('useDynamicListingControls history', () => {
     const { setPage, updateFilterValues } = await controls({
       filters: { category: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] },
     })
-    const router = useRouter()
-    const push = vi.spyOn(router, 'push')
-    const replace = vi.spyOn(router, 'replace')
+    const { push, replace } = navigation
 
     setPage(1)
 
