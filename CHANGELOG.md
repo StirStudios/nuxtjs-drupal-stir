@@ -13,12 +13,20 @@ untouched do not need one.
 
 ## Unreleased
 
-- **Pages no longer jump as the hero changes.** After a link was followed, the
-  new page painted for one frame under the previous page's hero, then moved
-  as its own hero came in, which counts towards CLS. `useNavLockedSnapshot`
-  now takes the new value together with the page, and `RouteHeroSection`
-  replaces its element for a new title instead of resizing it. Sites with
-  their own route hero around `RouteHeroSection` need no change.
+- **Breaking: the navigation lock is gone.** `useNavLock` and
+  `useNavLockedSnapshot` are removed. The current Drupal page
+  (`useStirDrupalCe().getPage()`) now changes in the same step as Nuxt's
+  shared route, so UI outside the page can read either directly. Replace
+  `useNavLockedSnapshot(source)` with `source`, and `useNavLock().locked` with
+  `useLoadingIndicator().isLoading`. `fetchPage()` no longer takes a `key` and
+  `getPage()` no longer takes one either.
+
+- **Pages no longer jump as the hero changes.** The hero, header and other UI
+  outside the page could show one page's route with the previous page's data
+  for a frame, which moved the new page and counts towards CLS. After a quick
+  second click the old hero could also stay. `RouteHeroSection` now replaces
+  its element for a new title instead of resizing it. Sites with their own
+  route hero around `RouteHeroSection` need no change.
 
 - **The Drupal CMS panel has a Create menu.** On Stir Tools contract 1.46.0,
   the panel starts with the add forms the editor may open, as Drupal's own

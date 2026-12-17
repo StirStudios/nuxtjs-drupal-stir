@@ -5,7 +5,6 @@ import { defineComponent, h, inject, nextTick, ref } from 'vue'
 import Hero from '../../../layers/theme/app/components/global/Paragraph/Hero.vue'
 import { drupalPageKey } from '../../../layers/theme/app/utils/drupalPage'
 import { sectionHeroMediaKey } from '../../../layers/theme/app/utils/imageDelivery'
-import { useNavLock } from '../../../layers/theme/app/composables/useNavLock'
 import { provideRevealMotionScope } from '../../../layers/theme/app/composables/useRevealMotionScope'
 import { provideLeadMediaTracker, useLeadMedia } from '../../../layers/theme/app/composables/useLeadMedia'
 
@@ -73,16 +72,13 @@ describe('Paragraph Hero lead loading', () => {
 })
 
 describe('Drupal Hero page ownership and headings', () => {
-  it('keeps separate page instances independent while navigation is locked', async () => {
+  it('keeps separate page instances independent', async () => {
     const globalPage = ref(makePage('Shared page'))
 
     shared.getPage.mockReturnValue(globalPage)
     const origin = ref(makePage('Origin'))
     const destination = ref(makePage('Destination'))
     const first = await mountSuspended(Hero, { global: { provide: { [drupalPageKey as symbol]: origin } } })
-    const { locked } = useNavLock()
-
-    locked.value = true
     const second = await mountSuspended(Hero, { global: { provide: { [drupalPageKey as symbol]: destination } } })
 
     try {
@@ -98,7 +94,6 @@ describe('Drupal Hero page ownership and headings', () => {
       expect(second.get('h1').text()).toBe('Updated destination')
     }
     finally {
-      locked.value = false
       first.unmount()
       second.unmount()
     }
