@@ -28,6 +28,10 @@ untouched do not need one.
   its element for a new title instead of resizing it. Sites with their own
   route hero around `RouteHeroSection` need no change.
 
+- **A menu dropdown no longer stays open and empty after a click.** Its links
+  went at once while the panel was still closing, and the page crossfade held
+  that empty panel on screen. The panel now goes with its links.
+
 - **The Drupal CMS panel has a Create menu.** On Stir Tools contract 1.46.0,
   the panel starts with the add forms the editor may open, as Drupal's own
   sidebar does. Sites on an older Stir Tools see the panel as before.

@@ -94,6 +94,20 @@ export const nuxtUiTheme = {
     },
   },
 
+  navigationMenu: {
+    variants: {
+      orientation: {
+        horizontal: {
+          // Reka UI 2 drops a dropdown's links as soon as one is clicked, before
+          // the panel's closing animation ends (unovue/reka-ui#3640; v3 keeps
+          // them). Not `hidden`: without the animation, the closed panel would
+          // never unmount. Remove once Reka UI is fixed.
+          viewport: 'empty:invisible',
+        },
+      },
+    },
+  },
+
   modal: {
     slots: {
       title: 'text-xl font-semibold',

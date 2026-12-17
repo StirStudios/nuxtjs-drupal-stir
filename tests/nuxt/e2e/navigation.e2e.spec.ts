@@ -307,4 +307,43 @@ describe('Drupal page navigation', async () => {
     expect(shifts.reduce((total, value) => total + value, 0)).toBeLessThan(0.01)
     await page.close()
   }, 60_000)
+
+  it.runIf(browserEnabled)('never shows an empty dropdown after one of its links is clicked', async () => {
+    const page = await createPage()
+
+    await page.goto(url('/first'), { waitUntil: 'networkidle' })
+    await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+    await page.getByRole('button', { name: 'Menu' }).hover()
+    await page.getByRole('link', { name: 'Menu to other' }).waitFor()
+    await page.waitForTimeout(300)
+
+    await page.evaluate(() => {
+      const panels: string[] = []
+      const sample = () => {
+        const panel = document.querySelector('[data-slot="viewport"]')
+
+        if (panel && !panel.childElementCount) panels.push(getComputedStyle(panel).visibility)
+        requestAnimationFrame(sample)
+      }
+
+      requestAnimationFrame(sample)
+      Object.assign(window, { emptyPanels: panels })
+    })
+    await page.getByRole('link', { name: 'Menu to other' }).click()
+    await page.waitForFunction(() => document.querySelector('#page-body')?.textContent === 'Other body')
+    // The closing animation still ends, so the panel unmounts.
+    await page.waitForFunction(() => !document.querySelector('[data-slot="viewport"]'))
+
+    const panels = await page.evaluate(() => (window as unknown as { emptyPanels: string[] }).emptyPanels)
+
+    // An empty list means the links now stay until the panel closes, and the
+    // theme's `empty:invisible` can go.
+    expect(panels.length).toBeGreaterThan(0)
+    expect(new Set(panels)).toEqual(new Set(['hidden']))
+
+    await page.mouse.move(10, 600)
+    await page.getByRole('button', { name: 'Menu' }).hover()
+    await page.getByRole('link', { name: 'Menu to other' }).waitFor()
+    await page.close()
+  }, 60_000)
 })
