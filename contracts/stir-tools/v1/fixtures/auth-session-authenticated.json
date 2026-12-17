@@ -10,6 +10,5 @@
   "url": "/instructors/demo-dancer",
   "csrf_token": "request-header-token",
   "logout_token": "logout-token",
-  "session_name": "SSESS0123456789abcdef0123456789abcdef",
   "profile_complete": true
 }
