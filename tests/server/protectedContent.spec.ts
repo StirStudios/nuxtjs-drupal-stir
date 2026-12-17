@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { layerAuthDrupalApiRequest } from '../../layers/auth/server/utils/drupalApi'
+import { isStirDrupalSignedIn } from '../../layers/foundation/server/utils/drupalSession'
 import protectedContentMiddleware from '../../layers/auth/server/middleware/protected-content'
 import { layerAuthCreateProtectedAccessToken } from '../../layers/auth/server/utils/protectedAccessToken'
 import { handleStirDrupalProxyResponse } from '../../layers/core/server/utils/drupalCeProxy'
 
-vi.mock('../../layers/auth/server/utils/drupalApi', () => ({
-  layerAuthDrupalApiRequest: vi.fn(),
+vi.mock('../../layers/foundation/server/utils/drupalSession', () => ({
+  isStirDrupalSignedIn: vi.fn(),
 }))
 
 const SECRET = 'protected-password'
@@ -40,7 +40,7 @@ const createEvent = (path: string, cookie = '') => ({
 describe('protected content boundary', () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
-    vi.mocked(layerAuthDrupalApiRequest).mockReset()
+    vi.mocked(isStirDrupalSignedIn).mockReset()
   })
 
   it('rejects the page payload behind a protected route', async () => {
@@ -148,7 +148,7 @@ describe('protected content boundary', () => {
 
   it('lets a Drupal session through when the bypass is enabled and Drupal confirms it', async () => {
     stubRuntimeConfig(['/private/'], { allowAuthenticatedUserBypass: true })
-    vi.mocked(layerAuthDrupalApiRequest).mockResolvedValue({ authenticated: true })
+    vi.mocked(isStirDrupalSignedIn).mockResolvedValue(true)
 
     await expect(
       protectedContentMiddleware(
@@ -166,12 +166,12 @@ describe('protected content boundary', () => {
       ),
     ).rejects.toMatchObject({ statusCode: 403 })
 
-    expect(layerAuthDrupalApiRequest).not.toHaveBeenCalled()
+    expect(isStirDrupalSignedIn).not.toHaveBeenCalled()
   })
 
   it('rejects a forged session cookie that Drupal does not authenticate', async () => {
     stubRuntimeConfig(['/private/'], { allowAuthenticatedUserBypass: true })
-    vi.mocked(layerAuthDrupalApiRequest).mockResolvedValue({ authenticated: false })
+    vi.mocked(isStirDrupalSignedIn).mockResolvedValue(false)
 
     await expect(
       protectedContentMiddleware(
@@ -182,7 +182,7 @@ describe('protected content boundary', () => {
 
   it('rejects the bypass when the Drupal session check fails', async () => {
     stubRuntimeConfig(['/private/'], { allowAuthenticatedUserBypass: true })
-    vi.mocked(layerAuthDrupalApiRequest).mockRejectedValue(new Error('unreachable'))
+    vi.mocked(isStirDrupalSignedIn).mockResolvedValue(undefined)
 
     await expect(
       protectedContentMiddleware(

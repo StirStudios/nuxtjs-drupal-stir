@@ -1,31 +1,22 @@
-import {
-  defineEventHandler,
-  getRequestURL,
-  parseCookies,
-  } from 'h3'
-import {
-  getStirDrupalSessionCookieNames,
-  isStirDrupalSessionCookieName,
-  markStirPrivateResponse,
-} from '../utils/stirDrupalApi'
+import { defineEventHandler, getRequestURL } from 'h3'
+import { isStirDrupalSignedIn } from '../utils/drupalSession'
+import { getStirForwardedCookie, markStirPrivateResponse } from '../utils/stirDrupalApi'
 
 // Cookie-authenticated HTML must never enter a shared response cache.
 const SKIP_PATH = /^(?:\/__(?:\/|$)|\/_ipx(?:\/|$)|\/_nuxt(?:\/|$)|\/api(?:\/|$)|\/favicon)|\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webmanifest|webp|woff2?)$/i
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   if (event.method !== 'GET' && event.method !== 'HEAD') return
 
   if (SKIP_PATH.test(getRequestURL(event).pathname)) return
 
-  const configuredNames = getStirDrupalSessionCookieNames()
-  const hasDrupalSession = Object.keys(parseCookies(event)).some(cookieName =>
-    isStirDrupalSessionCookieName(cookieName, configuredNames),
-  )
+  if (!getStirForwardedCookie(event)) return
 
-  if (!hasDrupalSession) return
+  markStirPrivateResponse(event)
+
+  // Only a clear "signed out" renders on the server; no answer does not.
+  if (await isStirDrupalSignedIn(event) === false) return
 
   event.context.nuxt ||= {}
   event.context.nuxt.noSSR = true
-
-  markStirPrivateResponse(event)
 })

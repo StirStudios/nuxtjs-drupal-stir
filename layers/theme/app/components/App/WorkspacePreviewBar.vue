@@ -48,7 +48,8 @@ async function returnToLive() {
         <template v-else>
           You're previewing an upcoming update: <strong class="font-semibold text-amber-300">{{ state.label }}</strong>. This is not the live site.
         </template>
-        {{ releaseDate ? `Goes live ${releaseDate}.` : 'Not scheduled yet.' }}
+        <!-- The browser's own time zone and locale replace the server's. -->
+        <span data-allow-mismatch="text">{{ releaseDate ? `Goes live ${releaseDate}.` : 'Not scheduled yet.' }}</span>
         <span v-if="failed" role="alert"> Couldn't return to the live site. Try again.</span>
       </p>
       <button
