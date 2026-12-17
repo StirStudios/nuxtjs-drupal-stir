@@ -7,7 +7,6 @@ export type DrupalMessage = { type: 'error' | 'success', message: string }
 
 type FetchPageOptions = {
   query?: Record<string, unknown>
-  key?: string
   getCachedData?: ReturnType<typeof pageFetchOptions>['getCachedData']
 }
 
@@ -41,22 +40,29 @@ const clientKey = (fullPath: string) => `page:${withoutHash(fullPath)}`
 /**
  * Drupal page fetching and the current-page state shared UI reads.
  *
- * getPage() keeps the outgoing page during client navigation and switches on
- * Nuxt's page:finish, when the destination is on screen, so the header,
- * breadcrumbs and regions never run ahead of the page or go blank. The page's
- * own fetchPage() ref is available at once.
+ * getPage() follows Nuxt's shared route (useRoute() outside a page), which
+ * moves when the destination is on screen, so the header, breadcrumbs, hero and
+ * regions change with the page: never ahead of it, after it, or blank. Routes
+ * Drupal does not render keep the last Drupal page. The page's own fetchPage()
+ * ref is available at once.
  */
 export function useDrupalPage() {
   const nuxtApp = useNuxtApp()
   const currentKey = useState('stir-page-current-key', () => '')
-  const pendingKey = useState('stir-page-pending-key', () => '')
-  const requestVersion = useState('stir-page-request-version', () => 0)
+  const shownError = useError()
   const messages = useState<DrupalMessage[]>('stir-page-messages', () => [])
+
+  // Route middleware runs before the router moves, for the page being opened.
+  const openingPath = () => {
+    const target = nuxtApp._middlewareTo as { fullPath: string } | undefined
+
+    return withoutHash((target ?? nuxtApp.$router.currentRoute.value).fullPath)
+  }
 
   const routeKey = () => {
     if (import.meta.server) return SERVER_KEY
 
-    const key = clientKey(nuxtApp.$router.currentRoute.value.fullPath)
+    const key = clientKey(openingPath())
 
     const serverPage = nuxtApp.payload.data[SERVER_KEY]
 
@@ -68,30 +74,22 @@ export function useDrupalPage() {
     return key
   }
 
-  const promotePending = () => {
-    const page = pendingKey.value ? nuxtApp.payload.data[pendingKey.value] as StirDrupalPage | undefined : undefined
+  const followRoute = () => {
+    if (import.meta.server || nuxtApp._stirPageFollowsRoute) return
+    nuxtApp._stirPageFollowsRoute = true
+    routeKey()
 
-    if (!page) return
-    if (!page.redirect) currentKey.value = pendingKey.value
-    pendingKey.value = ''
-  }
+    // Detached: the first caller is often a layout, which may unmount.
+    effectScope(true).run(() => {
+      watch(() => {
+        const key = clientKey(nuxtApp._route.fullPath)
+        const page = nuxtApp.payload.data[key] as StirDrupalPage | undefined
 
-  const watchNavigation = () => {
-    if (import.meta.server || nuxtApp._stirPageWatched) return
-    nuxtApp._stirPageWatched = true
-
-    pendingKey.value = routeKey()
-    nuxtApp.$router.afterEach((to, from, failure) => {
-      if (failure || withoutHash(to.fullPath) === withoutHash(from.fullPath)) return
-      requestVersion.value++
-      pendingKey.value = routeKey()
+        return page && !page.redirect ? key : undefined
+      }, (key) => {
+        if (key) currentKey.value = key
+      }, { flush: 'sync', immediate: true })
     })
-    nuxtApp.hook('page:finish', promotePending)
-    nuxtApp.hook('app:error', () => {
-      requestVersion.value++
-      pendingKey.value = ''
-    })
-    if (nuxtApp.isHydrating || !currentKey.value) promotePending()
   }
 
   const queueMessages = (raw: StirDrupalPage['messages']) => {
@@ -126,11 +124,10 @@ export function useDrupalPage() {
     options: FetchPageOptions = {},
     onError: (error: { value: unknown }) => never | void = defaultPageError,
   ): Promise<Ref<StirDrupalPage>> {
-    watchNavigation()
+    followRoute()
 
-    const version = import.meta.client ? ++requestVersion.value : requestVersion.value
-    const requestRoute = import.meta.client ? withoutHash(nuxtApp.$router.currentRoute.value.fullPath) : ''
-    const key = options.key ?? routeKey()
+    const requestPath = import.meta.client ? openingPath() : ''
+    const key = routeKey()
     const failedKey = `${key}:${path}`
     const requestEvent = import.meta.server ? nuxtApp.ssrContext?.event : undefined
     const serverErrors = requestEvent ? serverPageErrors.get(requestEvent) : undefined
@@ -155,9 +152,8 @@ export function useDrupalPage() {
     })
     let page = data as Ref<StirDrupalPage>
 
-    // A newer navigation started while this one waited: leave its state alone.
-    if (import.meta.client && (version !== requestVersion.value
-      || requestRoute !== withoutHash(nuxtApp.$router.currentRoute.value.fullPath))) {
+    // Another page or an error took over while this one waited: leave it alone.
+    if (import.meta.client && (shownError.value || requestPath !== openingPath())) {
       if (page.value) page.value.key = key
 
       return page.value ? page : ref(emptyPage())
@@ -191,26 +187,15 @@ export function useDrupalPage() {
 
     page.value.key = key
     if (import.meta.server) currentKey.value = key
-    else pendingKey.value = key
 
     return page
   }
 
-  function getPage(customKey?: string) {
-    if (!customKey) watchNavigation()
+  function getPage() {
+    followRoute()
 
-    return computed<StirDrupalPage>(() => {
-      const key = customKey || currentKey.value
-      const current = key ? nuxtApp.payload.data[key] as StirDrupalPage | undefined : undefined
-
-      if (current) return current
-
-      const pending = !customKey && pendingKey.value
-        ? nuxtApp.payload.data[pendingKey.value] as StirDrupalPage | undefined
-        : undefined
-
-      return pending && !pending.redirect ? pending : emptyPage()
-    })
+    return computed(() =>
+      nuxtApp.payload.data[currentKey.value] as StirDrupalPage | undefined ?? emptyPage())
   }
 
   return {
@@ -232,6 +217,6 @@ function defaultPageError(error: { value: unknown }): never {
 
 declare module '#app' {
   interface NuxtApp {
-    _stirPageWatched?: boolean
+    _stirPageFollowsRoute?: boolean
   }
 }

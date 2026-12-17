@@ -34,9 +34,23 @@ const pageFixture = (title: string, body: string, link?: { url: string, title: s
   messages: [],
 })
 
+const drupalHeroFixture = (title: string, body: string) => {
+  const page = pageFixture(title, body)
+
+  return { ...page, content: { ...page.content, props: { title, type: 'page' } } }
+}
+
 const pages: Record<string, unknown> = {
   // Their heroes come from the fixture's app.config.ts.
   '/short-hero': pageFixture('Short', 'Short body', { url: '/tall-hero', title: 'Go to tall' }),
+  '/other-hero': pageFixture('Other', 'Other body'),
+  // Its hero comes from the Drupal page itself, not from app.config.ts.
+  '/drupal-hero': drupalHeroFixture('Drupal', 'Drupal body'),
+  // Like a detail page: Drupal renders it and the layout draws no hero.
+  '/no-hero': {
+    ...pageFixture('Plain', 'Plain body'),
+    content: { ...pageFixture('Plain', 'Plain body').content, element: 'node-detail' },
+  },
   '/tall-hero': pageFixture('Tall', 'Tall body', { url: '/short-hero', title: 'Go to short' }),
   '/first': pageFixture('First', 'First page body', { url: '/second', title: 'Go to second' }),
   '/second': pageFixture('Second', 'Second page body', { url: '/old-path', title: 'Go to old path' }),
@@ -254,13 +268,42 @@ describe('Drupal page navigation', async () => {
     await page.goForward()
     await arriveAt('Tall')
 
+    await page.goBack()
+    await arriveAt('Short')
+
+    // A second click before the slow page arrives: its hero is never shown.
+    const framesBefore = await page.evaluate(() => (window as unknown as { heroFrames: unknown[] }).heroFrames.length)
+
+    await page.getByRole('link', { name: 'Go to tall' }).click()
+    await page.waitForTimeout(SLOW_PAGE_DELAY_MS / 4)
+    await page.evaluate(() => {
+      const root = document.querySelector('#__nuxt') as unknown as { __vue_app__: { $nuxt: { $router: { push: (path: string) => unknown } } } }
+
+      void root.__vue_app__.$nuxt.$router.push('/other-hero')
+    })
+    await arriveAt('Other')
+    await page.waitForTimeout(SLOW_PAGE_DELAY_MS)
+    const superseded = await page.evaluate(() => (window as unknown as { heroFrames: unknown[] }).heroFrames.length)
+
+    // A Drupal page without a hero, then a Nuxt page, which keeps that Drupal
+    // page as the last one, then a Drupal page that draws its own hero.
+    for (const [path, title] of [['/no-hero', 'Plain'], ['/nuxt-page', 'Nuxt page'], ['/drupal-hero', 'Drupal'], ['/short-hero', 'Short']] as const) {
+      await page.evaluate((to) => {
+        const root = document.querySelector('#__nuxt') as unknown as { __vue_app__: { $nuxt: { $router: { push: (path: string) => unknown } } } }
+
+        void root.__vue_app__.$nuxt.$router.push(to)
+      }, path)
+      await arriveAt(title)
+    }
+
     const { frames, shifts } = await page.evaluate(() => {
       const { heroFrames, heroShifts } = window as unknown as { heroFrames: Array<[string, string]>, heroShifts: number[] }
 
       return { frames: heroFrames, shifts: heroShifts }
     })
 
-    expect(frames.filter(([hero, body]) => hero !== body), 'hero and page always match').toEqual([])
+    expect(frames.filter(([hero, body]) => hero !== (body === 'Plain' ? '' : body)), 'hero and page always match').toEqual([])
+    expect(new Set(frames.slice(framesBefore, superseded).map(([hero]) => hero))).toEqual(new Set(['Short', 'Other']))
     expect(shifts.reduce((total, value) => total + value, 0)).toBeLessThan(0.01)
     await page.close()
   }, 60_000)

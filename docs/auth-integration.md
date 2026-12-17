@@ -58,12 +58,12 @@ context from the same payload. Calling `usePageContext()` without an argument
 continues to use the shared current Drupal page, which switches only when the
 destination page is on screen (`useDrupalPage`).
 
-Shared route-derived presentation must use `useNavLockedSnapshot()`. The
-navigation lock begins at Nuxt's `page:loading:start` hook, before route
-resolution, and ends at `page:loading:end`. Do not replace this with
-`page:start`: that hook represents the later NuxtPage Suspense pending event and
-can allow headers, heroes, or active context to advance while the prior page is
-still visible.
+Shared UI outside the page needs no guard of its own. There, `useRoute()` and
+`useStirDrupalCe().getPage()` both keep the outgoing page while the destination
+loads and change together when it is on screen. Read them directly; do not copy
+them into local state or wait for `page:start`, `page:finish` or
+`page:loading:end`, which would draw a frame of one page with the other's data.
+Use Nuxt's `useLoadingIndicator()` to show that a navigation is in progress.
 
 Choose blocking versus lazy data per experience. Do not globally convert
 authenticated data to lazy loading, and do not cache session-bearing responses

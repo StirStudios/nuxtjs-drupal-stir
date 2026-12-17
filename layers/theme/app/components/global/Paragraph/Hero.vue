@@ -4,7 +4,6 @@ import { tv } from '@nuxt/ui/utils/tv'
 import { slugify } from '#stir/utils/stringUtils'
 import { drupalPageKey } from '#stir/utils/drupalPage'
 import { usePageContext } from '#stir/composables/usePageContext'
-import { useNavLockedSnapshot } from '#stir/composables/useNavLockedSnapshot'
 import { useRevealMotionConfig } from '#stir/composables/useRevealMotionConfig'
 import {
   provideRevealMotionScope,
@@ -94,17 +93,15 @@ if (props.mode !== 'simple') {
   provide('isHero', true)
 }
 
-const heroState = computed(() => ({
-  hideTitle: pageHideTitle.value,
-  isFront: owningPage ? owningPage.value?.is_front_page === true : isFront.value,
-  title: pageTitle.value,
-  type: typeof pageProps.value?.type === 'string' ? pageProps.value.type : '',
-}))
-const heroSnapshot = owningPage ? heroState : useNavLockedSnapshot(heroState)
-const isFrontEffective = computed(() => !isSection.value && heroSnapshot.value.isFront)
-const pageTitleEffective = computed(() => isSection.value ? '' : heroSnapshot.value.title)
-const pageHideTitleEffective = computed(() => resolveBooleanProp(heroSnapshot.value.hideTitle))
-const nodeTypeHero = computed(() => isSection.value ? undefined : heroTheme.nodeTypes[heroSnapshot.value.type])
+const isFrontEffective = computed(() => !isSection.value
+  && (owningPage ? owningPage.value?.is_front_page === true : isFront.value))
+const pageTitleEffective = computed(() => isSection.value ? '' : pageTitle.value)
+const pageHideTitleEffective = computed(() => resolveBooleanProp(pageHideTitle.value))
+const nodeTypeHero = computed(() => {
+  const type = pageProps.value?.type
+
+  return isSection.value || typeof type !== 'string' ? undefined : heroTheme.nodeTypes[type]
+})
 const isInline = computed(() => nodeTypeHero.value?.layout === 'inline')
 
 const slotMedia = computed(() => tk.slot('media'))

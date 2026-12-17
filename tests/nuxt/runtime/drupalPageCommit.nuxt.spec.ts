@@ -1,185 +1,156 @@
 // @vitest-environment nuxt
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
-import { useNuxtApp, useRouter, useState } from '#imports'
+import { clearError, clearNuxtData, effectScope, showError, useNuxtApp, useRouter, useState } from '#imports'
 import { useDrupalPage } from '../../../layers/theme/app/composables/useDrupalPage'
 
-describe('committed Drupal page state', () => {
-  beforeEach(() => {
+// The test app moves the shared route with the router. Nuxt waits until the
+// destination is on screen, which navigation.e2e.spec.ts covers.
+
+// Answers the layout middleware's request, then holds the page's own.
+function gatedPage(path: string, page: object) {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => { release = resolve })
+  const asked = vi.fn()
+
+  registerEndpoint(`/api/drupal-ce${path}`, async () => {
+    asked()
+    if (asked.mock.calls.length > 1) await gate
+    return { content: {}, ...page }
+  })
+
+  return { asked, release }
+}
+
+describe('current Drupal page', () => {
+  beforeEach(async () => {
     const nuxtApp = useNuxtApp()
 
-    registerEndpoint('/api/drupal-ce/destination', () => ({
-      title: 'Destination page',
-      content: { title: 'Destination content' },
-    }))
-
-    nuxtApp.payload.data['page:/origin'] = {
-      title: 'Origin page',
-      content: { title: 'Origin content' },
-    }
+    registerEndpoint('/api/drupal-ce/destination', () => ({ title: 'Destination page', content: {} }))
+    await clearError()
+    clearNuxtData()
+    nuxtApp.payload.data['page:/origin'] = { title: 'Origin page', content: {} }
+    await useRouter().push('/origin')
     useState<string>('stir-page-current-key').value = 'page:/origin'
-    useState<string>('stir-page-pending-key').value = ''
   })
 
-  it('keeps the rendered page current until Nuxt commits the destination', async () => {
+  it('changes with the shared route', async () => {
     const nuxtApp = useNuxtApp()
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
+    const currentPage = useDrupalPage().getPage()
 
-    const destination = await fetchPage('/destination', {
-      key: 'page-destination-proxy',
-    })
-
-    expect(destination.value.title).toBe('Destination page')
+    nuxtApp.payload.data['page:/cached'] = { title: 'Cached page', content: {} }
     expect(currentPage.value.title).toBe('Origin page')
-    expect(useState<string>('stir-page-pending-key').value).toBe('page-destination-proxy')
-
-    await nuxtApp.callHook('page:finish')
-
-    expect(currentPage.value.title).toBe('Destination page')
-    expect(useState<string>('stir-page-pending-key').value).toBe('')
-  })
-
-  it('does not promote a destination when navigation errors', async () => {
-    const nuxtApp = useNuxtApp()
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    await fetchPage('/destination', {
-      key: 'page-failed-destination-proxy',
-    })
-    await nuxtApp.callHook('app:error', new Error('Navigation failed'))
-    await nuxtApp.callHook('page:finish')
-
-    expect(currentPage.value.title).toBe('Origin page')
-    expect(useState<string>('stir-page-pending-key').value).toBe('')
-  })
-
-  it('preserves a pending page when a later navigation fails', async () => {
-    const nuxtApp = useNuxtApp()
-    const router = useRouter()
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    await router.push('/destination')
-    await fetchPage('/destination', {
-      key: 'page-destination-proxy',
-    })
-
-    expect(useState<string>('stir-page-pending-key').value).toBe('page-destination-proxy')
-
-    await router.push('/destination')
-    await nuxtApp.callHook('page:finish')
-
-    expect(currentPage.value.title).toBe('Destination page')
-    expect(useState<string>('stir-page-pending-key').value).toBe('')
-  })
-
-  it('does not let a slower request replace the latest pending page', async () => {
-    const nuxtApp = useNuxtApp()
-    let release!: () => void
-    const gate = new Promise<void>((resolve) => { release = resolve })
-    let started = false
-
-    registerEndpoint('/api/drupal-ce/slow-page', async () => {
-      started = true
-      await gate
-      return { title: 'Slow page', content: {} }
-    })
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-    const slow = fetchPage('/slow-page', { key: 'slow-request' })
-
-    await vi.waitFor(() => expect(started).toBe(true))
-    await fetchPage('/destination', { key: 'latest-request' })
-    release()
-    await slow
-    await nuxtApp.callHook('page:finish')
-    expect(currentPage.value.title).toBe('Destination page')
-  })
-
-  it('does not restore pending state when an in-flight request finishes after app:error', async () => {
-    const nuxtApp = useNuxtApp()
-    let release!: () => void
-    const gate = new Promise<void>((resolve) => { release = resolve })
-    let started = false
-
-    registerEndpoint('/api/drupal-ce/error-late-page', async () => {
-      started = true
-      await gate
-      return { title: 'Late page', content: {} }
-    })
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-    const pending = fetchPage('/error-late-page', { key: 'error-late-request' })
-
-    await vi.waitFor(() => expect(started).toBe(true))
-    await nuxtApp.callHook('app:error', new Error('Navigation failed'))
-    release()
-    await pending
-    await nuxtApp.callHook('page:finish')
-    expect(currentPage.value.title).toBe('Origin page')
-  })
-
-  it('never promotes a cached redirect payload', async () => {
-    const nuxtApp = useNuxtApp()
-    const { getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    nuxtApp.payload.data['cached-redirect'] = { redirect: { url: '/destination', statusCode: 302 } }
-    useState<string>('stir-page-pending-key').value = 'cached-redirect'
-    await nuxtApp.callHook('page:finish')
-    expect(currentPage.value.title).toBe('Origin page')
-  })
-
-
-  it('preserves a custom pending key through hash-only navigation', async () => {
-    const nuxtApp = useNuxtApp()
-    const router = useRouter()
-
-    await router.push('/destination')
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    await fetchPage('/destination', { key: 'custom-hash-page' })
-    await router.push('/destination#section')
-    await nuxtApp.callHook('page:finish')
-    expect(currentPage.value.title).toBe('Destination page')
-    expect(currentPage.value.key).toBe('custom-hash-page')
-  })
-
-  it('preserves the pending page when a guard aborts another navigation', async () => {
-    const nuxtApp = useNuxtApp()
-    const router = useRouter()
-
-    await router.push('/destination')
-    const { fetchPage, getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    await fetchPage('/destination', { key: 'guard-pending-page' })
-    const removeGuard = router.beforeEach(to => to.path === '/blocked' ? false : undefined)
-
-    try {
-      await router.push('/blocked')
-      await nuxtApp.callHook('page:finish')
-      expect(currentPage.value.title).toBe('Destination page')
-    }
-    finally {
-      removeGuard()
-    }
-  })
-
-  it('promotes cached pages on return without another fetch', async () => {
-    const nuxtApp = useNuxtApp()
-    const router = useRouter()
-    const { getPage } = useDrupalPage()
-    const currentPage = getPage()
-
-    nuxtApp.payload.data['page:/cached-return'] = { title: 'Cached page', content: {} }
-    await router.push('/cached-return')
-    expect(currentPage.value.title).toBe('Origin page')
-    await nuxtApp.callHook('page:finish')
+    await useRouter().push('/cached')
     expect(currentPage.value.title).toBe('Cached page')
   })
 
+  it('keeps following after the component that asked first is gone', async () => {
+    const scope = effectScope()
+
+    Reflect.deleteProperty(useNuxtApp(), '_stirPageFollowsRoute')
+    scope.run(() => useDrupalPage().getPage())
+    scope.stop()
+    const { fetchPage, getPage } = useDrupalPage()
+
+    await useRouter().push('/destination')
+    await fetchPage('/destination')
+    expect(getPage().value.title).toBe('Destination page')
+  })
+
+  it('keeps the last Drupal page on routes Drupal does not render', async () => {
+    const currentPage = useDrupalPage().getPage()
+
+    await useRouter().push('/nuxt-only')
+    expect(currentPage.value.title).toBe('Origin page')
+  })
+
+  it('shows a page whose data arrives after the route', async () => {
+    const { fetchPage, getPage } = useDrupalPage()
+    const currentPage = getPage()
+
+    await useRouter().push('/destination')
+    expect(currentPage.value.title).toBe('Origin page')
+    await fetchPage('/destination')
+    expect(currentPage.value.title).toBe('Destination page')
+  })
+
+  it('never shows a slower page the visitor has left behind', async () => {
+    const slow = gatedPage('/slow-page', { title: 'Slow page' })
+    const { fetchPage, getPage } = useDrupalPage()
+    const currentPage = getPage()
+
+    await useRouter().push('/slow-page')
+    const pending = fetchPage('/slow-page')
+
+    await vi.waitFor(() => expect(slow.asked).toHaveBeenCalledTimes(2))
+    await useRouter().push('/destination')
+    await fetchPage('/destination')
+    slow.release()
+    await pending
+    expect(currentPage.value.title).toBe('Destination page')
+  })
+
+  it('files a page fetched in middleware under the page being opened', async () => {
+    const { fetchPage, getPage } = useDrupalPage()
+    const currentPage = getPage()
+    let duringMiddleware = ''
+    const removeGuard = useRouter().beforeEach(async (to) => {
+      if (to.path !== '/destination') return
+      await fetchPage('/destination')
+      duringMiddleware = currentPage.value.title ?? ''
+    })
+
+    try {
+      await useRouter().push('/destination')
+    } finally {
+      removeGuard()
+    }
+    expect(duringMiddleware).toBe('Origin page')
+    expect(currentPage.value.title).toBe('Destination page')
+  })
+
+  it('keeps the page when a guard aborts the navigation', async () => {
+    const currentPage = useDrupalPage().getPage()
+    const removeGuard = useRouter().beforeEach(to => to.path === '/destination' ? false : undefined)
+
+    try {
+      await useRouter().push('/destination')
+    } finally {
+      removeGuard()
+    }
+    expect(currentPage.value.title).toBe('Origin page')
+  })
+
+  it('never shows a redirect', async () => {
+    const currentPage = useDrupalPage().getPage()
+
+    useNuxtApp().payload.data['page:/moved'] = { redirect: { url: '/destination', statusCode: 302 } }
+    await useRouter().push('/moved')
+    expect(currentPage.value.title).toBe('Origin page')
+  })
+
+  it('drops the messages of a page that answers after an error', async () => {
+    const late = gatedPage('/late-page', { messages: { error: ['Late message'] } })
+    const { fetchPage, getMessages } = useDrupalPage()
+
+    await useRouter().push('/late-page')
+    const pending = fetchPage('/late-page')
+
+    await vi.waitFor(() => expect(late.asked).toHaveBeenCalledTimes(2))
+    showError({ statusCode: 500, statusMessage: 'Navigation failed' })
+    late.release()
+    await pending
+    expect(getMessages().value).toEqual([])
+    await clearError()
+  })
+
+  it('keeps the page through a hash change', async () => {
+    const { fetchPage, getPage } = useDrupalPage()
+    const currentPage = getPage()
+
+    await useRouter().push('/destination')
+    await fetchPage('/destination')
+    await useRouter().push('/destination#section')
+    expect(currentPage.value.title).toBe('Destination page')
+  })
 })
