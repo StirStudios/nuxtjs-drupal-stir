@@ -5,9 +5,11 @@
 const page = useStirDrupalCe().getPage()
 const route = useRoute()
 const hasRouteHero = computed(() => /-hero$|^\/nuxt-page$/.test(route.path))
+const menuItems = [{ label: 'Menu', children: [{ label: 'Menu to other', to: '/other-hero' }] }]
 </script>
 
 <template>
+  <UNavigationMenu class="fixed top-0 right-40 z-50" :items="menuItems" />
   <p id="shared-title">{{ page.title || '(empty)' }}</p>
   <RouteHero v-if="hasRouteHero" />
   <NuxtPage />
