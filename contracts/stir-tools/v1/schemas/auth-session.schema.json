@@ -49,7 +49,12 @@
       }
     },
     "csrf_token": { "type": "string", "minLength": 1 },
-    "logout_token": { "type": "string", "minLength": 1 }
+    "logout_token": { "type": "string", "minLength": 1 },
+    "session_name": {
+      "description": "Name of the session cookie this site reads. A Drupal session cookie with another name is left from an earlier domain. Absent before contract 1.47.0.",
+      "type": "string",
+      "minLength": 1
+    }
   },
   "allOf": [
     {

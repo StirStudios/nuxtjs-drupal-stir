@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **An old Drupal login cookie no longer turns server rendering off for good.**
+  Any Drupal session cookie makes a page render in the browser, behind the
+  loading screen. One left by a site's earlier domain never expired there, as
+  Drupal only clears its own. `GET /api/auth/session` now deletes such cookies
+  when the visitor is signed out, so the next page is server-rendered again.
+  Needs Stir Tools contract 1.47.0; on an older one nothing changes.
+
 - **Breaking: the navigation lock is gone.** `useNavLock` and
   `useNavLockedSnapshot` are removed. The current Drupal page
   (`useStirDrupalCe().getPage()`) now changes in the same step as Nuxt's

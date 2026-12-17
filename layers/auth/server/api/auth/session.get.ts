@@ -4,6 +4,7 @@ import {
   layerAuthGetProtectedAccessSecret,
   layerAuthIsProtectedAccessAuthenticated,
 } from '../../utils/protectedAccess'
+import { clearStaleDrupalSessionCookies } from '../../utils/staleSessionCookies'
 import { throwStirDrupalApiError } from '../../../../foundation/server/utils/stirDrupalApi'
 
 type AuthSessionResponse = {
@@ -14,6 +15,7 @@ type AuthSessionResponse = {
   roles?: string[]
   csrf_token?: string
   logout_token?: string
+  session_name?: string
 } & Record<string, unknown>
 
 export default defineEventHandler(async (event) => {
@@ -38,8 +40,11 @@ export default defineEventHandler(async (event) => {
       authenticated,
       csrf_token: _csrfToken,
       logout_token: _logoutToken,
+      session_name: sessionName,
       ...account
     } = response ?? {}
+
+    if (authenticated === false) clearStaleDrupalSessionCookies(event, sessionName)
 
     return {
       authenticated: Boolean(authenticated),
