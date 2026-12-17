@@ -38,10 +38,18 @@ From `stir_account`:
 
 ## Authenticated rendering and navigation
 
-HTML requests carrying a configured Drupal session cookie are rendered with
-`event.context.nuxt.noSSR = true` and `Cache-Control: private, no-store`. This
-keeps authenticated Drupal output out of shared SSR caches; it does not turn
-internal Nuxt links into document navigations.
+An HTML request carrying a Drupal session cookie is always answered with
+`Cache-Control: private, no-store`. The layer then asks Drupal's
+`GET /api/auth/session` whether the visitor is signed in:
+
+- signed in, or no clear answer (Drupal unreachable, no `stir_account`): the
+  page renders in the browser (`event.context.nuxt.noSSR = true`);
+- signed out: the page renders on the server as for anyone else. The cookie may
+  be expired, or belong to another site on a parent domain. The layer never
+  deletes it, and passes on Drupal's own removal of a dead one.
+
+This keeps authenticated Drupal output out of shared SSR caches; it does not
+turn internal Nuxt links into document navigations.
 
 Nuxt client navigation follows the framework's native Suspense contract:
 

@@ -13,6 +13,15 @@ untouched do not need one.
 
 ## Unreleased
 
+- **A leftover Drupal login cookie no longer turns server rendering off.** An
+  expired cookie, or one from another site on the same parent domain, kept
+  every page behind the loading screen. The layer now asks Drupal's
+  `GET /api/auth/session` whether the visitor is signed in, and renders on the
+  server when they are not. Signed-in visitors, and any visitor when Drupal
+  gives no clear answer, get the same browser-rendered page as before. Pages
+  for any visitor with such a cookie stay `private, no-store`. This adds one
+  Drupal request per full page load, for those visitors only.
+
 - **Breaking: the navigation lock is gone.** `useNavLock` and
   `useNavLockedSnapshot` are removed. The current Drupal page
   (`useStirDrupalCe().getPage()`) now changes in the same step as Nuxt's

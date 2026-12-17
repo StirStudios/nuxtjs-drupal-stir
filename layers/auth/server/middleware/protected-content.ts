@@ -2,18 +2,13 @@ import {
   createError,
   defineEventHandler,
   getRequestURL,
-  parseCookies,
-  } from 'h3'
-import {
-  getStirDrupalSessionCookieNames,
-  isStirDrupalSessionCookieName,
-  markStirPrivateResponse,
-} from '../../../foundation/server/utils/stirDrupalApi'
+} from 'h3'
+import { isStirDrupalSignedIn } from '../../../foundation/server/utils/drupalSession'
+import { markStirPrivateResponse } from '../../../foundation/server/utils/stirDrupalApi'
 import {
   layerAuthGetProtectedAccessSecret,
   layerAuthIsProtectedAccessAuthenticated,
 } from '../utils/protectedAccess'
-import { layerAuthDrupalApiRequest } from '../utils/drupalApi'
 import {
   canonicalizeStirProtectedPath,
   isStirProtectedPath,
@@ -43,22 +38,6 @@ const protectedRoutePathFor = (requestPath: string): string | undefined => {
   return path.slice(CE_PROXY_PREFIX.length)
 }
 
-type DrupalSessionResponse = { authenticated?: boolean }
-
-const isAuthenticatedDrupalSession = async (event: unknown): Promise<boolean> => {
-  try {
-    const response = await layerAuthDrupalApiRequest<DrupalSessionResponse>(
-      event,
-      '/api/auth/session',
-      { method: 'GET', forwardCookies: true },
-    )
-
-    return Boolean(response?.authenticated)
-  } catch {
-    return false
-  }
-}
-
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
   const protectedRoutes = (config.stirProtectedRoutes
@@ -83,19 +62,13 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  if (protectedRoutes.allowAuthenticatedUserBypass !== false) {
-    const configuredNames = getStirDrupalSessionCookieNames()
-    const hasDrupalSessionCookie = Object.keys(parseCookies(event)).some(cookieName =>
-      isStirDrupalSessionCookieName(cookieName, configuredNames),
-    )
-
-    // The cookie name alone proves nothing: this gate exists specifically for
-    // content Drupal still serves anonymously, so a forged cookie of the
-    // right shape would otherwise bypass it for free. Confirm Drupal actually
-    // authenticates the session before granting the bypass.
-    if (hasDrupalSessionCookie && await isAuthenticatedDrupalSession(event)) {
-      return
-    }
+  // This gate exists for content Drupal still serves anonymously, so a cookie
+  // of the right shape must not open it: Drupal has to confirm the session.
+  if (
+    protectedRoutes.allowAuthenticatedUserBypass !== false
+    && await isStirDrupalSignedIn(event)
+  ) {
+    return
   }
 
   throw createError({
