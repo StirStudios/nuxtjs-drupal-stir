@@ -27,6 +27,14 @@ untouched do not need one.
   `addFullscreenExitOnEnd`. `pauseAllPlayers` and `onPlayerEvent` stay. For one
   player, use `onPlayerEvent` or the `videoPlayers` map.
 
+- **Multi-step forms keep a picked date and time, and Next checks every
+  required part.** Going Back to a step with a `datetime` field emptied it and
+  discarded the answer; it now shows the dates and times picked. Next also let
+  an address or other composite through with required parts empty, and the
+  error appeared only on the final submit. Next now stops there, shows the
+  error on the part and moves focus to it. The `<field>-<index>` state keys,
+  which nothing in the layer wrote, are no longer read.
+
 - **Page sections below the screen wake up as they come near it.** On a
   server-rendered first load, each outermost Drupal paragraph is now a
   `DrupalSection` that hydrates when it nears the screen or is first focused
