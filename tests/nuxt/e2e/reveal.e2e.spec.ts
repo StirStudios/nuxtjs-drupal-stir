@@ -158,6 +158,41 @@ const softNavigate = (target: Page, path: string) => target.evaluate(to =>
   (document.querySelector('#__nuxt') as unknown as { __vue_app__: { config: { globalProperties: { $router: { push: (path: string) => Promise<void> } } } } })
     .__vue_app__.config.globalProperties.$router.push(to), path)
 
+// Record every reveal seen at full opacity on screen and later hidden there:
+// a blink. Page sections wake as they near the screen (DrupalSection), so a
+// reveal below the screen hides only then, and must never be seen first.
+async function recordBlinks(target: Page) {
+  await target.addInitScript(() => {
+    const seen = new Map<Element, number>()
+    const blinks = new Set<string>()
+
+    Object.assign(window, { revealBlinks: blinks })
+    const sample = () => {
+      document.querySelectorAll('.reveal-motion').forEach((row) => {
+        const rect = row.getBoundingClientRect()
+
+        if (rect.top >= innerHeight || rect.bottom <= 0) return
+        const opacity = Number(getComputedStyle(row).opacity)
+
+        if ((seen.get(row) ?? 0) > 0.95 && opacity < 0.5) blinks.add((row.textContent ?? '').trim().slice(0, 24))
+        seen.set(row, Math.max(seen.get(row) ?? 0, opacity))
+      })
+      requestAnimationFrame(sample)
+    }
+
+    requestAnimationFrame(sample)
+  })
+}
+
+const blinks = (target: Page) => target.evaluate(() =>
+  [...(window as unknown as { revealBlinks: Set<string> }).revealBlinks])
+
+// Brings an element to just below the screen, where its section wakes.
+const bringNear = async (target: Page, selector: string) => {
+  await target.evaluate(sel => scrollTo(0, (document.querySelector(sel)?.getBoundingClientRect().top ?? 0) + scrollY - innerHeight - 100), selector)
+  await target.waitForTimeout(800)
+}
+
 type RevealState = { label: string, opacity: number, transform: string, onScreen: boolean }
 
 const revealStates = (target: Page, selector = '.reveal-motion') => target.evaluate(sel =>
@@ -218,20 +253,17 @@ describe('Reveals: one behaviour for every load path', async () => {
       await target.close()
     }, 60_000)
 
-    browserIt('holds rows below the screen hidden, then reveals each into place', async () => {
+    browserIt('never shows a row below the screen before revealing it, then reveals each into place', async () => {
       const target = await createPage()
 
+      await recordBlinks(target)
       await target.goto(url('/reveal'), { waitUntil: 'networkidle' })
       await hydrated(target)
       await target.waitForTimeout(500)
-
-      const belowRows = (await revealStates(target))
-        .filter(state => !state.onScreen && !state.label.startsWith('animated gallery'))
-
-      expect(belowRows.length).toBeGreaterThan(0)
-      expect(belowRows.filter(state => state.opacity !== 0).map(state => state.label), 'rows below the screen wait hidden').toEqual([])
+      expect((await revealStates(target)).some(state => !state.onScreen)).toBe(true)
 
       await scrollThrough(target)
+      expect(await blinks(target), 'no reveal is seen, hidden, then played').toEqual([])
       const notInPlace = (await revealStates(target)).filter(state => !inPlace(state)).map(state => `${state.label} ${state.opacity} ${state.transform}`)
 
       expect(notInPlace, 'every reveal ends visible and in place').toEqual([])
@@ -261,7 +293,7 @@ describe('Reveals: one behaviour for every load path', async () => {
 
       await target.goto(url('/reveal'), { waitUntil: 'networkidle' })
       await hydrated(target)
-      await target.waitForTimeout(500)
+      await bringNear(target, 'img[alt^="animated gallery"]')
 
       const gallery = (await revealStates(target)).filter(state => state.label.startsWith('animated gallery') && !state.onScreen)
 
@@ -275,7 +307,7 @@ describe('Reveals: one behaviour for every load path', async () => {
 
       await target.goto(url('/gallery'), { waitUntil: 'networkidle' })
       await hydrated(target)
-      await target.waitForTimeout(500)
+      await bringNear(target, 'img[alt^="plain gallery"]')
 
       const opacityOf = () => target.evaluate(() => [...document.querySelectorAll('img[alt^="plain gallery"]')]
         .map(img => Number(getComputedStyle(img.closest('.reveal-motion') ?? img).opacity)))

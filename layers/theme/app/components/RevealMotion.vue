@@ -40,7 +40,7 @@ export default defineComponent({
     // Server HTML, and the hydration render that must match it, shows
     // content as rendered (a `load` entrance starts hidden). Content drawn in
     // the browser later starts with motion's own `initial`.
-    const fromServer = import.meta.server || useNuxtApp().isHydrating
+    const fromServer = useServerHtml()()
     const state = ref<RevealState>(
       fromServer
         ? props.play === 'load' ? 'animate' : 'shown'

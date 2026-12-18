@@ -31,6 +31,20 @@ describe('useDrupalElements', () => {
     expect(resolveCustomElement('paragraph-not-a-real-bundle')).toBe(resolveCustomElement('paragraph-default'))
   })
 
+  it('renders a paragraph as a page section, outside any hydration', async () => {
+    const wrapper = await render([
+      { element: 'paragraph-text', props: { text: '<p>First section</p>' } },
+      { element: 'paragraph-text', props: { text: '<p>Second section</p>' } },
+    ])
+
+    expect(wrapper.text()).toContain('First section')
+    expect(wrapper.text()).toContain('Second section')
+  })
+
+  it('wakes hero and webform sections at once by default', () => {
+    expect(useAppConfig().stirTheme.sections.hydrateImmediately).toEqual(expect.arrayContaining(['paragraph-hero', 'paragraph-webform', 'paragraph-view']))
+  })
+
   it('fetches a menu through the layer\'s proxy', async () => {
     registerEndpoint('/api/menu/api/menu_items/elements-test', () => [{ title: 'From the proxy' }])
 

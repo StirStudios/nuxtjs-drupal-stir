@@ -55,7 +55,7 @@ export function useLeadMedia(key: string | number | undefined): boolean | undefi
 
   const decision = useLeadMediaDecision()
 
-  if (import.meta.client && useNuxtApp().isHydrating && decision.value) {
+  if (import.meta.client && useServerHtml()() && decision.value) {
     return decision.value.lead === id && decision.value.eager === true
   }
   if (tracker.lead === undefined) {

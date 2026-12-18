@@ -271,7 +271,7 @@ const { isSupported, stop } = useIntersectionObserver(
   },
 )
 
-const nuxtApp = useNuxtApp()
+const isServerHtml = useServerHtml()
 // An image starts visible when it has no source, when this browser already
 // loaded it, or when it was server-rendered: the browser paints it as it
 // arrives, without waiting for JavaScript, and it can count as the page's
@@ -279,8 +279,7 @@ const nuxtApp = useNuxtApp()
 const startsVisible = () =>
   !hasImageSource.value ||
   isImageSourceLoaded(providerSource.value) ||
-  import.meta.server ||
-  nuxtApp.isHydrating
+  isServerHtml()
 const isLoaded = ref(startsVisible())
 // Whether the image itself has arrived. Until then the placeholder shows
 // behind it: a server-rendered image stays visible and paints over the
@@ -288,7 +287,7 @@ const isLoaded = ref(startsVisible())
 // fades in. Hydration starts like the server, so the markup matches.
 const hasArrivedOnClient = () =>
   !hasImageSource.value ||
-  (import.meta.client && !nuxtApp.isHydrating && isImageSourceLoaded(providerSource.value))
+  (!isServerHtml() && isImageSourceLoaded(providerSource.value))
 const hasArrived = ref(hasArrivedOnClient())
 
 function syncLoadedFromImageElement() {

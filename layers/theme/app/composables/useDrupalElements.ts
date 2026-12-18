@@ -1,5 +1,5 @@
-import type { Component, Ref, VNode } from 'vue'
-import { Fragment } from 'vue'
+import type { Component, HydrationStrategy, PropType, Ref, VNode } from 'vue'
+import { defineAsyncComponent, defineComponent, Fragment, hydrateOnInteraction, hydrateOnVisible } from 'vue'
 import type { UseFetchOptions } from '#app'
 import type { DrupalMenuTreeItem } from '../utils/navigation'
 import { NuxtErrorBoundary } from '#components'
@@ -25,6 +25,7 @@ type DrupalMetatags = {
 type DrupalPageHead = { title?: string, metatags?: DrupalMetatags }
 
 const CE_PROXY = '/api/drupal-ce'
+
 const MENU_PROXY = '/api/menu'
 
 const pascalCase = (name: string) =>
@@ -86,17 +87,14 @@ export function useDrupalElements() {
 
     if (!component) return null
 
-    // A paragraph that throws drops out of the page, which still renders.
-    // Only the outermost paragraphs get a boundary: each one buffers its
-    // server output and keeps a payload entry.
-    const isBoundary = !inBoundary && content.element.startsWith('paragraph-')
+    // Each outermost paragraph is a page section with its own error boundary.
+    if (!inBoundary && content.element.startsWith('paragraph-')) return h(DrupalSection, { content })
     // Drupal sends an empty PHP array as [] instead of {}.
     const props = Array.isArray(content.props) ? {} : (content.props ?? {})
     const slots = Object.fromEntries(Object.entries(content.slots ?? {}).map(([name, slot]) =>
-      [name, () => renderCustomElementsToVNodes(slot, inBoundary || isBoundary)]))
-    const render = () => h(component, props, slots)
+      [name, () => renderCustomElementsToVNodes(slot, inBoundary)]))
 
-    return isBoundary ? h(NuxtErrorBoundary, null, { default: render, error: () => null }) : render()
+    return h(component, props, slots)
   }
 
   function renderCustomElements(content: DrupalElementContent): VNode | null {
@@ -151,3 +149,70 @@ export function useDrupalElements() {
     usePageHead,
   }
 }
+
+const contentProp = { content: { type: [Object, Array, String] as PropType<DrupalElementContent>, default: null } }
+
+const containsElement = (content: DrupalElementContent, elements: string[]): boolean => {
+  if (!content || typeof content === 'string') return false
+  if (Array.isArray(content)) return content.some(item => containsElement(item, elements))
+
+  return elements.includes(content.element ?? '')
+    || Object.values(content.slots ?? {}).some(slot => containsElement(slot, elements))
+}
+
+const DrupalSectionBody = defineComponent({
+  name: 'DrupalSectionBody',
+  props: contentProp,
+  setup(props) {
+    const { renderCustomElementsToVNodes } = useDrupalElements()
+
+    return () => renderCustomElementsToVNodes(props.content, true)
+  },
+})
+
+// Wakes as a section nears the screen, or at the visitor's first focus or
+// press inside it (keyboard focus need not scroll); Vue replays that event.
+const whenIdleOrNeeded: HydrationStrategy = (hydrate, forEachElement) => {
+  let awake = false
+  const wake = () => {
+    if (awake) return
+    awake = true
+    hydrate()
+  }
+  const teardowns = [
+    hydrateOnVisible({ rootMargin: '200px' })(wake, forEachElement),
+    hydrateOnInteraction(['focusin', 'pointerdown'])(wake, forEachElement),
+  ]
+
+  return () => teardowns.forEach(teardown => teardown?.())
+}
+
+const DrupalSectionNearScreen = defineAsyncComponent({
+  loader: () => Promise.resolve(DrupalSectionBody),
+  hydrate: whenIdleOrNeeded,
+})
+
+/**
+ * One page section: an outermost paragraph. A section that throws drops out
+ * of the page, which still renders; each boundary buffers its server output
+ * and keeps a payload entry. On the first load, sections wake when they come
+ * near the screen or are first used, except those in `stirTheme.sections.hydrateImmediately`
+ * (the hero, forms and separately loaded controls; see app.config).
+ * Vue never hydrates a lazy section that re-renders first, so it takes its
+ * content as a prop, which changes only with the page.
+ */
+const DrupalSection = defineComponent({
+  name: 'DrupalSection',
+  props: contentProp,
+  setup(props) {
+    const nuxtApp = useNuxtApp()
+    const immediate = useAppConfig().stirTheme.sections?.hydrateImmediately ?? []
+    const nearScreen = (import.meta.server || nuxtApp.isHydrating) && !containsElement(props.content, immediate)
+    const body = nearScreen ? DrupalSectionNearScreen : DrupalSectionBody
+
+    return () => h(NuxtErrorBoundary, null, {
+      default: () => h(body, { content: props.content }),
+      error: () => null,
+    })
+  },
+})
