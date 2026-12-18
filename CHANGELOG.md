@@ -21,6 +21,12 @@ untouched do not need one.
   itself. The config helper `dedupeResolvedSitemapUrls` is gone: its hook
   never ran, and the sitemap module already removes duplicates.
 
+- **`useVideoPlayers()` no longer returns the bulk controls no site used:**
+  `addEventToAllPlayers`, `playAllPlayers`, `muteAllPlayers`,
+  `unmuteAllPlayers`, `setVolumeForAll`, `seekAllPlayers` and
+  `addFullscreenExitOnEnd`. `pauseAllPlayers` and `onPlayerEvent` stay. For one
+  player, use `onPlayerEvent` or the `videoPlayers` map.
+
 - **Page sections below the screen wake up as they come near it.** On a
   server-rendered first load, each outermost Drupal paragraph is now a
   `DrupalSection` that hydrates when it nears the screen or is first focused

@@ -346,80 +346,14 @@ export function useVideoPlayers() {
     player.on('ended', onEnded)
   }
 
-  function forEachLivePlayer(callback: (player: VideoPlayer) => void): void {
+  function pauseAllPlayers(): void {
     videoPlayers.value.forEach((player, iframeKey) => {
       if (!isLivePlayer(iframeKey, player)) {
         forgetPlayer(iframeKey)
         return
       }
 
-      callback(player)
-    })
-  }
-
-  function addEventToAllPlayers(event: string, callback: () => void): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('event', event)) {
-        player.on(event, callback)
-      }
-    })
-  }
-
-  function playAllPlayers(): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'play')) {
-        player.play()
-      }
-    })
-  }
-
-  function pauseAllPlayers(): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'pause')) {
-        player.pause()
-      }
-    })
-  }
-
-  function addFullscreenExitOnEnd(): void {
-    addEventToAllPlayers('ended', () => {
-      if (document.fullscreenElement && 'exitFullscreen' in document) {
-        document
-          .exitFullscreen()
-          .catch((err) => console.error('Error exiting fullscreen:', err))
-      }
-    })
-  }
-
-  function muteAllPlayers(): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'mute')) {
-        player.mute()
-      }
-    })
-  }
-
-  function unmuteAllPlayers(): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'unmute')) {
-        player.unmute()
-      }
-    })
-  }
-
-  function setVolumeForAll(value: number): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'setVolume')) {
-        player.setVolume(value)
-      }
-    })
-  }
-
-  function seekAllPlayers(timeInSeconds: number): void {
-    forEachLivePlayer((player) => {
-      if (player.isReady && player.supports('method', 'setCurrentTime')) {
-        player.setCurrentTime(timeInSeconds)
-      }
+      if (player.isReady && player.supports('method', 'pause')) player.pause()
     })
   }
 
@@ -504,14 +438,7 @@ export function useVideoPlayers() {
     playersReady,
     forgetPlayer,
     onPlayerEvent,
-    addEventToAllPlayers,
-    playAllPlayers,
     pauseAllPlayers,
-    addFullscreenExitOnEnd,
-    muteAllPlayers,
-    unmuteAllPlayers,
-    setVolumeForAll,
-    seekAllPlayers,
     videoPlayers,
   }
 }
