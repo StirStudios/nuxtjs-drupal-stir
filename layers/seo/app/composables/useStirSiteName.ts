@@ -9,10 +9,14 @@ export function useStirSiteName(fallback = '') {
   const globalSeo = useNuxtData<{ meta?: Array<Record<string, string>> } | null>(
     'cms-global-seo',
   )
+  // The layer keeps nuxt-site-config's plugin out of the browser, so the server
+  // passes the name on; a page without SSR gets it from the module's script.
   // Read here, not inside the computed: the computed can first run after the
   // Nuxt context has gone (an error page rendered while Drupal is in
-  // maintenance), where useRuntimeConfig() throws.
-  const configuredName = (useRuntimeConfig().public.site as { name?: string } | undefined)?.name
+  // maintenance), where composables throw.
+  const configuredName = useState('stir-site-name', () =>
+    import.meta.server ? useSiteConfig().name : window.__NUXT_SITE_CONFIG__?.name,
+  )
 
   return computed(() => {
     const published = globalSeo.data.value?.meta?.find(
@@ -21,7 +25,7 @@ export function useStirSiteName(fallback = '') {
 
     if (published) return published
 
-    return configuredName?.trim() || fallback
+    return configuredName.value?.trim() || fallback
   })
 }
 

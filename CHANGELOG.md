@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`useStirSiteName()` falls back to `NUXT_SITE_NAME`.** When Drupal
+  published no site name, it read a setting the layer never filled in, so
+  titles went straight to the caller's own default or had no site name. It now
+  uses the configured site name first, on the server and in the browser.
+
 - **Less custom code, using VueUse, Nuxt UI and Reka UI instead.** Sharing,
   background video loading, header height, the Views search delay and the
   editing tooltips now use library helpers and look the same to visitors.
