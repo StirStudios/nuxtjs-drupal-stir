@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useDebounceFn } from '@vueuse/core'
+
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
@@ -22,14 +24,6 @@ const emit = defineEmits<{
 }>()
 
 const inputValue = ref(props.modelValue)
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-function clearSearchTimer(): void {
-  if (!searchTimer) return
-
-  clearTimeout(searchTimer)
-  searchTimer = undefined
-}
 
 function normalizedSearchValue(value: string): string {
   const trimmed = value.trim()
@@ -45,18 +39,18 @@ function emitSearch(value: string): void {
   }
 }
 
+const emitSearchSoon = useDebounceFn(emitSearch, () => props.debounceMs)
+
 function onUpdate(value: unknown): void {
   inputValue.value = String(value ?? '')
-  clearSearchTimer()
 
   if (!inputValue.value.trim()) {
+    emitSearchSoon.cancel()
     emitSearch('')
     return
   }
 
-  searchTimer = setTimeout(() => {
-    emitSearch(inputValue.value)
-  }, props.debounceMs)
+  void emitSearchSoon(inputValue.value)
 }
 
 watch(() => props.modelValue, (value) => {
@@ -65,7 +59,7 @@ watch(() => props.modelValue, (value) => {
   }
 })
 
-onScopeDispose(clearSearchTimer)
+onScopeDispose(emitSearchSoon.cancel)
 </script>
 
 <template>

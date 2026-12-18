@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refAutoReset } from '@vueuse/core'
 import type {
   EditAction,
   ParagraphLayoutContract,
@@ -20,11 +21,10 @@ const props = defineProps<{
 const refreshRenderedPage = inject<PageRefresh>(pageRefreshKey)
 const toast = useToast()
 const open = ref(false)
-const tooltipOpen = ref(false)
 const quickSettingsHeading = ref<HTMLElement | null>(null)
 const loading = ref(false)
 const saving = ref(false)
-const saved = ref(false)
+const saved = refAutoReset(false, 3000)
 const error = ref('')
 const fields = ref<ParagraphPresentationField[]>([])
 const layout = ref<ParagraphLayoutContract | null>(null)
@@ -34,7 +34,6 @@ const arrangementOpen = ref(false)
 const savedValues = ref<
   Record<ParagraphPresentationKey, boolean | string | string[]>
 >({} as Record<ParagraphPresentationKey, boolean | string | string[]>)
-let savedTimer: ReturnType<typeof setTimeout> | undefined
 
 const popoverContent = {
   align: 'end' as const,
@@ -164,7 +163,6 @@ function updateValue(
   field.value = value
   saved.value = false
   error.value = ''
-  if (savedTimer) clearTimeout(savedTimer)
 }
 
 async function save(): Promise<void> {
@@ -195,10 +193,6 @@ async function save(): Promise<void> {
       icon: 'i-lucide-circle-check',
     })
     saved.value = true
-    if (savedTimer) clearTimeout(savedTimer)
-    savedTimer = setTimeout(() => {
-      saved.value = false
-    }, 3000)
   } catch (cause) {
     error.value =
       cause instanceof Error ? cause.message : 'Unable to save quick settings.'
@@ -206,10 +200,6 @@ async function save(): Promise<void> {
     saving.value = false
   }
 }
-
-onBeforeUnmount(() => {
-  if (savedTimer) clearTimeout(savedTimer)
-})
 
 function handleOpen(value: boolean): void {
   if (!value && dirty.value) {
@@ -223,7 +213,6 @@ function handleOpen(value: boolean): void {
   }
 
   open.value = value
-  if (value) tooltipOpen.value = false
   if (value) void load()
 }
 
@@ -253,18 +242,14 @@ async function handleArrangementSaved(
 
 <template>
   <UPopover :content="popoverContent" :open="open" @update:open="handleOpen">
-    <UTooltip
-      :open="tooltipOpen"
-      :text="action.tooltip"
-      @update:open="(value) => (tooltipOpen = value)"
-    >
+    <UTooltip :text="action.tooltip">
       <UButton
         :aria-label="action.ariaLabel"
         color="neutral"
         :icon="action.icon"
         :ui="{ base: action.buttonClass }"
         :variant="action.variant"
-        @click.stop="tooltipOpen = false"
+        @click.stop
       >
         <span class="sr-only">{{ action.ariaLabel }}</span>
       </UButton>

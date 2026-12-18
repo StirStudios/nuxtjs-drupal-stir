@@ -1,3 +1,5 @@
+import { useResizeObserver } from '@vueuse/core'
+
 /**
  * Publishes the fixed header's top-of-page height as `--ui-header-height` on
  * the root element, so hero padding and any `calc(var(--ui-header-height)...)`
@@ -14,20 +16,15 @@ export function useHeaderHeight(
 
   if (!import.meta.client) return
 
-  let observer: ResizeObserver | undefined
   const publish = () => {
     if (scrolled.value || !header.value) return
     document.documentElement.style.setProperty('--ui-header-height', `${header.value.offsetHeight}px`)
   }
 
-  onMounted(() => {
-    observer = new ResizeObserver(publish)
-    if (header.value) observer.observe(header.value)
-    publish()
-  })
+  useResizeObserver(header, publish)
+  onMounted(publish)
   watch(scrolled, publish)
   onBeforeUnmount(() => {
-    observer?.disconnect()
     document.documentElement.style.removeProperty('--ui-header-height')
   })
 }

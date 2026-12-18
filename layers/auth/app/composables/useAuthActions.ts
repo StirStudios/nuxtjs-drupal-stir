@@ -1,4 +1,3 @@
-import type { RegisterPayload } from '../types/auth'
 import { getFetchErrorCode, getFetchErrorMessage } from '../utils/fetchError'
 import { useAuthApi } from './auth/useAuthApi'
 import { useAuthSession } from './useAuthSession'
@@ -39,37 +38,14 @@ export function useAuthActions() {
     }
   }
 
-  const register = (payload: RegisterPayload) => authApi.register(payload)
-
-  const requestPasswordReset = (payload: {
-    identifier: string
-    turnstile_response?: string
-  }) => authApi.requestPasswordReset(payload)
-
-  const resetPassword = (payload: {
-    uid: number
-    timestamp: number
-    hash: string
-    password: string
-  }) => authApi.resetPassword(payload)
-
-  const validatePasswordReset = (payload: {
-    uid: number
-    timestamp: number
-    hash: string
-  }) => authApi.validatePasswordReset(payload)
-
-  const resendVerification = (identifier: string) =>
-    authApi.resendVerification(identifier)
-
   return {
     login,
     logout,
-    register,
-    requestPasswordReset,
-    resetPassword,
-    validatePasswordReset,
-    resendVerification,
+    register: authApi.register,
+    requestPasswordReset: authApi.requestPasswordReset,
+    resetPassword: authApi.resetPassword,
+    validatePasswordReset: authApi.validatePasswordReset,
+    resendVerification: authApi.resendVerification,
     getFetchErrorMessage,
     getFetchErrorCode,
   }

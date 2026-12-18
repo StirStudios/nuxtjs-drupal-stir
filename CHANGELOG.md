@@ -13,6 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Less custom code, using VueUse, Nuxt UI and Reka UI instead.** Sharing,
+  background video loading, header height, the Views search delay and the
+  editing tooltips now use library helpers and look the same to visitors.
+  `useMediaModal()` no longer returns `activeItem` or the `modal*` titles and
+  descriptions, which nothing used: `ParagraphMediaModal` works them out
+  itself. The config helper `dedupeResolvedSitemapUrls` is gone: its hook
+  never ran, and the sitemap module already removes duplicates.
+
 - **Page sections below the screen wake up as they come near it.** On a
   server-rendered first load, each outermost Drupal paragraph is now a
   `DrupalSection` that hydrates when it nears the screen or is first focused
