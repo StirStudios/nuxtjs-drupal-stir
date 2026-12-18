@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { AuthThemeConfig } from '../../types/theme'
 import { resolveAuthTitleClass } from '../../utils/authTheme'
 
 const props = withDefaults(defineProps<{
@@ -27,9 +26,8 @@ const toneClasses = computed(() => {
   }
 })
 
-const titleClass = computed(() =>
-  resolveAuthTitleClass((useAppConfig().stirTheme as { auth?: AuthThemeConfig } | undefined)?.auth),
-)
+const authTheme = useAuthTheme()
+const titleClass = computed(() => resolveAuthTitleClass(authTheme.value))
 </script>
 
 <template>

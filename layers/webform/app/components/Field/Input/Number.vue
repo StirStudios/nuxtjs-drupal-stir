@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
-import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import { clampNumberToBounds } from '#stir/utils/formInputUtils'
 import { resolveUiFieldVariant } from '#stir/utils/nuxtUiProps'
 
@@ -13,9 +12,7 @@ const props = defineProps<{
 
 const webform = useStirWebformTheme()
 const fieldVariant = computed(() => resolveUiFieldVariant(webform.fieldVariant))
-const injectedInputId = inject(inputIdInjectionKey, undefined)
-const fallbackId = useId()
-const id = computed(() => injectedInputId?.value ?? fallbackId)
+const id = useFieldInputId()
 const isRequired = computed(() => props.field['#required'] === true)
 // Like a select, the steppers frame the control, so a floating label rests on
 // its border instead of inside it.

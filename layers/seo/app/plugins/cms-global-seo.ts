@@ -1,23 +1,8 @@
+import type { CmsGlobalSeoConfig } from '#stir/types/CmsGlobalSeo'
 import type { GlobalSeoResponse } from '../../shared/types/globalSeo'
 import type { CmsGlobalSeoAssetConfig, SeoImageResolver } from '../utils/globalSeoAssets'
 import { prepareGlobalSeoAssets } from '../utils/globalSeoAssets'
 import { resolveDrupalCeConfig } from '../../../foundation/shared/utils/drupalCeConfig'
-
-type CmsGlobalSeoConfig = {
-  enabled?: boolean
-  ignoredPathPrefixes?: string[]
-  ignoredPaths?: string[]
-  drupalRouteNames?: string[]
-  lang?: string
-  socialImage?: {
-    enabled?: boolean
-    format?: string
-    height?: number
-    quality?: number
-    version?: string
-    width?: number
-  }
-}
 
 type UseHeadFactory = Extract<
   Parameters<typeof useHead>[0],

@@ -89,6 +89,7 @@ async function main() {
       entry.startsWith('package/scripts/')
       && !entry.startsWith('package/scripts/a11y/')
       && !entry.startsWith('package/scripts/compliance/')
+      && !entry.startsWith('package/scripts/duplicates/')
       && !entry.startsWith('package/scripts/seo/')
       // The stir-perf bin and the module it imports; the other perf scripts
       // are repository-only.
@@ -113,6 +114,7 @@ async function main() {
       'package/scripts/compliance/init.mjs',
       'package/scripts/compliance/templates/site.json',
       'package/scripts/compliance/templates/REVIEW.md',
+      'package/scripts/duplicates/run.mjs',
       'package/scripts/perf/audit.mjs',
       'package/scripts/perf/imageResolution.mjs',
       'package/scripts/seo/audit.mjs',
@@ -171,7 +173,7 @@ async function main() {
     if (!await pathExists(join(consumerDir, 'node_modules/.bin/stir-a11y'))) {
       throw new Error('Packed layer did not expose the stir-a11y executable.')
     }
-    for (const executable of ['stir-compliance', 'stir-compliance-init', 'stir-seo']) {
+    for (const executable of ['stir-compliance', 'stir-compliance-init', 'stir-duplicates', 'stir-seo']) {
       if (!await pathExists(join(consumerDir, `node_modules/.bin/${executable}`))) {
         throw new Error(`Packed layer did not expose the ${executable} executable.`)
       }

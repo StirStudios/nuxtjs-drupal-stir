@@ -1,6 +1,6 @@
 import { createError, type H3Event } from 'h3'
 import { RateLimiterMemory } from 'rate-limiter-flexible'
-import { getStirVisitorIp } from '../../../foundation/server/utils/stirDrupalApi'
+import { getStirVisitorIp, normalizePositiveInteger } from '../../../foundation/server/utils/stirDrupalApi'
 
 const DEFAULT_MAX_ATTEMPTS = 5
 const DEFAULT_WINDOW_SECONDS = 15 * 60
@@ -52,15 +52,6 @@ const getMemoryLimiter = (config: LayerAuthProtectedRateLimitConfig) => {
 export type LayerAuthProtectedRateLimitStatus = {
   allowed: boolean
   retryAfterSeconds: number
-}
-
-const normalizePositiveInteger = (
-  value: unknown,
-  fallback: number,
-): number => {
-  const parsed = Number(value)
-
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
 export const layerAuthGetProtectedRateLimitConfig = (

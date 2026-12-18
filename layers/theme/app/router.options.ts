@@ -1,14 +1,10 @@
 import type { RouterOptions } from '@nuxt/schema'
-import { prefersReducedMotion } from './utils/motion'
+import { nextFrame, prefersReducedMotion } from './utils/motion'
 
 const SAVED_POSITION_ATTEMPTS = 60
 const HASH_TARGET_ATTEMPTS = 60
 const SAVED_POSITION_TOLERANCE = 8
 const SCROLL_OFFSET_TOP = 80
-
-function nextFrame() {
-  return new Promise(resolve => requestAnimationFrame(resolve))
-}
 
 function canRestoreScrollTop(top: number) {
   const maxScrollY = document.documentElement.scrollHeight - window.innerHeight

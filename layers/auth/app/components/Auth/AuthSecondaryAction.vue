@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import type { AuthThemeConfig } from '../../types/theme'
 import { resolveAuthPageKey, resolveAuthSecondaryAction } from '../../utils/authTheme'
 import { resolveUiButtonVariant, resolveUiColor } from '../../utils/nuxtUiProps'
 
@@ -13,10 +12,7 @@ const {
 }>()
 
 const route = useRoute()
-const appConfig = useAppConfig()
-const authTheme = computed<AuthThemeConfig>(() =>
-  ((appConfig.stirTheme || {}) as { auth?: AuthThemeConfig }).auth || {},
-)
+const authTheme = useAuthTheme()
 const pageKey = computed(() => resolveAuthPageKey(route))
 const config = computed(() => resolveAuthSecondaryAction(authTheme.value, pageKey.value))
 // A label longer than the card wraps instead of Nuxt UI's single-line

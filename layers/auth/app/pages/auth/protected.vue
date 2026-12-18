@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useProtectedLogin } from '../../composables/useProtectedLogin'
 import { useAuthConfig } from '../../composables/useAuthConfig'
-import type { AuthThemeConfig } from '../../types/theme'
 import { hasConfiguredSecondaryAction } from '../../utils/authTheme'
 
 const {
@@ -28,12 +27,9 @@ const submitLabel = computed(
 
 // The gate has no login to fall back to, so it shows a secondary action only
 // when the site configures one, e.g. an enquiry link.
-const appConfig = useAppConfig()
+const authTheme = useAuthTheme()
 const showSecondaryAction = computed(() =>
-  hasConfiguredSecondaryAction(
-    ((appConfig.stirTheme || {}) as { auth?: AuthThemeConfig }).auth || {},
-    'protectedPage',
-  ),
+  hasConfiguredSecondaryAction(authTheme.value, 'protectedPage'),
 )
 
 useSeoMeta({

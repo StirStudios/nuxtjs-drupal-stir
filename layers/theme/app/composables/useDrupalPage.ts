@@ -1,4 +1,5 @@
 import { appendResponseHeader } from 'h3'
+import { withoutHash } from '../utils/pageRequest'
 import type { pageFetchOptions } from '../utils/pageRequest'
 import type { StirDrupalPage } from '../types/DrupalPage'
 
@@ -34,7 +35,6 @@ const emptyPage = (): StirDrupalPage => ({
 // error render runs in a fresh app.
 const serverPageErrors = new WeakMap<object, Map<string, unknown>>()
 
-const withoutHash = (fullPath: string) => fullPath.split('#')[0] ?? fullPath
 const clientKey = (fullPath: string) => `page:${withoutHash(fullPath)}`
 
 /**

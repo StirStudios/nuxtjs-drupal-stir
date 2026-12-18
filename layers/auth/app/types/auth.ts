@@ -1,3 +1,5 @@
+import type { AuthFormField } from '@nuxt/ui'
+
 export type AuthSessionUser = {
   uid: number
   name: string
@@ -190,3 +192,12 @@ export type AuthUiConfig = {
  * a string map; handlers narrow the keys they need.
  */
 export type AuthFormState = Record<string, string | undefined>
+
+/** What a page may place inside an auth form. */
+export type AuthFormSlots = {
+  'password-field'?: (props: { field: AuthFormField, state: Record<string, string | undefined> }) => unknown
+  'confirmPassword-field'?: (props: { field: AuthFormField, state: Record<string, string | undefined> }) => unknown
+  'password-hint'?: () => unknown
+  validation?: () => unknown
+  footer?: () => unknown
+}

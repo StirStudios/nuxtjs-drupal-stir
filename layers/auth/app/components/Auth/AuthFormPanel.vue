@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { AuthThemeConfig } from '../../types/theme'
 import { resolveAuthTitleClass } from '../../utils/authTheme'
 import type {
   AuthFormField,
@@ -8,7 +7,7 @@ import type {
   FormErrorEvent,
   FormSubmitEvent,
 } from '@nuxt/ui'
-import type { AuthFormState } from '../../types/auth'
+import type { AuthFormSlots, AuthFormState } from '../../types/auth'
 
 const props = defineProps<{
   title: string
@@ -38,18 +37,10 @@ defineEmits<{
   error: [event: FormErrorEvent]
 }>()
 
-defineSlots<{
-  leading?: () => unknown
-  'password-field'?: (props: { field: AuthFormField; state: Record<string, string | undefined> }) => unknown
-  'confirmPassword-field'?: (props: { field: AuthFormField; state: Record<string, string | undefined> }) => unknown
-  'password-hint'?: () => unknown
-  validation?: () => unknown
-  footer?: () => unknown
-}>()
+defineSlots<AuthFormSlots & { leading?: () => unknown }>()
 
-const titleClass = computed(() =>
-  resolveAuthTitleClass((useAppConfig().stirTheme as { auth?: AuthThemeConfig } | undefined)?.auth),
-)
+const authTheme = useAuthTheme()
+const titleClass = computed(() => resolveAuthTitleClass(authTheme.value))
 </script>
 
 <template>
