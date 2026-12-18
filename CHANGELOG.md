@@ -13,6 +13,44 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`useStirSiteName()` falls back to `NUXT_SITE_NAME`.** When Drupal
+  published no site name, it read a setting the layer never filled in, so
+  titles went straight to the caller's own default or had no site name. It now
+  uses the configured site name first, on the server and in the browser.
+
+- **A page load asks Drupal for the session once.** The server's sign-in check
+  kept only yes or no, so a field Drupal reports once, such as why a visitor
+  was signed out, never reached the page. `/api/auth/session` read while the
+  page renders now reuses that answer, which also saves a Drupal request.
+
+- **Less custom code, using VueUse, Nuxt UI and Reka UI instead.** Sharing,
+  background video loading, header height, the Views search delay and the
+  editing tooltips now use library helpers and look the same to visitors.
+  `useMediaModal()` no longer returns `activeItem` or the `modal*` titles and
+  descriptions, which nothing used: `ParagraphMediaModal` works them out
+  itself. The config helper `dedupeResolvedSitemapUrls` is gone: its hook
+  never ran, and the sitemap module already removes duplicates.
+
+- **`useVideoPlayers()` no longer returns the bulk controls no site used:**
+  `addEventToAllPlayers`, `playAllPlayers`, `muteAllPlayers`,
+  `unmuteAllPlayers`, `setVolumeForAll`, `seekAllPlayers` and
+  `addFullscreenExitOnEnd`. `pauseAllPlayers` and `onPlayerEvent` stay. For one
+  player, use `onPlayerEvent` or the `videoPlayers` map.
+
+- **Multi-step forms keep a picked date and time, and Next checks every
+  required part.** Going Back to a step with a `datetime` field emptied it and
+  discarded the answer; it now shows the dates and times picked. Next also let
+  an address or other composite through with required parts empty, and the
+  error appeared only on the final submit. Next now stops there, shows the
+  error on the part and moves focus to it. The `<field>-<index>` state keys,
+  which nothing in the layer wrote, are no longer read.
+
+- **Forms keep what a visitor types before they wake.** On a slow phone, text
+  typed into a server-rendered webform before its scripts arrived was wiped
+  when the form hydrated. Text, textarea and number fields now pick it up
+  through the new `useEarlyInput()`. A site that overrides one of those field
+  components should call it in setup to get the same behaviour.
+
 - **Page sections below the screen wake up as they come near it.** On a
   server-rendered first load, each outermost Drupal paragraph is now a
   `DrupalSection` that hydrates when it nears the screen or is first focused

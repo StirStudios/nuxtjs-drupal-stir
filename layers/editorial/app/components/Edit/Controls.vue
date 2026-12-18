@@ -16,19 +16,6 @@ const emit = defineEmits<{
   (e: 'select', key: EditActionKey): void
 }>()
 
-const tooltipOpen = ref<Record<string, boolean>>({})
-
-const setTooltipOpen = (key: EditActionKey, value: boolean) => {
-  tooltipOpen.value = {
-    ...tooltipOpen.value,
-    [key]: value,
-  }
-}
-
-const closeAllTooltips = () => {
-  tooltipOpen.value = {}
-}
-
 const rendersActionAsButton = (action: EditAction) =>
   props.renderAsButtons === true || action.navigateInPlace === true
 
@@ -49,17 +36,11 @@ const openActionInBrowser = (action: EditAction) => {
 }
 
 const handleActionClick = (action: EditAction) => {
-  closeAllTooltips()
-
   if (action.to && rendersActionAsButton(action)) {
     openActionInBrowser(action)
   }
 
   emit('select', action.key)
-}
-
-const handleTooltipOpenUpdate = (key: EditActionKey, value: boolean) => {
-  setTooltipOpen(key, value)
 }
 </script>
 
@@ -83,11 +64,7 @@ const handleTooltipOpenUpdate = (key: EditActionKey, value: boolean) => {
         />
         <UTooltip
           v-else
-          :open="Boolean(tooltipOpen[action.key])"
           :text="action.tooltip"
-          @update:open="
-            (value: boolean) => handleTooltipOpenUpdate(action.key, value)
-          "
         >
           <UButton
             :aria-label="action.ariaLabel"
@@ -100,7 +77,6 @@ const handleTooltipOpenUpdate = (key: EditActionKey, value: boolean) => {
             :ui="{ base: action.buttonClass }"
             :variant="action.variant"
             @click="handleActionClick(action)"
-            @pointerdown="closeAllTooltips()"
           >
             <span class="sr-only">{{ action.ariaLabel }}</span>
           </UButton>

@@ -370,6 +370,7 @@
       "layers/theme/app/composables/useVideoPlayers.ts",
       "layers/theme/app/composables/useWorkspacePreview.ts",
       "layers/webform/app/composables/useContainerVisibility.ts",
+      "layers/webform/app/composables/useEarlyInput.ts",
       "layers/webform/app/composables/useStirWebformTheme.ts"
     ],
     "utils": [
@@ -775,6 +776,7 @@
         "layers/theme/app/composables/useVideoPlayers.ts",
         "layers/theme/app/composables/useWorkspacePreview.ts",
         "layers/webform/app/composables/useContainerVisibility.ts",
+        "layers/webform/app/composables/useEarlyInput.ts",
         "layers/webform/app/composables/useStirWebformTheme.ts"
       ],
       "autoImportedUtils": [
@@ -870,18 +872,18 @@
   },
   "counts": {
     "components": 144,
-    "composables": 78,
+    "composables": 79,
     "utils": 82,
     "plugins": 11,
     "middleware": 5,
     "serverRoutes": 37,
     "productionDependencies": 36,
     "developmentDependencies": 24,
-    "tests": 281,
+    "tests": 282,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
-      "nuxt": 127,
+      "nuxt": 128,
       "scripts": 7,
       "server": 41,
       "unit": 12,
@@ -1011,6 +1013,7 @@
     "tests/nuxt/runtime/ViewsPagination.nuxt.spec.ts",
     "tests/nuxt/runtime/ViewsSearchField.nuxt.spec.ts",
     "tests/nuxt/runtime/Webform.nuxt.spec.ts",
+    "tests/nuxt/runtime/WebformWizardFields.nuxt.spec.ts",
     "tests/nuxt/runtime/WorkspacePreviewBar.nuxt.spec.ts",
     "tests/nuxt/runtime/WrapDiv.nuxt.spec.ts",
     "tests/nuxt/runtime/WrapGrid.nuxt.spec.ts",
