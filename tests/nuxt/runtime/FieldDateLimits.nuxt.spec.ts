@@ -60,7 +60,7 @@ describe('Webform date limits', () => {
       '#timezone': 'America/Los_Angeles',
       '#dateMin': '2030-05-15',
     }
-    const state = reactive<WebformState>({ 'starts-0': '2030-05-20T10:00:00' })
+    const state = reactive<WebformState>({ starts: ['2030-05-20T10:00:00-0700'] })
     const wrapper = await mountSuspended(FieldDateTime, {
       global: { stubs: { UPopover: popoverStub, LazyUCalendar: false } },
       props: { field, fieldName: 'starts', state },
