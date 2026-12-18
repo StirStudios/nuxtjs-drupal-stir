@@ -137,6 +137,7 @@ describe('Drupal page navigation', async () => {
     env: {
       DRUPAL_API_KEY: 'fixture-api-key',
       DRUPAL_URL: drupalFixtureUrl,
+      NUXT_SITE_NAME: 'Configured name',
       NUXT_SITE_URL: 'http://127.0.0.1',
       NUXT_INDEXABLE: 'false',
     },
@@ -160,6 +161,26 @@ describe('Drupal page navigation', async () => {
 
     expect(html).toContain('<p id="shared-title">First</p>')
     expect(html).toContain('First page body')
+  })
+
+  it('names the site from NUXT_SITE_NAME when Drupal publishes no name', async () => {
+    expect(await (await fetch('/first')).text()).toContain('<p id="site-name">Configured name</p>')
+  })
+
+  // The browser has no nuxt-site-config plugin, and a signed-in page no SSR.
+  it.runIf(browserEnabled)('keeps the configured site name in the browser, with and without SSR', async () => {
+    for (const cookie of ['', `SESS${'a'.repeat(32)}=signed-in`]) {
+      const page = await createPage()
+
+      await page.setExtraHTTPHeaders(cookie ? { cookie } : {})
+      const response = await page.goto(url('/first'), { waitUntil: 'networkidle' })
+
+      await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+
+      expect((await response!.text()).includes('id="site-name"'), cookie).toBe(!cookie)
+      expect(await page.textContent('#site-name'), cookie).toBe('Configured name')
+      await page.close()
+    }
   })
 
   it('answers a Drupal redirect on the server', async () => {
