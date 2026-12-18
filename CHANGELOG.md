@@ -13,6 +13,26 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Page sections below the screen wake up as they come near it.** On a
+  server-rendered first load, each outermost Drupal paragraph is now a
+  `DrupalSection` that hydrates when it nears the screen or is first focused
+  or pressed, instead of all at once. The HTML is unchanged. This cut
+  script blocking on the phone test from about 400 ms to about 200 ms on one
+  content-heavy site (scores 78–84 to 90–92). Sections containing an element
+  in the new `stirTheme.sections.hydrateImmediately` list wake at once; the
+  default is the hero, webforms (so Turnstile keeps its head start), and
+  accordions, carousels, tabs and Views, whose controls load separately and
+  must not miss a keyboard user's first press. Sites add their own form or
+  start-up paragraphs to that list. Moving between pages is unchanged. On a
+  very fast flick, a reveal in a section that wakes on screen now appears in
+  place rather than animating.
+
+- **New `useServerHtml()`.** Returns a getter for whether the current
+  component is rendering or hydrating server HTML, per component rather than
+  per page, so a section that wakes late still matches the server. Reveals,
+  `MediaImage` and lead media use it; custom components that branched on
+  `nuxtApp.isHydrating` to match server markup should use it too.
+
 - **A leftover Drupal login cookie no longer turns server rendering off.** An
   expired cookie, or one from another site on the same parent domain, kept
   every page behind the loading screen. The layer now asks Drupal's

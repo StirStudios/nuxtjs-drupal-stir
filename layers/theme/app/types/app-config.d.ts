@@ -588,6 +588,11 @@ type StirThemeArticleConfig = {
   container?: ClassValue
 } & LooseRecord
 
+type StirThemeSectionsConfig = {
+  /** Custom element names; a page section containing any of them hydrates at once instead of near the screen. */
+  hydrateImmediately?: string[]
+}
+
 type StirThemeNodeConfig = {
   /** Classes wrapping a page node's content, for example its vertical spacing. */
   pageContentClass?: ClassValue
@@ -626,6 +631,7 @@ type StirThemeConfig = {
   container?: ClassValue
   article?: StirThemeArticleConfig
   node?: StirThemeNodeConfig
+  sections?: StirThemeSectionsConfig
   navigation?: StirThemeNavigationConfig
   hero?: StirThemeHeroConfig
   routeHero?: StirThemeRouteHeroConfig
@@ -703,6 +709,7 @@ type ResolvedStirThemeConfig = StirThemeConfig & {
   container: ClassValue
   article: Required<StirThemeArticleConfig>
   node: StirThemeNodeConfig
+  sections: StirThemeSectionsConfig
   navigation: ResolvedStirThemeNavigationConfig
   hero: ResolvedStirThemeHeroConfig
   routeHero: StirThemeRouteHeroConfig & {

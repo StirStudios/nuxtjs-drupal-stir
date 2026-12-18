@@ -41,6 +41,21 @@ export default defineAppConfig({
       pageContentClass: '',
     },
 
+    // Page sections wake up when they come near the screen on the first load.
+    // A section holding one of these wakes at once: the hero, forms (Turnstile
+    // needs the head start), and controls whose code loads separately, so a
+    // keyboard user's first press is never lost. Sites add their own here.
+    sections: {
+      hydrateImmediately: [
+        'paragraph-hero',
+        'paragraph-webform',
+        'paragraph-accordion',
+        'paragraph-carousel',
+        'paragraph-tabs',
+        'paragraph-view',
+      ],
+    },
+
     auth: {
       backgroundClass: 'bg-muted/50 dark:bg-default',
       showBackgroundDecoration: true,
