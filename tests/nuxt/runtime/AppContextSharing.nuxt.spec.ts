@@ -3,6 +3,7 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { defineComponent } from 'vue'
 import { clearNuxtData } from '#app'
 import { useAuthActions } from '../../../layers/auth/app/composables/useAuthActions'
+import { usePageContext } from '../../../layers/theme/app/composables/usePageContext'
 import { useAppContext, useAppFooterContext, useAppRegionBlocks } from '../../../layers/theme/app/composables/useAppContext'
 
 describe('shared app context', () => {
@@ -103,4 +104,52 @@ describe('shared app context', () => {
     }
   })
 
+  it('drops the previous account\'s admin access when someone else signs in', async () => {
+    const admin = { uid: 1, roles: ['administrator'], capabilities: { editorialUi: true, adminMenu: true } }
+    const member = { uid: 2, roles: ['authenticated'], capabilities: { editorialUi: false, adminMenu: false } }
+    let user = admin
+    const endpoints = [
+      registerEndpoint('/api/auth/login', { method: 'POST', handler: () => ({}) }),
+      registerEndpoint('/api/auth/logout', { method: 'POST', handler: () => ({}) }),
+      registerEndpoint('/api/auth/session', () => ({ authenticated: true, user })),
+    ]
+    const nuxtApp = useNuxtApp()
+    const currentKey = useState('stir-page-current-key')
+
+    // The last Drupal page stays current on sign-in and other Nuxt-built pages.
+    nuxtApp.payload.data['page:/about'] = {
+      title: 'About',
+      current_user: { ...admin, name: 'Admin' },
+      local_tasks: { primary: [{ label: 'Edit', url: '/node/1/edit' }], secondary: [] },
+    }
+    currentKey.value = 'page:/about'
+
+    try {
+      const Harness = defineComponent({
+        setup: () => ({ actions: useAuthActions(), context: usePageContext(), page: useStirDrupalCe().getPage() }),
+        template: '<div />',
+      })
+      const wrapper = await mountSuspended(Harness)
+
+      wrappers.push(wrapper)
+      const { actions, context } = wrapper.vm
+
+      expect(context.hasAdminMenuAccess.value).toBe(true)
+
+      await actions.logout()
+      expect(context.isAuthenticated.value).toBe(false)
+      expect(context.hasAdminMenuAccess.value).toBe(false)
+
+      user = member
+      await actions.login({ identifier: 'member', password: 'fixture' })
+      expect(context.isAuthenticated.value).toBe(true)
+      expect(context.hasEditorialAccess.value).toBe(false)
+      expect(context.hasAdminMenuAccess.value).toBe(false)
+      expect(wrapper.vm.page.local_tasks).toBeNull()
+      expect(wrapper.vm.page.title, 'the page itself stays').toBe('About')
+    } finally {
+      endpoints.forEach(remove => remove())
+      currentKey.value = ''
+    }
+  })
 })
