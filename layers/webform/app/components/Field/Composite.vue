@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { WebformFieldProps, WebformState } from '#stir/types'
+import { compositePartName } from '#stir-webform/utils/webformFieldTypes'
 
 const props = defineProps<{
   field: WebformFieldProps
@@ -25,9 +26,6 @@ const row = computed(() => {
 
   return (Array.isArray(value) ? value[0] : value) as WebformState
 })
-const isMultiple = props.field['#multiple'] === true
-const partFormName = (part: string) =>
-  isMultiple ? `${props.fieldName}.0.${part}` : `${props.fieldName}.${part}`
 </script>
 
 <template>
@@ -37,7 +35,7 @@ const partFormName = (part: string) =>
       :key="key"
       :field="part"
       :field-name="key"
-      :form-name="partFormName(key)"
+      :form-name="compositePartName(field, fieldName, key)"
       :state="row"
     />
   </div>

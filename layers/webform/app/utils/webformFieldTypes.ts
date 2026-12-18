@@ -58,6 +58,20 @@ export function isCompositeField(field: WebformFieldProps): boolean {
 }
 
 /**
+ * The form name of each part of a composite: `address.city`, or
+ * `address.0.city` when it takes several values, as the form offers one row.
+ */
+export function compositePartNames(field: WebformFieldProps, fieldName: string): string[] {
+  return isCompositeField(field)
+    ? Object.keys(field['#composite']!).map(part => compositePartName(field, fieldName, part))
+    : []
+}
+
+export function compositePartName(field: WebformFieldProps, fieldName: string, part: string): string {
+  return field['#multiple'] === true ? `${fieldName}.0.${part}` : `${fieldName}.${part}`
+}
+
+/**
  * Whether the layer can render a field. Any other field is reported, left
  * out of the form and its validation, and left to Drupal to judge.
  */

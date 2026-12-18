@@ -32,9 +32,14 @@ const timeOptions = generateTimeOptions(minTime, maxTime, step)
 const minDate = parseWebformDateLimit(props.field['#dateMin'])
 const maxDate = parseWebformDateLimit(props.field['#dateMax'])
 
+// Going Back to a wizard page mounts the field again with its answers stored.
+// Each is in the site's timezone, so its date and time read as picked.
+const stateValue = props.state[props.fieldName]
+const storedValues: unknown[] = Array.isArray(stateValue) ? stateValue : []
+
 const blocks = ref<DateTimeBlock[]>(
   Array.from({ length: multiple }, (_, i) => {
-    const stored = props.state[`${props.fieldName}-${i}`] ?? ''
+    const stored = storedValues[i]
     let date: DateTimeDate | null = null
     let start = timeOptions[0]?.value ?? '00:00'
 

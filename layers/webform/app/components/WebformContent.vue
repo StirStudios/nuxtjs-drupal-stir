@@ -4,6 +4,7 @@ import type { WebformFieldProps, WebformState } from '#stir/types'
 import type { WebformValidationSchema } from '#stir-webform/utils/buildValidationSchema'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
 import { resolveUiSize, type UiSize } from '#stir/utils/nuxtUiProps'
+import { compositePartNames } from '#stir-webform/utils/webformFieldTypes'
 import { hasLaterWizardPage, resolveWizardPages, wizardChoiceField, wizardPageFieldNames } from '#stir-webform/utils/webformWizard'
 
 type WebformThemeConfig = {
@@ -155,7 +156,10 @@ async function nextPage() {
   // Until validation loads, every answer would pass.
   if (submitDisabled.value) return
 
+  // UForm validates exact names, and a composite's errors are on its parts. An
+  // errorPattern on the composite would repeat each part's error on the group.
   const names = wizardPageFieldNames(props.fields, props.orderedFieldNames, currentPage.value?.key)
+    .flatMap(name => [name, ...compositePartNames(props.fields[name]!, name)])
 
   try {
     await form.value?.validate({ name: names, silent: false })
