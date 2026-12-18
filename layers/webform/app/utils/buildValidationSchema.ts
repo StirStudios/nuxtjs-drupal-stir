@@ -21,40 +21,6 @@ import {
 
 export type WebformValidationSchema = GenericSchema<Record<string, unknown>>
 
-const SCHEMA_CACHE_LIMIT = 100
-const schemaCache = new WeakMap<
-  Record<string, WebformFieldProps>,
-  Map<string, WebformValidationSchema>
->()
-
-function stableStringify(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  if (typeof value !== 'object') return String(value)
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-
-  const entries = Object.entries(value as Record<string, unknown>).sort(
-    ([a], [b]) => a.localeCompare(b),
-  )
-
-  return `{${entries.map(([key, entry]) => `${key}:${stableStringify(entry)}`).join(',')}}`
-}
-
-function fieldSignature(field: WebformFieldProps): string {
-  return stableStringify({
-    type: field['#type'],
-    required: field['#required'],
-    requiredError: field['#requiredError'],
-    min: field['#min'],
-    max: field['#max'],
-    minSelected: field['#minSelected'],
-    maxSelected: field['#maxSelected'],
-    multiple: field['#multiple'],
-    options: field['#options'],
-    optionProperties: field['#optionProperties'],
-    composite: field['#composite'],
-  })
-}
-
 /**
  * The fields to validate, as their conditions currently leave them: shown,
  * and required or not.
@@ -72,47 +38,17 @@ function getVisibleEntries(
   })
 }
 
-function getSchemaCacheKey(
-  visibleEntries: Array<[string, WebformFieldProps]>,
-): string {
-  return visibleEntries
-    .map(([key, field]) => `${key}:${fieldSignature(field)}`)
-    .join('|')
-}
-
 export function buildValidationSchema(
   fields: Record<string, WebformFieldProps>,
   state: WebformState,
 ): WebformValidationSchema {
-  const visibleEntries = getVisibleEntries(fields, state)
-  const cacheKey = getSchemaCacheKey(visibleEntries)
-  let perFieldsCache = schemaCache.get(fields)
-
-  if (!perFieldsCache) {
-    perFieldsCache = new Map()
-    schemaCache.set(fields, perFieldsCache)
-  }
-
-  const cached = perFieldsCache.get(cacheKey)
-
-  if (cached) return cached
-
   const entries: Record<string, GenericSchema> = {}
 
-  for (const [key, field] of visibleEntries) {
+  for (const [key, field] of getVisibleEntries(fields, state)) {
     entries[key] = createFieldSchema(field)
   }
 
-  const schema = object(entries) as WebformValidationSchema
-
-  if (perFieldsCache.size >= SCHEMA_CACHE_LIMIT) {
-    const oldestKey = perFieldsCache.keys().next().value
-
-    if (oldestKey) perFieldsCache.delete(oldestKey)
-  }
-  perFieldsCache.set(cacheKey, schema)
-
-  return schema
+  return object(entries) as WebformValidationSchema
 }
 
 function createFieldSchema(field: WebformFieldProps): GenericSchema {

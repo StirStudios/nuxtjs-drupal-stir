@@ -1,5 +1,3 @@
-import { sitemapCanonicalKey } from './sitemapCanonicalKey'
-
 const sitemapExcludedRoutes = [
   '/account/**',
   '/auth/**',
@@ -33,55 +31,4 @@ export function buildSitemapModuleOptions(drupalUrl: string) {
       },
     ],
   }
-}
-
-export { sitemapCanonicalKey }
-
-interface SitemapEntry {
-  loc: string
-  lastmod?: unknown
-  changefreq?: unknown
-  priority?: unknown
-}
-
-function sitemapMetadataScore(entry: SitemapEntry): number {
-  return Number(Boolean(entry.lastmod)) +
-    Number(Boolean(entry.changefreq)) +
-    Number(entry.priority !== undefined)
-}
-
-export function dedupeResolvedSitemapUrls<T extends SitemapEntry>(
-  urls: T[],
-  siteUrl = process.env.NUXT_SITE_URL || '',
-): T[] {
-  const deduped: T[] = []
-  const indexes = new Map<string, number>()
-
-  for (const entry of urls) {
-    const key = sitemapCanonicalKey(entry.loc, siteUrl)
-
-    if (key === null) {
-      deduped.push(entry)
-      continue
-    }
-
-    const existingIndex = indexes.get(key)
-
-    if (existingIndex === undefined) {
-      indexes.set(key, deduped.length)
-      deduped.push(entry)
-      continue
-    }
-
-    const existingEntry = deduped[existingIndex]
-
-    if (
-      existingEntry &&
-      sitemapMetadataScore(entry) > sitemapMetadataScore(existingEntry)
-    ) {
-      deduped[existingIndex] = entry
-    }
-  }
-
-  return deduped
 }

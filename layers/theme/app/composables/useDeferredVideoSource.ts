@@ -1,3 +1,4 @@
+import { useEventListener, useMediaQuery, usePreferredReducedMotion } from '@vueuse/core'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 
 interface DeferredVideoSourceOptions {
@@ -10,8 +11,12 @@ interface DeferredVideoSourceOptions {
 
 export function useDeferredVideoSource(options: DeferredVideoSourceOptions) {
   const isActive = ref(false)
-  let reducedMotionQuery: MediaQueryList | undefined
-  let widthQuery: MediaQueryList | undefined
+  const reducedMotion = usePreferredReducedMotion()
+  const minWidth = computed(() => toValue(options.minWidth))
+  const isWideEnough = useMediaQuery(() => minWidth.value > 0 ? `(min-width: ${minWidth.value}px)` : 'all')
+  const isEligible = computed(() =>
+    reducedMotion.value !== 'reduce' && (minWidth.value <= 0 || isWideEnough.value),
+  )
   let animationFrame: number | undefined
 
   async function activate(): Promise<void> {
@@ -35,10 +40,6 @@ export function useDeferredVideoSource(options: DeferredVideoSourceOptions) {
     })
   }
 
-  function handleWindowLoad(): void {
-    activateOnAnimationFrame()
-  }
-
   function deactivate(): void {
     if (!isActive.value) return
 
@@ -47,18 +48,11 @@ export function useDeferredVideoSource(options: DeferredVideoSourceOptions) {
     void nextTick(() => options.videoElement?.value?.load())
   }
 
-  function isEligible(): boolean {
-    return reducedMotionQuery?.matches !== true
-      && widthQuery?.matches !== false
-  }
-
   function scheduleActivation(): void {
-    if (!isEligible()) {
+    if (!isEligible.value) {
       deactivate()
       return
     }
-
-    window.removeEventListener('load', handleWindowLoad)
 
     if (
       !toValue(options.enabled)
@@ -68,36 +62,14 @@ export function useDeferredVideoSource(options: DeferredVideoSourceOptions) {
       return
     }
 
-    if (document.readyState === 'complete') {
-      activateOnAnimationFrame()
-      return
-    }
-
-    window.addEventListener('load', handleWindowLoad, { once: true })
+    // Before then, the window's load event schedules it.
+    if (document.readyState === 'complete') activateOnAnimationFrame()
   }
 
-  function handleEligibilityChange(): void {
-    scheduleActivation()
-  }
-
-  onMounted(() => {
-    reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reducedMotionQuery.addEventListener('change', handleEligibilityChange)
-
-    const minWidth = toValue(options.minWidth)
-
-    if (minWidth > 0) {
-      widthQuery = window.matchMedia(`(min-width: ${minWidth}px)`)
-      widthQuery.addEventListener('change', handleEligibilityChange)
-    }
-
-    scheduleActivation()
-  })
+  useEventListener('load', scheduleActivation, { once: true })
+  onMounted(scheduleActivation)
+  watch(isEligible, scheduleActivation)
   onBeforeUnmount(() => {
-    reducedMotionQuery?.removeEventListener('change', handleEligibilityChange)
-    widthQuery?.removeEventListener('change', handleEligibilityChange)
-    window.removeEventListener('load', handleWindowLoad)
-
     if (animationFrame !== undefined) cancelAnimationFrame(animationFrame)
   })
 

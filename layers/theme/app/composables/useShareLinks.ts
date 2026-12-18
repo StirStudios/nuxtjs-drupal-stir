@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue'
-import { computed, onMounted, ref, toValue } from 'vue'
+import { useClipboard, useShare } from '@vueuse/core'
+import { computed, toValue } from 'vue'
 
 export type ShareNetwork = 'native' | 'x' | 'facebook' | 'linkedin' | 'email' | 'copy'
 
@@ -102,8 +103,6 @@ function shareHref(network: ShareNetwork, title: string, description: string, ur
 export function useShareLinks(options: ShareLinkOptions = {}) {
   const route = useRoute()
   const requestUrl = useRequestURL()
-  const copied = ref(false)
-  const isNativeShareSupported = ref(false)
 
   const shareUrl = computed(() => {
     const configuredUrl = cleanString(toValue(options.url))
@@ -127,35 +126,24 @@ export function useShareLinks(options: ShareLinkOptions = {}) {
     href: shareHref(network, shareTitle.value, shareDescription.value, shareUrl.value),
   })))
 
-  async function copyLink() {
-    if (!import.meta.client || !navigator.clipboard?.writeText) return
-
-    try {
-      await navigator.clipboard.writeText(shareUrl.value)
-      copied.value = true
-      window.setTimeout(() => {
-        copied.value = false
-      }, 1800)
-    } catch (err) {
-      console.error('Unable to copy share link:', err)
-    }
-  }
+  const { copy, copied } = useClipboard({ source: shareUrl, copiedDuring: 1800 })
+  const { isSupported: isNativeShareSupported, share: nativeShare } = useShare(() => ({
+    title: shareTitle.value || undefined,
+    text: shareDescription.value || undefined,
+    url: shareUrl.value,
+  }))
 
   async function share(network: ShareNetwork) {
     if (!import.meta.client) return
 
     if (network === 'copy') {
-      await copyLink()
+      await copy()
       return
     }
 
-    if (network === 'native' && navigator.share) {
+    if (network === 'native') {
       try {
-        await navigator.share({
-          title: shareTitle.value || undefined,
-          text: shareDescription.value || undefined,
-          url: shareUrl.value,
-        })
+        await nativeShare()
       } catch (err) {
         if (!(err instanceof DOMException && err.name === 'AbortError')) {
           console.error('Unable to share link:', err)
@@ -176,10 +164,6 @@ export function useShareLinks(options: ShareLinkOptions = {}) {
 
     window.open(href, 'share', 'noopener,noreferrer,width=720,height=640')
   }
-
-  onMounted(() => {
-    isNativeShareSupported.value = Boolean(navigator.share)
-  })
 
   return {
     copied,

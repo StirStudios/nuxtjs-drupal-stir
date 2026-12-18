@@ -34,30 +34,6 @@ export function useMediaModal(
     }),
   )
 
-  const activeItem = computed(
-    () => itemsOrdered.value[activeIndex.value] ?? null,
-  )
-
-  const modalTitle = computed(() => activeItem.value?.title || '')
-  const modalDescription = computed(() => {
-    const description = activeItem.value?.alt || activeItem.value?.credit || ''
-
-    return description.trim() !== '' ? description : undefined
-  })
-  const modalCredit = computed(() => activeItem.value?.credit || '')
-  const modalAccessibleTitle = computed(
-    () => modalTitle.value?.trim() || 'Media preview',
-  )
-  const modalAccessibleDescription = computed(() => {
-    const description = modalDescription.value?.trim()
-
-    if (description) return description
-    const credit = modalCredit.value?.trim()
-
-    if (credit) return credit
-    return `Preview of ${activeItem.value?.type || 'media'} content`
-  })
-
   const normalizeIndex = (index: number) => {
     const count = itemsOrdered.value.length
 
@@ -86,12 +62,6 @@ export function useMediaModal(
     activeIndex,
     startIndex,
     itemsOrdered,
-    activeItem,
-    modalTitle,
-    modalDescription,
-    modalCredit,
-    modalAccessibleTitle,
-    modalAccessibleDescription,
     openModal,
     onSelect,
   }

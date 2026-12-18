@@ -13,6 +13,20 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Less custom code, using VueUse, Nuxt UI and Reka UI instead.** Sharing,
+  background video loading, header height, the Views search delay and the
+  editing tooltips now use library helpers and look the same to visitors.
+  `useMediaModal()` no longer returns `activeItem` or the `modal*` titles and
+  descriptions, which nothing used: `ParagraphMediaModal` works them out
+  itself. The config helper `dedupeResolvedSitemapUrls` is gone: its hook
+  never ran, and the sitemap module already removes duplicates.
+
+- **`useVideoPlayers()` no longer returns the bulk controls no site used:**
+  `addEventToAllPlayers`, `playAllPlayers`, `muteAllPlayers`,
+  `unmuteAllPlayers`, `setVolumeForAll`, `seekAllPlayers` and
+  `addFullscreenExitOnEnd`. `pauseAllPlayers` and `onPlayerEvent` stay. For one
+  player, use `onPlayerEvent` or the `videoPlayers` map.
+
 - **Multi-step forms keep a picked date and time, and Next checks every
   required part.** Going Back to a step with a `datetime` field emptied it and
   discarded the answer; it now shows the dates and times picked. Next also let

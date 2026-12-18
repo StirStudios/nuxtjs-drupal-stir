@@ -293,16 +293,20 @@ describe('MediaVideo (Nuxt runtime)', () => {
   })
 
   it('stops an active background video when reduced motion is enabled', async () => {
-    let handleChange: (() => void) | undefined
+    let handleChange: ((event: MediaQueryListEvent) => void) | undefined
     const reducedMotionQuery = {
       matches: false,
       addEventListener: vi.fn((event, handler) => {
-        if (event === 'change') handleChange = handler as () => void
+        if (event === 'change') handleChange = handler as (event: MediaQueryListEvent) => void
       }),
       removeEventListener: vi.fn(),
     } as unknown as MediaQueryList
 
-    vi.spyOn(window, 'matchMedia').mockReturnValue(reducedMotionQuery)
+    vi.spyOn(window, 'matchMedia').mockImplementation(query =>
+      query.includes('prefers-reduced-motion')
+        ? reducedMotionQuery
+        : { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList,
+    )
     const load = vi
       .spyOn(HTMLMediaElement.prototype, 'load')
       .mockImplementation(() => {})
@@ -322,7 +326,7 @@ describe('MediaVideo (Nuxt runtime)', () => {
     expect(wrapper.get('source').attributes('src')).toBe('/hero.mp4')
 
     Object.assign(reducedMotionQuery, { matches: true })
-    handleChange?.()
+    handleChange?.({ matches: true } as MediaQueryListEvent)
     await nextTick()
     await nextTick()
 
@@ -478,12 +482,14 @@ describe('MediaVideo (Nuxt runtime)', () => {
     Object.assign(mediaQuery, { matches: true })
     handleChange?.({ matches: true } as MediaQueryListEvent)
     await nextTick()
+    await nextTick()
 
     expect(wrapper.get('source').attributes('src')).toBe('/hero.mp4')
     expect(load).toHaveBeenCalledOnce()
     expect(mediaQuery.addEventListener).toHaveBeenCalledWith(
       'change',
       handleChange,
+      expect.anything(),
     )
     load.mockRestore()
     matchMedia.mockRestore()

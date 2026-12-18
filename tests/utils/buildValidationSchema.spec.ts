@@ -72,25 +72,6 @@ describe('buildValidationSchema', () => {
     })).rejects.toThrow('You can enter up to 3')
   })
 
-  it('returns cached schema when visibility signature is unchanged', () => {
-    const fields: Record<string, WebformFieldProps> = {
-      firstName: {
-        '#type': 'text',
-        '#title': 'First name',
-        '#name': 'first_name',
-        '#required': true,
-      },
-    }
-    const state: WebformState = {}
-
-    const schemaOne = buildValidationSchema(fields, state)
-
-    state.unrelated = 'changed'
-    const schemaTwo = buildValidationSchema(fields, state)
-
-    expect(schemaTwo).toBe(schemaOne)
-  })
-
   it('rebuilds schema when visibility changes and enforces newly visible required fields', async () => {
     const fields = normalizeFields({
       mode: {
