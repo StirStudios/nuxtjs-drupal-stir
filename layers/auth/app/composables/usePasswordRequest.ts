@@ -1,6 +1,7 @@
 import type { AuthFormField, FormSubmitEvent } from '@nuxt/ui'
 import { useAuthActions } from './useAuthActions'
 import { useAuthConfig } from './useAuthConfig'
+import { createIdentifierField } from '../utils/authIdentifierField'
 import { createPasswordRequestValidationSchema } from '../utils/authValidation'
 import { validateForm } from '../utils/validationErrors'
 import type { AuthFormState, AuthUiIdentifierField } from '../types/auth'
@@ -21,17 +22,7 @@ export function usePasswordRequest() {
       auth.value.identifierModes?.login,
   }))
 
-  const fields = computed<AuthFormField[]>(() => [
-    {
-      name: 'identifier',
-      type: identifierField.value.mode === 'email' ? 'email' : 'text',
-      label: identifierField.value.label || 'Email or username',
-      placeholder:
-        identifierField.value.placeholder ||
-        'Enter your email or username',
-      required: true,
-    },
-  ])
+  const fields = computed<AuthFormField[]>(() => [createIdentifierField(identifierField.value)])
 
   const validate = (formState: { identifier?: string }) => {
     return validateForm(

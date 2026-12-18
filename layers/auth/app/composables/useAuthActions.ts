@@ -6,23 +6,21 @@ export function useAuthActions() {
   const authApi = useAuthApi()
   const session = useAuthSession()
   const nuxtApp = useNuxtApp()
-  // Nuxt-built pages keep the last Drupal page, so its answer about the
-  // previous account would outlive a sign-in or sign-out.
-  const forgetPageAccount = () => {
+  // Loaded data still describes the previous account: ask for the app context
+  // again, and drop what kept Drupal pages say about who is looking.
+  const refreshAccountData = () => {
     const { data } = nuxtApp.payload
+    const contextKeys: string[] = []
 
     for (const key of Object.keys(data)) {
-      if (key.startsWith('page:') && data[key]) {
+      if (key.startsWith('app-context:')) contextKeys.push(key)
+      else if (key.startsWith('page:') && data[key]) {
         data[key] = { ...data[key], current_user: null, local_tasks: null }
       }
     }
-  }
-  const refreshAppContext = () => {
-    forgetPageAccount()
-    const keys = Object.keys(nuxtApp.payload.data).filter(key => key.startsWith('app-context:'))
 
-    clearNuxtData(keys)
-    return refreshNuxtData(keys)
+    clearNuxtData(contextKeys)
+    return refreshNuxtData(contextKeys)
   }
 
   const login = async (payload: {
@@ -33,7 +31,7 @@ export function useAuthActions() {
     const response = await authApi.login(payload)
 
     await session.fetchSession({ force: true })
-    await refreshAppContext()
+    await refreshAccountData()
 
     return {
       response,
@@ -46,7 +44,7 @@ export function useAuthActions() {
       await authApi.logout()
     } finally {
       session.clearSession()
-      await refreshAppContext()
+      await refreshAccountData()
     }
   }
 

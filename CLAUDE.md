@@ -172,7 +172,8 @@ Use these rules for all changes.
 Gates (`package.json`):
 
 - `pnpm verify:core` - prepare, `audit:inventory:check`, `audit:private-names`,
-  `audit:single-versions`, `test:all` (coverage, Nuxt runtime, e2e, a11y),
+  `audit:single-versions`, `audit:duplicates` (copied code in `layers` and
+  `config`; share it rather than raising the limit), `test:all` (coverage, Nuxt runtime, e2e, a11y),
   `lint`, `typecheck`, `build`.
 - `pnpm verify:ci` - `verify:core` plus `test:consumer` (consumer fixture
   typecheck, build and packed install) and `test:presets`.

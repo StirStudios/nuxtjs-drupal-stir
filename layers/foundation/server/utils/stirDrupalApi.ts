@@ -66,7 +66,7 @@ export const forwardStirDrupalCacheHeaders = (
   }
 }
 
-const normalizePositiveInteger = (
+export const normalizePositiveInteger = (
   value: unknown,
   fallback: number,
 ): number => {

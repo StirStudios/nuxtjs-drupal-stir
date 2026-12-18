@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core'
 import type { FormErrorEvent, FormSubmitEvent, AuthFormField, FormError  } from '@nuxt/ui'
-import type { AuthFormState } from '../../types/auth'
-import type { AuthThemeConfig } from '../../types/theme'
+import type { AuthFormSlots, AuthFormState } from '../../types/auth'
 import { authLayoutContextKey } from '../../utils/authLayout'
 
 const props = defineProps<{
@@ -16,10 +16,7 @@ const props = defineProps<{
   ) => FormError<string>[] | Promise<FormError<string>[]>
 }>()
 
-const appConfig = useAppConfig()
-const themeAuth = (appConfig.stirTheme || {}) as {
-  auth?: AuthThemeConfig
-}
+const authTheme = useAuthTheme()
 const authLayout = inject(authLayoutContextKey, undefined)
 const isCardSplit = computed(() =>
   authLayout?.value.layout === 'card-split' && Boolean(authLayout.value.image),
@@ -42,12 +39,12 @@ const formIcon = computed(() => {
 })
 const authFormPaddingClass = 'p-6'
 const submitButton = computed(() => ({
-  ...themeAuth.auth?.submitButton,
+  ...authTheme.value.submitButton,
   ...props.submit,
   label: typeof props.submit?.label === 'string' ? props.submit.label : 'Continue',
 }))
-const showLogo = computed(() => themeAuth.auth?.showLogo === true)
-const logoClass = computed(() => themeAuth.auth?.logoClass || 'h-8')
+const showLogo = computed(() => authTheme.value.showLogo === true)
+const logoClass = computed(() => authTheme.value.logoClass || 'h-8')
 const formPanelProps = computed(() => ({
   title: props.title,
   description: props.description,
@@ -55,7 +52,7 @@ const formPanelProps = computed(() => ({
   icon: formIcon.value,
   loading: props.loading,
   submit: submitButton.value,
-  ui: themeAuth.auth?.formUi,
+  ui: authTheme.value.formUi,
   validate: props.validate,
 }))
 
@@ -64,96 +61,14 @@ defineEmits<{
   error: [event: FormErrorEvent]
 }>()
 
-defineSlots<{
-  'password-field'?: (props: { field: AuthFormField; state: Record<string, string | undefined> }) => unknown
-  'confirmPassword-field'?: (props: { field: AuthFormField; state: Record<string, string | undefined> }) => unknown
-  'password-hint'?: () => unknown
-  validation?: () => unknown
-  footer?: () => unknown
-}>()
+defineSlots<AuthFormSlots>()
+
+// One form for the three layouts, which differ only in what surrounds it.
+const [DefineFormPanel, FormPanel] = createReusableTemplate()
 </script>
 
 <template>
-  <AuthPageCard
-    v-if="isCardSplit"
-    split
-  >
-    <div class="grid w-full bg-default lg:grid-cols-2">
-      <div
-        v-if="isImageFirst"
-        aria-hidden="true"
-        class="min-h-64 bg-cover bg-center bg-no-repeat lg:min-h-full"
-        :style="cardImageStyle"
-      />
-      <AuthFormPanel
-        :class="['flex h-full w-full flex-col justify-center', authFormPaddingClass]"
-        v-bind="formPanelProps"
-        @error="$emit('error', $event)"
-        @submit="$emit('submit', $event)"
-      >
-        <template v-if="showLogo" #leading>
-          <ULink aria-label="Home" class="inline-flex rounded-md" to="/">
-            <AppLogo :add-classes="logoClass" icon-only />
-          </ULink>
-        </template>
-        <template #password-field="{ state, field }">
-          <slot :field="field" name="password-field" :state="state" />
-        </template>
-        <template #confirmPassword-field="{ state, field }">
-          <slot :field="field" name="confirmPassword-field" :state="state" />
-        </template>
-        <template #password-hint>
-          <slot name="password-hint" />
-        </template>
-        <template #validation>
-          <slot name="validation" />
-        </template>
-        <template #footer>
-          <slot name="footer" />
-        </template>
-      </AuthFormPanel>
-      <div
-        v-if="!isImageFirst"
-        aria-hidden="true"
-        class="min-h-64 bg-cover bg-center bg-no-repeat lg:min-h-full"
-        :style="cardImageStyle"
-      />
-    </div>
-  </AuthPageCard>
-
-  <AuthFormPanel
-    v-else-if="isPageSplit"
-    :class="[
-      'w-full rounded-lg bg-default shadow-lg ring ring-default lg:bg-transparent lg:shadow-none lg:ring-0',
-      authFormPaddingClass,
-    ]"
-    v-bind="formPanelProps"
-    @error="$emit('error', $event)"
-    @submit="$emit('submit', $event)"
-  >
-    <template v-if="showLogo" #leading>
-      <ULink aria-label="Home" class="inline-flex rounded-md" to="/">
-        <AppLogo :add-classes="logoClass" icon-only />
-      </ULink>
-    </template>
-    <template #password-field="{ state, field }">
-      <slot :field="field" name="password-field" :state="state" />
-    </template>
-    <template #confirmPassword-field="{ state, field }">
-      <slot :field="field" name="confirmPassword-field" :state="state" />
-    </template>
-    <template #password-hint>
-      <slot name="password-hint" />
-    </template>
-    <template #validation>
-      <slot name="validation" />
-    </template>
-    <template #footer>
-      <slot name="footer" />
-    </template>
-  </AuthFormPanel>
-
-  <AuthPageCard v-else>
+  <DefineFormPanel>
     <AuthFormPanel
       v-bind="formPanelProps"
       @error="$emit('error', $event)"
@@ -180,5 +95,31 @@ defineSlots<{
         <slot name="footer" />
       </template>
     </AuthFormPanel>
+  </DefineFormPanel>
+
+  <AuthPageCard
+    v-if="isCardSplit"
+    split
+  >
+    <div class="grid w-full bg-default lg:grid-cols-2">
+      <div
+        aria-hidden="true"
+        :class="['min-h-64 bg-cover bg-center bg-no-repeat lg:min-h-full', !isImageFirst && 'order-last']"
+        :style="cardImageStyle"
+      />
+      <FormPanel :class="['flex h-full w-full flex-col justify-center', authFormPaddingClass]" />
+    </div>
+  </AuthPageCard>
+
+  <FormPanel
+    v-else-if="isPageSplit"
+    :class="[
+      'w-full rounded-lg bg-default shadow-lg ring ring-default lg:bg-transparent lg:shadow-none lg:ring-0',
+      authFormPaddingClass,
+    ]"
+  />
+
+  <AuthPageCard v-else>
+    <FormPanel />
   </AuthPageCard>
 </template>

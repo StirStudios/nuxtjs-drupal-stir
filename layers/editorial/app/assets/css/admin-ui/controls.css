@@ -57,7 +57,8 @@
   color: var(--admin-text-muted);
 }
 
-.admin-ui-scope .admin-ui-btn-neutral {
+.admin-ui-scope .admin-ui-btn-neutral,
+.admin-ui-scope .admin-ui-btn-soft {
   background-color: var(--admin-bg-muted);
   color: var(--admin-text-muted);
 
@@ -69,15 +70,8 @@
 
 .admin-ui-scope .admin-ui-btn-soft {
   @apply ring-1 ring-inset;
-  background-color: var(--admin-bg-muted);
   border-color: var(--admin-border);
   --tw-ring-color: var(--admin-border);
-  color: var(--admin-text-muted);
-
-  &:hover {
-    background-color: var(--admin-bg-strong);
-    color: var(--admin-text-strong);
-  }
 }
 
 .admin-ui-scope .admin-ui-btn-solid {

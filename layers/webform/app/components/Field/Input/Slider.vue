@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
-import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import { clampNumberToBounds, normalizeNumberBounds } from '#stir/utils/formInputUtils'
 
 const props = defineProps<{
@@ -11,9 +10,7 @@ const props = defineProps<{
 }>()
 
 const webform = useStirWebformTheme()
-const injectedInputId = inject(inputIdInjectionKey, undefined)
-const fallbackId = useId()
-const id = computed(() => injectedInputId?.value ?? fallbackId)
+const id = useFieldInputId()
 const minimumAllowedValue = 1
 
 const getDefaultValue = () => {

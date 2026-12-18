@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { AuthThemeConfig } from '../../types/theme'
 import { resolveAuthCardConfig, resolveAuthPageKey } from '../../utils/authTheme'
 
 const props = withDefaults(defineProps<{
@@ -11,10 +10,7 @@ const props = withDefaults(defineProps<{
 })
 
 const route = useRoute()
-const appConfig = useAppConfig()
-const authTheme = computed<AuthThemeConfig>(() =>
-  ((appConfig.stirTheme || {}) as { auth?: AuthThemeConfig }).auth || {},
-)
+const authTheme = useAuthTheme()
 const pageKey = computed(() => resolveAuthPageKey(route))
 const cardConfig = computed(() =>
   resolveAuthCardConfig(authTheme.value, pageKey.value),

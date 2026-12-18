@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
-import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import { breakpointsTailwind, useBreakpoints, useEventBus } from '@vueuse/core'
 import { USelect, USelectMenu } from '#components'
 import { transformOptions } from '#stir-webform/utils/transformUtils'
@@ -21,9 +20,7 @@ const props = defineProps<{
 
 const webform = useStirWebformTheme()
 const portal = useOverlayPortal()
-const injectedInputId = inject(inputIdInjectionKey, undefined)
-const fallbackId = useId()
-const id = computed(() => injectedInputId?.value ?? fallbackId)
+const id = useFieldInputId()
 const buttonVariant = computed(() => resolveUiButtonVariant(webform.fieldVariant, 'outline'))
 const fieldVariant = computed(() => resolveUiFieldVariant(webform.fieldVariant))
 const isRequired = computed(() => props.field?.['#required'] === true)

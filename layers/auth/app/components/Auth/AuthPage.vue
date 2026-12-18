@@ -17,7 +17,6 @@ import {
 import type {
   AuthChrome,
   AuthPageConfig,
-  AuthThemeConfig,
 } from '../../types/theme'
 import {
   resolveAuthCardConfig,
@@ -28,7 +27,6 @@ import {
 const route = useRoute()
 const [DefineAuthContent, ReuseAuthContent] = createReusableTemplate()
 const runtimeConfig = useRuntimeConfig()
-const appConfig = useAppConfig()
 const $img = useImage()
 const resolveImage = $img as unknown as (
   source: string,
@@ -45,13 +43,7 @@ const resolveConfigString = (value: unknown, fallback = ''): string => {
 }
 
 const authPageKey = computed(() => resolveAuthPageKey(route))
-const themeAuth = computed<AuthThemeConfig>(() => {
-  const theme = (appConfig.stirTheme || {}) as {
-    auth?: AuthThemeConfig
-  }
-
-  return theme.auth || {}
-})
+const themeAuth = useAuthTheme()
 const themePageConfig = computed<AuthPageConfig>(() =>
   authPageKey.value ? themeAuth.value.pages?.[authPageKey.value] || {} : {},
 )

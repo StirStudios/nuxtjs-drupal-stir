@@ -1,4 +1,5 @@
 import type { UiFieldVariantName } from '../../../foundation/app/types/ui'
+import type { CmsGlobalSeoConfig } from './CmsGlobalSeo'
 import type { RouteHeroDefinition, RouteHeroVariant } from './RouteHero'
 
 export type { UiFieldVariantName } from '../../../foundation/app/types/ui'
@@ -87,22 +88,6 @@ type AnalyticsConfig = {
 type ThirdPartyScriptsConfig = {
   allowedOrigins?: {
     enzuzo?: string[]
-  }
-} & LooseRecord
-
-type CmsGlobalSeoConfig = {
-  enabled?: boolean
-  ignoredPathPrefixes?: string[]
-  ignoredPaths?: string[]
-  drupalRouteNames?: string[]
-  lang?: string
-  socialImage?: {
-    enabled?: boolean
-    format?: string
-    height?: number
-    quality?: number
-    version?: string
-    width?: number
   }
 } & LooseRecord
 
@@ -748,7 +733,7 @@ declare module '@nuxt/schema' {
     protectedRoutes?: ProtectedRoutesConfig
     analytics?: AnalyticsConfig
     thirdPartyScripts?: ThirdPartyScriptsConfig
-    cmsGlobalSeo?: CmsGlobalSeoConfig
+    cmsGlobalSeo?: CmsGlobalSeoConfig & LooseRecord
     colorMode?: ColorModeConfig
     privacyNotice?: PrivacyNoticeConfig
     popup?: PopupConfig
@@ -759,7 +744,7 @@ declare module '@nuxt/schema' {
     protectedRoutes: ProtectedRoutesConfig
     analytics: AnalyticsConfig
     thirdPartyScripts: ThirdPartyScriptsConfig
-    cmsGlobalSeo: CmsGlobalSeoConfig
+    cmsGlobalSeo: CmsGlobalSeoConfig & LooseRecord
     colorMode: ColorModeConfig
     privacyNotice: PrivacyNoticeConfig
     popup: PopupConfig

@@ -31,7 +31,7 @@ type PageCacheApp = {
 // progress, keyed by the Nuxt app. One entry: each navigation replaces it.
 const prefetchedPages = new WeakMap<object, { fullPath: string, page: unknown }>()
 
-const withoutHash = (fullPath: string) => fullPath.split('#')[0] ?? fullPath
+export const withoutHash = (fullPath: string) => fullPath.split('#')[0] ?? fullPath
 
 /** Hands a page payload fetched in route middleware to the page's fetchPage(). */
 export function rememberPrefetchedPage(nuxtApp: object, fullPath: string, page: unknown): void {

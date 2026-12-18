@@ -1,4 +1,5 @@
 import { createError, getHeader, type H3Event } from 'h3'
+import { normalizePositiveInteger } from '../../../foundation/server/utils/stirDrupalApi'
 
 const DEFAULT_MAX_REQUEST_BYTES = 10 * 1024 * 1024
 const DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -16,15 +17,6 @@ export type WebformMultipartPart = {
   data: { byteLength: number }
   filename?: string
   name?: string
-}
-
-const normalizePositiveInteger = (
-  value: unknown,
-  fallback: number,
-): number => {
-  const parsed = Number(value)
-
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
 export const getWebformSubmissionLimits = (

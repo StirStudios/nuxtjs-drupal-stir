@@ -1,3 +1,5 @@
+import { routeArrayValue, routeStringValue } from '../utils/routeQuery'
+
 type RouteListControlValue = string | string[] | number
 
 type RouteListControlField<T extends RouteListControlValue> = {
@@ -14,22 +16,6 @@ type RouteListControlConfig<TControls extends RouteListControls> = {
 }
 
 type RouteQuery = Record<string, string | string[] | undefined>
-
-function routeArrayValue(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.map(String).filter(Boolean)
-  }
-
-  if (typeof value === 'string' && value.length > 0) {
-    return value.split(',').map((entry) => entry.trim()).filter(Boolean)
-  }
-
-  return []
-}
-
-function routeStringValue(value: unknown, fallback = ''): string {
-  return typeof value === 'string' && value.length > 0 ? value : fallback
-}
 
 function cleanQuery(query: RouteQuery): RouteQuery {
   return Object.fromEntries(

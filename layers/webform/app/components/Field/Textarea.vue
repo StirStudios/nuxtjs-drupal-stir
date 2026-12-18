@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
-import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import { showsCharacterCount, textMaxLength } from '#stir/utils/formInputUtils'
 import { resolveUiFieldVariant } from '#stir/utils/nuxtUiProps'
 
@@ -16,8 +15,7 @@ const textareaUi = computed(() => props.floatingLabel
   ? { base: webform.floatingControlClass }
   : {})
 const fieldVariant = computed(() => resolveUiFieldVariant(webform.fieldVariant))
-const injectedInputId = inject(inputIdInjectionKey, undefined)
-const id = computed(() => injectedInputId?.value ?? props.fieldName)
+const id = useFieldInputId(props.fieldName)
 // Drupal's #rows sets the starting height; autoresize grows from there.
 const isRequired = computed(() => props.field['#required'] === true)
 const rows = computed(() => Number(props.field['#rows']) || 1)

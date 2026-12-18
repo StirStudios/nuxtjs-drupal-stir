@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **New `stir-duplicates` command.** Run `pnpm exec stir-duplicates` in a site
+  to find code that appears twice; it exits with an error when it finds any.
+  It brings `jscpd` as a dependency. The shared client CI will run it once
+  every site has this version.
+
 - **Pages in the `clear` layout always have a main heading.** Drupal adds an
   empty Hero to a page without one. With the route hero off, the layout took
   it for an authored Hero and left out its own `h1`, although the Hero is

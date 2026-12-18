@@ -1,5 +1,4 @@
 import type { LayoutKey } from '#app'
-import type { AuthThemeConfig } from '../types/theme'
 import { authChromeLayout, resolveAuthChrome, resolveAuthPageKey } from '../utils/authTheme'
 
 // Auth pages choose their site chrome in stirTheme.auth. app.vue renders the
@@ -10,7 +9,7 @@ export default defineNuxtRouteMiddleware((to) => {
 
   if (!pageKey) return
 
-  const authTheme = ((useAppConfig().stirTheme || {}) as { auth?: AuthThemeConfig }).auth || {}
+  const authTheme = useAuthTheme().value
   const layout = authChromeLayout(resolveAuthChrome(authTheme, pageKey))
 
   // Runs the same way on the server and client, so the route meta agrees. The

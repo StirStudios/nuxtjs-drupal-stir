@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { WebformFieldProps } from '#stir/types'
-import { inputIdInjectionKey } from '@nuxt/ui/composables/useFormField'
 import {
   formatTelDisplayValue,
   showsCharacterCount,
@@ -23,9 +22,7 @@ const inputUi = computed(() => props.floatingLabel
   ? { base: webform.floatingControlClass }
   : {})
 const fieldVariant = computed(() => resolveUiFieldVariant(webform.fieldVariant))
-const injectedInputId = inject(inputIdInjectionKey, undefined)
-const fallbackId = useId()
-const id = computed(() => injectedInputId?.value ?? fallbackId)
+const id = useFieldInputId()
 const isRequired = computed(() => props.field['#required'] === true)
 const isNumber = computed(() => props.field['#type'] === 'number')
 const isTel = computed(() => props.field['#type'] === 'tel')

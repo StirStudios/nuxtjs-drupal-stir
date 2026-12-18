@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { pruneStoredViewState } from '../utils/drupalViewState'
+import { nextFrame } from '../utils/motion'
 
 const RESTORE_HEIGHT_ATTEMPTS = 180
 const RESTORE_HEIGHT_TOLERANCE = 8
@@ -36,10 +37,6 @@ export function canRestoreDrupalViewScroll(
   viewportHeight: number,
 ) {
   return scrollHeight - viewportHeight >= top - RESTORE_HEIGHT_TOLERANCE
-}
-
-function nextFrame() {
-  return new Promise(resolve => requestAnimationFrame(resolve))
 }
 
 export function useDrupalViewScrollRestore(

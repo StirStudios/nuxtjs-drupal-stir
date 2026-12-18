@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter } from 'vue'
+import { routeArrayValue, routeStringValue } from '../utils/routeQuery'
 
 type DynamicListingFilterOption = {
   value: number | string
@@ -38,17 +39,6 @@ type DynamicListingControlsOptions = {
   defaultSort?: string
   /** Results under the current filters; with option counts, decides whether a lone facet option still narrows them. */
   totalItems?: MaybeRefOrGetter<number | null | undefined>
-}
-
-function routeArrayValue(value: unknown): string[] {
-  if (Array.isArray(value)) return value.map(String).filter(Boolean)
-  if (typeof value === 'string') return value.split(',').map(item => item.trim()).filter(Boolean)
-
-  return []
-}
-
-function routeStringValue(value: unknown): string {
-  return typeof value === 'string' ? value : ''
 }
 
 function normalizeSelectValues(values: string | string[]): string[] {

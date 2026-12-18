@@ -3,6 +3,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { useAuthActions } from './useAuthActions'
 import { useAuthConfig } from './useAuthConfig'
 import { useAuthSession } from './useAuthSession'
+import { createIdentifierField } from '../utils/authIdentifierField'
 import { createLoginValidationSchema } from '../utils/authValidation'
 import {
   resolveStirAuthRedirect,
@@ -85,15 +86,7 @@ export function useAuthLogin(options: StirAuthLoginOptions = {}) {
   }))
 
   const fields = computed<AuthFormField[]>(() => [
-    {
-      name: 'identifier',
-      type: identifierField.value.mode === 'email' ? 'email' : 'text',
-      label: identifierField.value.label || 'Email or username',
-      placeholder:
-        identifierField.value.placeholder ||
-        'Enter your email or username',
-      required: true,
-    },
+    createIdentifierField(identifierField.value),
     {
       name: 'password',
       type: 'password',

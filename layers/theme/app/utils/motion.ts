@@ -22,3 +22,7 @@ export function scrollIntoViewGently(
     block,
   })
 }
+
+export function nextFrame() {
+  return new Promise(resolve => requestAnimationFrame(resolve))
+}
