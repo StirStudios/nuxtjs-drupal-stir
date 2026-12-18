@@ -4,6 +4,7 @@ import {
   layerAuthGetProtectedAccessSecret,
   layerAuthIsProtectedAccessAuthenticated,
 } from '../../utils/protectedAccess'
+import { getStirDrupalSession } from '../../../../foundation/server/utils/drupalSession'
 import { throwStirDrupalApiError } from '../../../../foundation/server/utils/stirDrupalApi'
 
 type AuthSessionResponse = {
@@ -23,14 +24,15 @@ export default defineEventHandler(async (event) => {
     : false
 
   try {
-    const response = await layerAuthDrupalApiRequest<AuthSessionResponse>(
-      event,
-      '/api/auth/session',
-      {
-        method: 'GET',
-        forwardCookies: true,
-      },
-    )
+    const response = await (getStirDrupalSession(event) as Promise<AuthSessionResponse | undefined> | undefined
+      ?? layerAuthDrupalApiRequest<AuthSessionResponse>(
+        event,
+        '/api/auth/session',
+        {
+          method: 'GET',
+          forwardCookies: true,
+        },
+      ))
 
     // Drupal's CSRF and logout tokens stay server-side; projects may still
     // extend the snapshot with their own fields.

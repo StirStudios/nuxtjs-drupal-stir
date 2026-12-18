@@ -18,6 +18,11 @@ untouched do not need one.
   titles went straight to the caller's own default or had no site name. It now
   uses the configured site name first, on the server and in the browser.
 
+- **A page load asks Drupal for the session once.** The server's sign-in check
+  kept only yes or no, so a field Drupal reports once, such as why a visitor
+  was signed out, never reached the page. `/api/auth/session` read while the
+  page renders now reuses that answer, which also saves a Drupal request.
+
 - **Less custom code, using VueUse, Nuxt UI and Reka UI instead.** Sharing,
   background video loading, header height, the Views search delay and the
   editing tooltips now use library helpers and look the same to visitors.

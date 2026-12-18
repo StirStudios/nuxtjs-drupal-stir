@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createPage, setup, url } from '@nuxt/test-utils/e2e'
+import { createPage, fetch, setup, url } from '@nuxt/test-utils/e2e'
 
 // Page sections wake (hydrate) when they come near the screen on the first
 // load; sections listed in stirTheme.sections.hydrateImmediately wake at once.
@@ -66,6 +66,8 @@ const pages: Record<string, unknown> = {
   '/form': page('Form', [webform]),
 }
 
+let sessionReads = 0
+
 const drupalFixtureServer = createServer((request, response) => {
   const path = new URL(request.url || '/', 'http://127.0.0.1').pathname
   const pagePath = path.replace(/^\/ce-api/, '') || '/'
@@ -76,6 +78,11 @@ const drupalFixtureServer = createServer((request, response) => {
 
   if (path === '/api/app-context') return json(200, { blocks: {}, footer_menu: [], site_info: { name: 'Fixture site', mail: '', slogan: '' } })
   if (path.includes('/api/menu_items/')) return json(200, [])
+  // Drupal reports why a visitor was signed out only once.
+  if (path === '/api/auth/session') {
+    sessionReads += 1
+    return json(200, { authenticated: false, ...(sessionReads === 1 && { signed_out_reason: 'session_limit' }) })
+  }
   if (path.startsWith('/api/')) return json(200, {})
   // Images: a tiny PNG for every fixture source.
   if (path.endsWith('.png')) {
@@ -132,6 +139,14 @@ describe('page sections', async () => {
       sourcemap: { client: false, server: false },
       vite: { build: { sourcemap: false } },
     },
+  })
+
+  it('gives the page the answer Drupal reports once, from a single request', async () => {
+    sessionReads = 0
+    const response = await fetch('/session-note', { headers: { cookie: `SESS${'a'.repeat(32)}=dropped` } })
+
+    expect(await response.text()).toContain('<p id="session-note">session_limit</p>')
+    expect(sessionReads).toBe(1)
   })
 
   // A section is awake once Vue has created its body (DrupalSectionBody)
