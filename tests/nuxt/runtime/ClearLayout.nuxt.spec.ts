@@ -51,8 +51,15 @@ describe('clear layout', () => {
     expect((await render(drupalPage([], { hideTitle: true }))).get('h1').classes()).toEqual(['sr-only'])
   })
 
-  it('adds no title h1 when the page has a Hero paragraph', async () => {
-    expect((await render(drupalPage([heroParagraph]))).findAll('h1')).toHaveLength(0)
+  it.each([
+    ['the empty Hero Drupal adds to a page without one', { element: 'paragraph-hero', props: { mode: 'fallback_simple' } }, 'Links'],
+    ['an authored Hero paragraph', heroParagraph, 'Authored heading'],
+  ])('keeps one h1 when the route hero is off and the page has %s', async (_case, hero, title) => {
+    const headings = (await render(drupalPage([hero]))).findAll('h1')
+
+    expect(headings).toHaveLength(1)
+    expect(headings[0]!.text()).toBe(title)
+    expect(headings[0]!.classes()).toContain('sr-only')
   })
 
   it('renders the Hero paragraph as the only h1 when the route hero is on', async () => {
