@@ -90,6 +90,8 @@ function updateFieldValue(value: string | number | null | undefined): void {
 
   props.state[props.fieldName] = value ?? ''
 }
+
+useEarlyInput(updateFieldValue)
 </script>
 
 <template>

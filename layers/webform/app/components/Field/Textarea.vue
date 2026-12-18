@@ -23,6 +23,10 @@ const isRequired = computed(() => props.field['#required'] === true)
 const rows = computed(() => Number(props.field['#rows']) || 1)
 const maxLength = computed(() => textMaxLength(props.field))
 const length = computed(() => String(props.state[props.fieldName] ?? '').length)
+
+useEarlyInput((value) => {
+  props.state[props.fieldName] = value
+})
 </script>
 
 <template>

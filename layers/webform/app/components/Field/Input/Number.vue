@@ -94,6 +94,10 @@ const modelValue = computed<number | undefined>({
     props.state[props.fieldName] = clampedValue
   },
 })
+
+useEarlyInput((value) => {
+  modelValue.value = value.trim() ? Number(value) : undefined
+})
 </script>
 
 <template>

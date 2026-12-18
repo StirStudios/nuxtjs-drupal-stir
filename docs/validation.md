@@ -15,6 +15,8 @@ This layer uses one Valibot and Nuxt UI Standard Schema foundation with two doma
   - Forms remain server-rendered, then hydrate when their paragraph becomes
     visible. Field renderers remain async code-split so only field types used by
     that form are loaded after hydration.
+  - Text, textarea and number fields keep what a visitor typed before they
+    hydrated (`useEarlyInput`).
 
 ## 2) Explicit Auth and Account Forms
 

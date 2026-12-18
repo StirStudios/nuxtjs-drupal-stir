@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createPage, setup } from '@nuxt/test-utils/e2e'
+import { createPage, setup, url } from '@nuxt/test-utils/e2e'
 
 // Page sections wake (hydrate) when they come near the screen on the first
 // load; sections listed in stirTheme.sections.hydrateImmediately wake at once.
@@ -32,10 +32,38 @@ const page = (title: string, section: unknown[]) => ({
   messages: [],
 })
 
+const field = (name: string, type: string, extra: Record<string, unknown> = {}) => ({ '#name': name, '#title': name, '#type': type, ...extra })
+const webform = {
+  element: 'paragraph-webform',
+  props: {
+    id: 'form',
+    uuid: 'form',
+    webform: {
+      schemaVersion: 1,
+      actions: [{ '#type': 'submit', '#title': 'Submit' }],
+      fields: {
+        first_name: field('first_name', 'textfield'),
+        email: field('email', 'email', { '#required': true }),
+        phone: field('phone', 'tel'),
+        guests: field('guests', 'number', { '#min': 1, '#max': 9 }),
+        city: field('city', 'textfield', { '#defaultValue': 'Los Angeles' }),
+        message: field('message', 'textarea'),
+      },
+      webformConfirmation: 'Thank you',
+      webformConfirmationType: 'message',
+      webformId: 'contact',
+      webformRedirect: null,
+      webformSubmissions: null,
+      webformTitle: 'Contact',
+    },
+  },
+}
+
 const sectionsPage = page('Sections', [text('first', 300), text('middle', 2400), media('far-immediate'), text('far')])
 const pages: Record<string, unknown> = {
   '/start': page('Start', [text('start', 200)]),
   '/sections': sectionsPage,
+  '/form': page('Form', [webform]),
 }
 
 const drupalFixtureServer = createServer((request, response) => {
@@ -96,6 +124,8 @@ describe('page sections', async () => {
       DRUPAL_URL: drupalFixtureUrl,
       NUXT_SITE_URL: 'http://127.0.0.1',
       NUXT_INDEXABLE: 'false',
+      // Cloudflare's always-pass test key; needs network access.
+      NUXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
     },
     nuxtConfig: {
       appConfig: { stirTheme: { sections: { hydrateImmediately: ['paragraph-media'] } } },
@@ -149,4 +179,52 @@ describe('page sections', async () => {
     expect(await awake(target, '#far')).toBe(true)
     await target.close()
   })
+
+  browserIt('keeps what a visitor types before the form wakes', async () => {
+    const target = await createPage()
+    const errors: string[] = []
+    let release = () => {}
+    const typed = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    target.on('pageerror', error => errors.push(error.message))
+    // A slow phone: the form is on screen before its scripts arrive.
+    await target.route('**/_nuxt/**/*.js', async (route) => {
+      await typed
+      await route.continue()
+    })
+    await target.goto(url('/form'), { waitUntil: 'commit' })
+    const value = (name: string) => target.getByLabel(name).first().inputValue()
+
+    await target.getByLabel('first_name').fill('Ada')
+    await target.getByLabel('email').fill('ada@example.com')
+    await target.getByLabel('phone').fill('3105550100')
+    await target.getByLabel('guests').fill('4')
+    await target.getByLabel('message').fill('Hello there')
+    release()
+
+    // Submit unlocks once the form is awake and its validation has loaded.
+    await target.waitForFunction(() => document.querySelector<HTMLButtonElement>('form button[type="submit"]')?.disabled === false)
+    await target.waitForTimeout(500)
+    expect(await value('first_name')).toBe('Ada')
+    expect(await value('email')).toBe('ada@example.com')
+    expect((await value('phone')).replace(/\D/g, '')).toBe('3105550100')
+    expect(await value('guests')).toBe('4')
+    expect(await value('city')).toBe('Los Angeles')
+    expect(await value('message')).toBe('Hello there')
+
+    // The form itself holds the values, not only the inputs.
+    // The cursor stays put too: typing carries on in the focused field.
+    await target.keyboard.type(' again')
+    expect(await value('message')).toBe('Hello there again')
+    expect(await value('email')).toBe('ada@example.com')
+    const submitted = target.waitForRequest('**/api/webform/submit')
+
+    await target.route('**/api/webform/submit', route => route.fulfill({ json: {} }))
+    await target.locator('form button[type="submit"]').click()
+    expect((await submitted).postDataJSON()).toMatchObject({ first_name: 'Ada', email: 'ada@example.com', guests: 4, city: 'Los Angeles', message: 'Hello there again', turnstile_response: expect.stringMatching(/.+/) })
+    expect(errors).toEqual([])
+    await target.close()
+  }, 60_000)
 })

@@ -21,6 +21,12 @@ untouched do not need one.
   error on the part and moves focus to it. The `<field>-<index>` state keys,
   which nothing in the layer wrote, are no longer read.
 
+- **Forms keep what a visitor types before they wake.** On a slow phone, text
+  typed into a server-rendered webform before its scripts arrived was wiped
+  when the form hydrated. Text, textarea and number fields now pick it up
+  through the new `useEarlyInput()`. A site that overrides one of those field
+  components should call it in setup to get the same behaviour.
+
 - **Page sections below the screen wake up as they come near it.** On a
   server-rendered first load, each outermost Drupal paragraph is now a
   `DrupalSection` that hydrates when it nears the screen or is first focused
