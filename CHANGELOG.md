@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The admin bar follows the account on sign-in and sign-out.** Signing out as
+  an editor and in as someone else kept the editor's admin bar until a Drupal
+  page loaded or the page was refreshed. Sign-in and sign-out now drop what
+  already loaded Drupal pages said about the previous account.
+
 - **`useStirSiteName()` falls back to `NUXT_SITE_NAME`.** When Drupal
   published no site name, it read a setting the layer never filled in, so
   titles went straight to the caller's own default or had no site name. It now
