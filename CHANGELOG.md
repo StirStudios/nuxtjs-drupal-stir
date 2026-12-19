@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **An empty View shows its message on the first load.** A View's own "No
+  results" text from Drupal appeared only after a filter change; it now shows
+  straight away. The default "Try changing filters" line shows only when a
+  filter is in use. A View with a site's own `#grid` slot keeps its title
+  above the message. With the matching Stir Tools update, a View without
+  results no longer disappears from the page.
+
 - **New `stir-duplicates` command.** Run `pnpm exec stir-duplicates` in a site
   to find code that appears twice; it exits with an error when it finds any.
   It brings `jscpd` as a dependency. The shared client CI runs it, so a site

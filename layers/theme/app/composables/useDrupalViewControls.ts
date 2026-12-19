@@ -77,7 +77,7 @@ export function useDrupalViewControls(
   const dynamicPager = ref<ViewPager | null>(null)
   const dynamicFilters = ref<ExposedFilter[] | null>(null)
   const dynamicSorts = ref<ExposedSort[] | null>(null)
-  const dynamicNoResults = ref('')
+  const dynamicNoResults = ref(props.noResults ?? '')
   const randomOrder = ref(normalizeDrupalRandomOrder(props.randomOrder))
 
   const filterValues = ref<Record<string, string | string[]>>({})

@@ -306,26 +306,35 @@ if (import.meta.dev) {
     </template>
   </UEmpty>
 
-    <DrupalViewEmpty v-else>
-    <template #description>
-      <span
-        v-if="trustedDynamicNoResults"
-        v-html="trustedDynamicNoResults"
-      />
-      <span v-else>Try changing filters or reset to defaults.</span>
-    </template>
+    <!-- A site's own grid brings its page margins and the View's title; without rows they come from here. -->
+    <WrapGrid
+    v-else
+    :container="container || Boolean(vueSlots.grid)"
+    :spacing="vueSlots.grid ? undefined : spacing"
+    :width="width"
+  >
+      <h2 v-if="vueSlots.grid && title" class="mt-0 mb-8 text-start">{{ title }}</h2>
+      <DrupalViewEmpty>
+      <template v-if="trustedDynamicNoResults || activeFilters.length" #description>
+        <span
+          v-if="trustedDynamicNoResults"
+          v-html="trustedDynamicNoResults"
+        />
+        <span v-else>Try changing filters or reset to defaults.</span>
+      </template>
 
-    <template #actions>
-      <UButton
-        v-if="hasMultipleFilters"
-        color="neutral"
-        variant="outline"
-        @click="resetControls"
-      >
-        Reset filters
-      </UButton>
-    </template>
-  </DrupalViewEmpty>
+      <template #actions>
+        <UButton
+          v-if="hasMultipleFilters"
+          color="neutral"
+          variant="outline"
+          @click="resetControls"
+        >
+          Reset filters
+        </UButton>
+      </template>
+    </DrupalViewEmpty>
+  </WrapGrid>
 
     <LazyDrupalViewsPagination
       v-if="effectivePager && !carousel && effectivePager.totalPages > 1"
