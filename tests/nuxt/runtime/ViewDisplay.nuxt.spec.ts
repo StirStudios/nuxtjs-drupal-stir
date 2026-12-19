@@ -158,6 +158,31 @@ describe('DrupalViewDisplay controls slot (Nuxt runtime)', () => {
     expect(wrapper.find('.item [data-slot="base"]').exists()).toBe(false)
   })
 
+  it('shows an empty View its own or the default message on first load', async () => {
+    const empty = { paragraphId: 42, viewId: 'testimonials', displayId: 'block_1' }
+    const standard = await mountSuspended(DrupalViewDefault, { route: '/work', props: empty })
+
+    expect(standard.text()).toContain('No results found')
+    expect(standard.text()).not.toContain('Try changing filters')
+
+    const configured = await mountSuspended(DrupalViewDefault, { route: '/work', props: { ...empty, noResults: 'No testimonials yet.' } })
+
+    expect(configured.text()).toContain('No testimonials yet.')
+
+    const filtered = await mountSuspended(DrupalViewDefault, { route: '/work', props: viewProps })
+
+    expect(filtered.text()).toContain('Try changing filters')
+
+    const ownGrid = await mountSuspended(DrupalViewDisplay, {
+      route: '/work',
+      props: { ...empty, title: 'Coming up' },
+      slots: { grid: () => h('div') },
+    })
+
+    expect(ownGrid.find('h2').text()).toBe('Coming up')
+    expect(ownGrid.text()).toContain('No results found')
+  })
+
   it('keeps the default controls when no slot is provided', async () => {
     const wrapper = await mountSuspended(DrupalViewDefault, {
       route: '/work',
