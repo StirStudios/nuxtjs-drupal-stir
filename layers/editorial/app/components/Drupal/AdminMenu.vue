@@ -48,6 +48,7 @@ const SECTION_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\/admin\/config$/, 'i-lucide-settings'],
   [/\/admin\/people$/, 'i-lucide-users'],
   [/\/admin\/reports$/, 'i-lucide-chart-line'],
+  [/\/admin\/get-help$/, 'i-lucide-life-buoy'],
 ]
 
 const sectionIcon = (url: string): string =>
