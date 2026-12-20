@@ -65,6 +65,36 @@ pnpm audit:perf
 pnpm audit:site
 ```
 
+### When the live origin must not be fetched
+
+Some projects, such as an app embedded on other sites, must never be fetched
+by an audit. Set `audit.url` to the origin the compliance audit checks instead,
+usually the local site:
+
+```json
+{ "version": 1, "audit": { "url": "https://nuxt.example.ddev.site" } }
+```
+
+`--url` still wins when passed. Like `--url`, it ignores `prelaunch`.
+
+## Fleet report
+
+`stir-compliance-fleet` audits every project below the given folders and prints
+one report: errors, warnings and next review date per site, sites with errors
+first, then each site's findings.
+
+```sh
+pnpm audit:compliance:fleet ~/DevOps
+```
+
+There is no site list to maintain. A project is included once it has
+`compliance/site.json` (run `stir-compliance-init`), and starter templates that
+still hold `REPLACE_*` values are listed as skipped. Each site is audited with
+this checkout's checks, so update the layer first to hold every site to the
+current rules. The report is printed only; nothing is stored. A single site's
+result is also available as one JSON line with `pnpm audit:compliance --json`.
+The command exits 1 when any site has an error.
+
 ## Service discovery
 
 `pnpm audit:compliance` does not trust the inventory alone. It reads the Drupal

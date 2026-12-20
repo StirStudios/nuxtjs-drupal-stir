@@ -93,6 +93,7 @@
   },
   "scripts": [
     "audit:compliance",
+    "audit:compliance:fleet",
     "audit:consumers",
     "audit:duplicates",
     "audit:inventory",
@@ -889,12 +890,12 @@
     "serverRoutes": 37,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 285,
+    "tests": 286,
     "testsByArea": {
       "composables": 15,
       "contracts": 2,
       "nuxt": 129,
-      "scripts": 8,
+      "scripts": 9,
       "server": 41,
       "unit": 12,
       "utils": 78
@@ -1048,6 +1049,7 @@
     "tests/nuxt/runtime/useProtectedSession.nuxt.spec.ts",
     "tests/nuxt/runtime/useStirDrupalCe.nuxt.spec.ts",
     "tests/scripts/complianceDiscovery.spec.ts",
+    "tests/scripts/complianceFleet.spec.ts",
     "tests/scripts/complianceLegal.spec.ts",
     "tests/scripts/complianceReview.spec.ts",
     "tests/scripts/complianceWebforms.spec.ts",

@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **One compliance report for every site.** `pnpm audit:compliance:fleet <folders>`
+  (`stir-compliance-fleet`) finds each project with `compliance/site.json` and
+  prints one report. `pnpm audit:compliance --json` prints one result line, and
+  an optional `audit.url` in `compliance/site.json` names the origin to audit
+  for a project whose live origin must never be fetched. Nothing changes for
+  sites that set neither.
 - **The compliance audit finds more gaps.** `pnpm audit:compliance` now fails
   when the terms limit liability to a money amount with no recorded decision in
   `legal.liabilityCap`, and when an installed `stir_sendy` or calculator
