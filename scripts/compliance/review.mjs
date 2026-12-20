@@ -28,6 +28,11 @@ export const REVIEW_SECTIONS = [
   {
     heading: '## Tracked legal copy',
     marker: '<!-- stir-compliance-legal-source:v1 -->',
+    nextHeading: '## Legal positions and stored data',
+  },
+  {
+    heading: '## Legal positions and stored data',
+    marker: '<!-- stir-compliance-legal-positions:v1 -->',
     nextHeading: '## Owner questionnaire',
   },
   {

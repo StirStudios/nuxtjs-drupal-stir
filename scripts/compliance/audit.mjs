@@ -4,8 +4,9 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { readUrlArgument, resolveSiteUrl } from '../seo/html.mjs'
 import { collectSignals, evaluateServices, loadLegalText, plainText } from './discovery.mjs'
+import { legalCopyFindings } from './legal.mjs'
 import { missingReviewMarkers } from './review.mjs'
-import { webformFindings } from './webforms.mjs'
+import { mailingListFindings, webformFindings } from './webforms.mjs'
 
 const projectRoot = resolve(process.cwd())
 const configPath = resolve(projectRoot, 'compliance/site.json')
@@ -85,6 +86,7 @@ async function checkDrupalWebforms() {
     dataHandling: config.dataHandling,
     formIds: config.technology?.formIds,
   }).forEach(error)
+  mailingListFindings(forms).forEach(warn)
 }
 
 async function checkPublicDocument(document) {
@@ -257,6 +259,9 @@ if (config) {
   for (const line of services.detected) notes.push(`DETECT ${line}`)
   services.warnings.forEach(warn)
   services.errors.forEach(error)
+  const copy = legalCopyFindings(legal.text, config.legal)
+  copy.warnings.forEach(warn)
+  copy.errors.forEach(error)
 }
 
 console.log('Stir compliance audit')

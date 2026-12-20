@@ -8,8 +8,34 @@
 const enabled = (source, key) => new RegExp(`^\\s*${key}:\\s*true\\s*$`, 'm').test(source)
 const scalar = (source, key) => source.match(new RegExp(`^\\s*${key}:\\s*['"]?([^'"\\s#]+)['"]?\\s*$`, 'm'))?.[1]
 
+// Top-level only: handlers and elements also carry indented `id:` keys.
+const formId = source => source.match(/^id:\s*['"]?([^'"\s]+)['"]?\s*$/m)?.[1]
+
 // Purge modes that delete completed submissions; `draft` only removes drafts.
 const PURGES_COMPLETED = new Set(['completed', 'all'])
+
+/**
+ * Finds forms that save every submitter to a mailing list without asking.
+ *
+ * @param {Array<{ source: string }>} forms Exported webform.webform.*.yml sources.
+ * @returns {string[]} Warnings.
+ */
+export function mailingListFindings(forms) {
+  const warnings = []
+  for (const { source } of forms) {
+    const id = formId(source)
+    // Each handler starts at two spaces; its own keys are indented deeper.
+    const handlers = source.match(/^handlers:[ \t]*\n((?:[ \t]+.*(?:\n|$))*)/m)?.[1].split(/^(?= {2}\S)/m) ?? []
+    const unasked = handlers.some(handler =>
+      scalar(handler, 'id') === 'stir_sendy_subscribe'
+      && scalar(handler, 'status') !== 'false'
+      && !scalar(handler, 'consent_element'))
+    if (id && unasked) {
+      warnings.push(`Drupal Webform ${id} saves every submitter to a mailing list with no consent checkbox; disclose the copy and how long it is kept, add consent_element, or remove the handler.`)
+    }
+  }
+  return warnings
+}
 
 /**
  * @param {object} input
@@ -31,8 +57,7 @@ export function webformFindings({ settingsSource, forms, dataHandling = {}, form
   const expectedIds = new Set(formIds)
   const exportedIds = new Set()
   for (const { source } of forms) {
-    // Top-level only: handlers and elements also carry indented `id:` keys.
-    const id = source.match(/^id:\s*['"]?([^'"\s]+)['"]?\s*$/m)?.[1]
+    const id = formId(source)
     if (!id) continue
     exportedIds.add(id)
 

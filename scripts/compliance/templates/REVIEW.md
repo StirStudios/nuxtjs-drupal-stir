@@ -124,6 +124,30 @@ Record each review in a dated `compliance/AUDIT-YYYY-MM-DD.md` report. Update
 `review.lastReviewed` and `review.nextReview` only after the technical review and
 any required owner or counsel approval are complete.
 
+## Legal positions and stored data
+
+<!-- stir-compliance-legal-positions:v1 -->
+
+Some terms are the client's decision, not ours: a money limit on liability, an
+indemnity, the governing law and courts, a minimum age, a refund promise, or a
+response deadline. For each one in the published copy, record in the audit
+report what was decided, who decided it, and the date. Report any position with
+no recorded decision, and never fill one in from another client's copy. Record
+a liability limit in `legal.liabilityCap` in `compliance/site.json` as well; the
+audit fails without it.
+
+Then compare the site with the previous audit report:
+
+- list every form, form handler, embed, and outside service added since, and
+  confirm the Privacy Policy covers each one;
+- follow each copy of form data, such as a mailing list, CRM, or spreadsheet,
+  and confirm the stated retention period is true for it too; and
+- run `drush stir-tools:webform-ips` on the live site. Turning off IP storage
+  does not remove addresses saved earlier.
+
+State manual accessibility testing only when a report records who checked what,
+and when.
+
 ## Owner questionnaire
 
 <!-- stir-compliance-owner:v1 -->
@@ -170,6 +194,8 @@ Legal
 
 14. Which state or country's law governs the terms, and has counsel reviewed the
     legal copy?
+15. Do the terms limit liability to an amount, set a minimum age, or promise
+    refunds or a deadline? Who chose each one?
 
 ## Human confirmations
 

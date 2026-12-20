@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { webformFindings } from '../../scripts/compliance/webforms.mjs'
+import { mailingListFindings, webformFindings } from '../../scripts/compliance/webforms.mjs'
 
 const settings = (disableIp: boolean) => `settings:\n  default_form_disable_remote_addr: ${disableIp}\n`
 
@@ -95,5 +95,25 @@ describe('compliance webform findings', () => {
       dataHandling,
       formIds: ['contact'],
     })).toEqual([])
+  })
+})
+
+describe('compliance mailing list findings', () => {
+  const withHandler = (settings: string, status = 'true') => ({
+    source: `id: contact\nhandlers:\n  email:\n    id: email\n    status: true\n  sendy:\n    id: stir_sendy_subscribe\n    status: ${status}\n    settings:\n      list_id: ''\n      ${settings}\nvariants: {  }\n`,
+  })
+
+  it('flags a form that lists every submitter without asking', () => {
+    expect(mailingListFindings([withHandler('consent_element: \'\'')])).toEqual([
+      expect.stringContaining('Drupal Webform contact saves every submitter'),
+    ])
+  })
+
+  it('accepts a consent checkbox, a disabled handler, and forms without one', () => {
+    expect(mailingListFindings([
+      withHandler('consent_element: newsletter'),
+      withHandler('consent_element: \'\'', 'false'),
+      form('contact'),
+    ])).toEqual([])
   })
 })

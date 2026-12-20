@@ -77,12 +77,13 @@ actually runs, then applies only the rules that evidence triggers:
 | Webform config | privacy copy on form data and its retention |
 | `stir_turnstile`, `stir_bunny`, `stir_instagram`, Plausible app config | the vendor in the inventory and the Privacy Policy |
 | Calendly paragraph (`stir_layout_builder_paragraph_calendly` or its paragraph type) | Calendly in the inventory and the Privacy Policy, or `technology.inactive.calendly` with the reason |
+| Calculator paragraph (`stir_layout_builder_paragraph_calculator` or its paragraph type) | the calculator's provider in the inventory and the calculator in the Privacy Policy, or `technology.inactive.calculator` with the reason |
 | Mail transport module | an email delivery vendor in the inventory |
 | Remote video media type | a warning unless privacy copy covers third-party media (the base recipe installs it everywhere) |
 | Public user registration | account forms in the inventory; account and deletion copy in the Privacy Policy and Terms |
 | Payment module | a payment vendor; billing copy in the Privacy Policy and Terms |
 | Payment module plus role expiry, recurring, or subscription evidence | `dataHandling.checkoutConsentRecord`; automatic renewal and cancellation in the Terms |
-| Newsletter module, user newsletter field, or newsletter block | the list provider and newsletter copy |
+| Newsletter module (including `stir_sendy`), user newsletter field, or newsletter block | the list provider and newsletter copy |
 | Flag, favorites, or account tracker modules | privacy copy on saved items or activity history |
 | Enabled privacy notice | matching storage or vendor declarations |
 
@@ -90,6 +91,21 @@ A brochure site therefore never inherits account, billing, or renewal rules, and
 a subscription product cannot pass without them. Declared vendors with no
 repository evidence produce a warning. Record an installed but unused service
 under `technology.inactive` as `{ "<rule id>": "reason" }`.
+
+A form whose Sendy handler has no consent checkbox produces a warning, because
+it copies every submitter to a list that the form's own retention never clears.
+
+Some checks read the legal copy itself:
+
+| Legal copy | Result |
+| --- | --- |
+| Terms limit liability to a money amount | an error, unless `legal.liabilityCap` records who chose the figure and when |
+| Terms name no governing law | a warning |
+| Privacy Policy does not mention "Do Not Track" signals | a warning |
+
+```json
+{ "legal": { "liabilityCap": "Chosen by the client's lawyer, 2026-01-15." } }
+```
 
 Disclosures are checked against tracked legal copy (below), or the rendered
 page when a document has no tracked file. Pattern checks confirm a topic
