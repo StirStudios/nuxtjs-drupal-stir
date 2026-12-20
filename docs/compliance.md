@@ -65,6 +65,36 @@ pnpm audit:perf
 pnpm audit:site
 ```
 
+### When the live origin must not be fetched
+
+Some projects, such as an app embedded on other sites, must never be fetched
+by an audit. Set `audit.url` to the origin the compliance audit checks instead,
+usually the local site:
+
+```json
+{ "version": 1, "audit": { "url": "https://nuxt.example.ddev.site" } }
+```
+
+`--url` still wins when passed. Like `--url`, it ignores `prelaunch`.
+
+## Fleet report
+
+`stir-compliance-fleet` audits every project below the given folders and prints
+one report: errors, warnings and next review date per site, sites with errors
+first, then each site's findings.
+
+```sh
+pnpm audit:compliance:fleet ~/DevOps
+```
+
+There is no site list to maintain. A project is included once it has
+`compliance/site.json` (run `stir-compliance-init`), and starter templates that
+still hold `REPLACE_*` values are listed as skipped. Each site is audited with
+this checkout's checks, so update the layer first to hold every site to the
+current rules. The report is printed only; nothing is stored. A single site's
+result is also available as one JSON line with `pnpm audit:compliance --json`.
+The command exits 1 when any site has an error.
+
 ## Service discovery
 
 `pnpm audit:compliance` does not trust the inventory alone. It reads the Drupal
@@ -77,12 +107,13 @@ actually runs, then applies only the rules that evidence triggers:
 | Webform config | privacy copy on form data and its retention |
 | `stir_turnstile`, `stir_bunny`, `stir_instagram`, Plausible app config | the vendor in the inventory and the Privacy Policy |
 | Calendly paragraph (`stir_layout_builder_paragraph_calendly` or its paragraph type) | Calendly in the inventory and the Privacy Policy, or `technology.inactive.calendly` with the reason |
+| Calculator paragraph (`stir_layout_builder_paragraph_calculator` or its paragraph type) | the calculator's provider in the inventory and the calculator in the Privacy Policy, or `technology.inactive.calculator` with the reason |
 | Mail transport module | an email delivery vendor in the inventory |
 | Remote video media type | a warning unless privacy copy covers third-party media (the base recipe installs it everywhere) |
 | Public user registration | account forms in the inventory; account and deletion copy in the Privacy Policy and Terms |
 | Payment module | a payment vendor; billing copy in the Privacy Policy and Terms |
 | Payment module plus role expiry, recurring, or subscription evidence | `dataHandling.checkoutConsentRecord`; automatic renewal and cancellation in the Terms |
-| Newsletter module, user newsletter field, or newsletter block | the list provider and newsletter copy |
+| Newsletter module (including `stir_sendy`), user newsletter field, or newsletter block | the list provider and newsletter copy |
 | Flag, favorites, or account tracker modules | privacy copy on saved items or activity history |
 | Enabled privacy notice | matching storage or vendor declarations |
 
@@ -90,6 +121,21 @@ A brochure site therefore never inherits account, billing, or renewal rules, and
 a subscription product cannot pass without them. Declared vendors with no
 repository evidence produce a warning. Record an installed but unused service
 under `technology.inactive` as `{ "<rule id>": "reason" }`.
+
+A form whose Sendy handler has no consent checkbox produces a warning, because
+it copies every submitter to a list that the form's own retention never clears.
+
+Some checks read the legal copy itself:
+
+| Legal copy | Result |
+| --- | --- |
+| Terms limit liability to a money amount | an error, unless `legal.liabilityCap` records who chose the figure and when |
+| Terms name no governing law | a warning |
+| Privacy Policy does not mention "Do Not Track" signals | a warning |
+
+```json
+{ "legal": { "liabilityCap": "Chosen by the client's lawyer, 2026-01-15." } }
+```
 
 Disclosures are checked against tracked legal copy (below), or the rendered
 page when a document has no tracked file. Pattern checks confirm a topic

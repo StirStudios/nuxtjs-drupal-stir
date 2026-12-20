@@ -163,6 +163,17 @@ describe('compliance service discovery', () => {
     expect(disclosed.errors).toEqual([])
   })
 
+  it('holds a site to its Sendy list and embedded calculator', () => {
+    const active = signals({ modules: new Set(['stir_sendy', 'stir_layout_builder_paragraph_calculator']) })
+
+    expect(evaluateServices(active, { technology: { vendors: [] } }, { privacy: 'We reply to inquiries.' }).errors).toHaveLength(4)
+    expect(evaluateServices(active, {
+      technology: { vendors: ['Sendy (contact list)', 'Example Co estimate calculator'] },
+    }, {
+      privacy: 'Contacts are kept in Sendy. The estimate calculator is run by Example Co.',
+    }).errors).toEqual([])
+  })
+
   it('accepts a documented inactive service and rejects an undocumented one', () => {
     const active = signals({ modules: new Set(['stir_bunny']) })
 

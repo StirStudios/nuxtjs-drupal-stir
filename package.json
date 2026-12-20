@@ -30,6 +30,7 @@
   "bin": {
     "stir-a11y": "./scripts/a11y/run.mjs",
     "stir-compliance": "./scripts/compliance/audit.mjs",
+    "stir-compliance-fleet": "./scripts/compliance/fleet.mjs",
     "stir-compliance-init": "./scripts/compliance/init.mjs",
     "stir-duplicates": "./scripts/duplicates/run.mjs",
     "stir-perf": "./scripts/perf/audit.mjs",
@@ -76,6 +77,7 @@
     "perf:lighthouse:local": "node scripts/perf/lighthouse-local.mjs",
     "audit:consumers": "node scripts/audit/consumers.mjs",
     "audit:compliance": "node scripts/compliance/audit.mjs",
+    "audit:compliance:fleet": "node scripts/compliance/fleet.mjs",
     "audit:seo": "node scripts/seo/audit.mjs",
     "audit:perf": "node scripts/perf/audit.mjs",
     "audit:site": "pnpm audit:compliance && pnpm audit:seo && pnpm audit:perf && pnpm test:a11y",

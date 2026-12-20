@@ -208,6 +208,18 @@ export const SERVICE_RULES = [
     disclosures: [{ document: 'privacy', label: 'Calendly', pattern: /calendly/i }],
   },
   {
+    // The calculator paragraph loads another company's form on the page, so
+    // visitors' details go to that company rather than to this site.
+    id: 'calculator',
+    label: 'Embedded estimate calculator',
+    detect: signals => [
+      ...modules(signals, /^stir_layout_builder_paragraph_calculator$/),
+      ...configs(signals, /^paragraphs\.paragraphs_type\.calculator$/),
+    ],
+    inventory: { path: 'technology.vendors', pattern: /calculator/i },
+    disclosures: [{ document: 'privacy', label: 'the embedded calculator', pattern: /calculator/i }],
+  },
+  {
     id: 'accounts',
     label: 'Public user accounts',
     detect: signals =>
@@ -257,7 +269,7 @@ export const SERVICE_RULES = [
     id: 'newsletter',
     label: 'Newsletter or marketing email',
     detect: signals => [
-      ...modules(signals, /^(?:simplenews|mailchimp|sendy|constant_contact|klaviyo|hubspot)/),
+      ...modules(signals, /^(?:simplenews|mailchimp|(?:stir_)?sendy|constant_contact|klaviyo|hubspot)/),
       ...configs(signals, /^field\.storage\.user\.field_(?:sendy|newsletter|mailchimp)$|newsletter/),
     ],
     inventory: {
@@ -265,7 +277,7 @@ export const SERVICE_RULES = [
       pattern: /sendy|mailchimp|simplenews|klaviyo|hubspot|constant contact|newsletter/i,
     },
     disclosures: [
-      { document: 'privacy', label: 'newsletter sign-up and unsubscribing', pattern: /newsletter|unsubscribe|marketing e-?mail/i },
+      { document: 'privacy', label: 'newsletter sign-up and unsubscribing', pattern: /newsletter|unsubscribe|marketing e-?mail|\bsendy\b/i },
     ],
   },
   {

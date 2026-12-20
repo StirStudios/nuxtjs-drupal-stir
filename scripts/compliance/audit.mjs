@@ -4,8 +4,9 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { readUrlArgument, resolveSiteUrl } from '../seo/html.mjs'
 import { collectSignals, evaluateServices, loadLegalText, plainText } from './discovery.mjs'
+import { legalCopyFindings } from './legal.mjs'
 import { missingReviewMarkers } from './review.mjs'
-import { webformFindings } from './webforms.mjs'
+import { mailingListFindings, webformFindings } from './webforms.mjs'
 
 const projectRoot = resolve(process.cwd())
 const configPath = resolve(projectRoot, 'compliance/site.json')
@@ -85,6 +86,7 @@ async function checkDrupalWebforms() {
     dataHandling: config.dataHandling,
     formIds: config.technology?.formIds,
   }).forEach(error)
+  mailingListFindings(forms).forEach(warn)
 }
 
 async function checkPublicDocument(document) {
@@ -121,8 +123,13 @@ try {
 }
 
 if (config) {
-  // Always audit the inventory's production domain unless --url is passed.
-  const urlArgument = readUrlArgument()
+  // Always audit the inventory's production domain unless --url is passed or
+  // audit.url names the origin to check instead (for a live origin that must
+  // never be fetched, such as an embedded app).
+  if (config.audit?.url !== undefined && typeof config.audit.url !== 'string') {
+    error('audit.url must be a site origin when provided.')
+  }
+  const urlArgument = readUrlArgument() || config.audit?.url?.trim() || ''
   siteUrl = resolveSiteUrl(urlArgument, config)
   if (siteUrl) notes.push(`TARGET ${siteUrl}`)
   else error('owner.domain must be a valid site origin, or pass --url <origin>.')
@@ -257,12 +264,25 @@ if (config) {
   for (const line of services.detected) notes.push(`DETECT ${line}`)
   services.warnings.forEach(warn)
   services.errors.forEach(error)
+  const copy = legalCopyFindings(legal.text, config.legal)
+  copy.warnings.forEach(warn)
+  copy.errors.forEach(error)
 }
 
-console.log('Stir compliance audit')
-for (const message of notes) console.log(message)
-for (const message of warnings) console.log(`WARN  ${message}`)
-for (const message of errors) console.error(`ERROR ${message}`)
+if (process.argv.includes('--json')) {
+  // One machine-readable line for the fleet report.
+  console.log(JSON.stringify({
+    target: siteUrl,
+    nextReview: config?.review?.nextReview ?? '',
+    errors,
+    warnings,
+  }))
+} else {
+  console.log('Stir compliance audit')
+  for (const message of notes) console.log(message)
+  for (const message of warnings) console.log(`WARN  ${message}`)
+  for (const message of errors) console.error(`ERROR ${message}`)
+  if (!errors.length) console.log(`PASS  ${warnings.length} warning(s), no blocking errors.`)
+}
 
 if (errors.length) process.exitCode = 1
-else console.log(`PASS  ${warnings.length} warning(s), no blocking errors.`)
