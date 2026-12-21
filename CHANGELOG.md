@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The compliance audit fails when approved legal copy is not live.**
+  `pnpm audit:compliance` compares each tracked `compliance/legal/` file with
+  its live page and reports the first missing sentence (a warning before
+  launch). Publish with `drush stir-tools:compliance-content --apply`.
 - **One compliance report for every site.** `pnpm audit:compliance:fleet <folders>`
   (`stir-compliance-fleet`) finds each project with `compliance/site.json` and
   prints one report. `pnpm audit:compliance --json` prints one result line, and
