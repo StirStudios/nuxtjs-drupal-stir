@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { legalCopyFindings } from '../../scripts/compliance/legal.mjs'
+import { legalCopyFindings, unpublishedCopyFindings } from '../../scripts/compliance/legal.mjs'
 
 const privacy = 'We do not respond to "Do Not Track" signals.'
 const terms = 'We are not liable for indirect damages. California law governs these terms.'
@@ -42,5 +42,30 @@ describe('compliance legal copy findings', () => {
 
   it('reports nothing for documents it could not read', () => {
     expect(legalCopyFindings({})).toEqual({ errors: [], warnings: [] })
+  })
+})
+
+describe('compliance unpublished copy findings', () => {
+  const documents = { privacy: { title: 'Privacy Policy' } }
+
+  it('accepts a live page that shows the approved copy among its other content', () => {
+    const tracked = { privacy: 'We don’t sell data. Ask us &amp; we “remove” it.' }
+    const rendered = { privacy: 'Menu Privacy Policy We don\'t sell data . Ask us & we "remove" it. Footer' }
+
+    expect(unpublishedCopyFindings(tracked, rendered, documents)).toEqual([])
+  })
+
+  it('reports the first approved sentence the live page lacks', () => {
+    const tracked = { privacy: 'We keep forms. We keep a backup list.' }
+    const rendered = { privacy: 'Privacy Policy We keep forms. Footer' }
+
+    expect(unpublishedCopyFindings(tracked, rendered, documents)).toEqual([
+      expect.stringContaining('Privacy Policy on the live site differs from the approved copy, starting at "We keep a backup list."'),
+    ])
+  })
+
+  it('skips documents without both a tracked file and a live page', () => {
+    expect(unpublishedCopyFindings({ privacy: 'Text.' }, { privacy: undefined }, documents)).toEqual([])
+    expect(unpublishedCopyFindings({}, { privacy: 'Live.' }, documents)).toEqual([])
   })
 })

@@ -4,7 +4,7 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { readUrlArgument, resolveSiteUrl } from '../seo/html.mjs'
 import { collectSignals, evaluateServices, loadLegalText, plainText } from './discovery.mjs'
-import { legalCopyFindings } from './legal.mjs'
+import { legalCopyFindings, unpublishedCopyFindings } from './legal.mjs'
 import { missingReviewMarkers } from './review.mjs'
 import { mailingListFindings, webformFindings } from './webforms.mjs'
 
@@ -260,6 +260,14 @@ if (config) {
       notes.push(`SOURCE documents.${key}: ${siteUrl}${document.path}`)
     }
   }
+  // Tracked copy is the approved wording; the live page must show it.
+  const published = {}
+  for (const key of Object.keys(legal.sources)) published[key] = renderedDocuments[key]
+  unpublishedCopyFindings(
+    Object.fromEntries(Object.keys(legal.sources).map(key => [key, legal.text[key]])),
+    published,
+    config.documents,
+  ).forEach(liveIssue)
   const services = evaluateServices(signals, config, legal.text)
   for (const line of services.detected) notes.push(`DETECT ${line}`)
   services.warnings.forEach(warn)

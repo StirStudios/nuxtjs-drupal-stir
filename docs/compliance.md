@@ -65,6 +65,15 @@ pnpm audit:perf
 pnpm audit:site
 ```
 
+### Approved copy must be published
+
+Legal pages are content, so a deploy never changes them. When a tracked file in
+`compliance/legal/` exists, the audit checks that the live page shows its
+wording (ignoring spacing, entities and quote styles) and reports the first
+sentence it cannot find. Publish with
+`drush stir-tools:compliance-content --apply`; the fleet report then lists
+every site whose approved wording is not live yet.
+
 ### When the live origin must not be fetched
 
 Some projects, such as an app embedded on other sites, must never be fetched
