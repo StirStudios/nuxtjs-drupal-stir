@@ -40,6 +40,7 @@ export default withNuxt(
       parserOptions: { projectService: true },
     },
     rules: {
+      '@typescript-eslint/no-deprecated': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
     },
