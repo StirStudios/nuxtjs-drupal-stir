@@ -223,6 +223,8 @@ PR readiness:
 
 ## Release and safety rules
 
+- **Release to `main` once a week.** Work collects on `dev`; on Tuesday `dev` goes to `main` in `stir-tools` and `nuxtjs-drupal-stir` together. Every move of `main` puts all the sites behind. Only a security fix or something broken on a live site goes out sooner. This does not replace asking before anything goes to `main`.
+- Update sites through the Stir Ops app, reference sites first, not by running `fleet-sync.sh` directly: the app also runs the database updates and exports the Drupal config, so removed fields do not come back.
 - **This repository is public. Never name a client project** (site, product,
   domain or repository) in code, tests, docs, the changelog, commit messages
   or pull requests. Say "a client site" or "one site", and use `example.com`
