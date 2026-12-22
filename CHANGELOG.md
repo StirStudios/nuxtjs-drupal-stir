@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The privacy notice can show on booking pages only.**
+  `privacyNotice.showOn: 'embeds'` shows a `notice`-mode notice only on pages with
+  a Calendly paragraph. The default, `'site'`, behaves as before.
+  `privacyNotice.showTitle: false` hides the visible title. See
+  `docs/stir-theme-config.md`.
 - **The compliance audit fails when approved legal copy is not live.**
   `pnpm audit:compliance` compares each tracked `compliance/legal/` file with
   its live page and reports the first missing sentence (a warning before

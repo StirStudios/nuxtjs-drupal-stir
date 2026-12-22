@@ -3,6 +3,8 @@ export default defineAppConfig({
   privacyNotice: {
     enabled: false,
     mode: 'notice',
+    showOn: 'site',
+    showTitle: true,
     position: 'center',
     dismissible: true,
     title: '',

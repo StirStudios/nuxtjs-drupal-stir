@@ -19,8 +19,11 @@ const {
   decline: declineConsent,
   dismiss: dismissConsent,
   hasDecision,
+  hasEmbeds,
 } = usePrivacyConsent()
 const isConsentMode = computed(() => config.value?.mode === 'consent')
+const isEmbedsOnly = computed(() => config.value?.showOn === 'embeds')
+const showsTitle = computed(() => isSetupNotice.value || config.value?.showTitle !== false)
 const isDismissible = computed(() => config.value?.dismissible !== false)
 const primaryButtonLabel = computed(() =>
   config.value?.buttonLabel || (isConsentMode.value ? 'Accept all' : 'Got it'),
@@ -55,7 +58,10 @@ function closeNotice() {
 }
 
 function accept() {
-  acceptConsent()
+  // "Got it" on an embeds notice only acknowledges it, so a site that later
+  // asks for consent does not count it as a yes.
+  if (isEmbedsOnly.value && !isConsentMode.value) dismissConsent()
+  else acceptConsent()
   closeNotice()
 }
 
@@ -141,9 +147,13 @@ const noticeCardUi = computed(() => {
 })
 
 watch(
-  () => route.path,
+  [() => route.path, hasEmbeds],
   () => {
     if (!import.meta.client) return
+    if (isEmbedsOnly.value && !hasEmbeds.value) {
+      closeNotice()
+      return
+    }
 
     const isBot = navigator?.userAgent
       ? /bot|crawl|spider/i.test(navigator.userAgent)
@@ -160,6 +170,11 @@ watch(
   },
   { immediate: true },
 )
+
+// A choice can also be made in another tab.
+watch(hasDecision, (decided) => {
+  if (decided) closeNotice()
+})
 
 watchEffect(() => {
   if (!isDev || hasWarnedInvalidConfig) return
@@ -184,13 +199,14 @@ watchEffect(() => {
       :ui="noticeCardUi"
       variant="outline"
     >
-      <template #header>
-        <p class="text-sm font-semibold text-default">
+      <template v-if="showsTitle || isDismissible" #header>
+        <p v-if="showsTitle" class="text-sm font-semibold text-default">
           {{ noticeTitle }}
         </p>
         <UButton
           v-if="isDismissible"
           aria-label="Dismiss cookie notice"
+          class="ms-auto"
           color="neutral"
           icon="i-lucide-x"
           size="sm"

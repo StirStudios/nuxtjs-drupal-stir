@@ -371,6 +371,31 @@ privacyNotice: {
 }
 ```
 
+Booking pages only (`showOn: 'embeds'`): the notice appears only on pages that
+contain a Calendly paragraph, wherever editors place one. The calendar loads
+straight away.
+
+```ts
+privacyNotice: {
+  enabled: true,
+  mode: 'notice',
+  showOn: 'embeds', // default 'site'
+  title: 'Booking calendar cookies',
+  showTitle: false, // the title still names the notice for screen readers
+  dismissible: false,
+  mobilePresentation: 'bar',
+  message: 'Our booking calendar is run by Calendly, which uses tracking cookies.',
+  messageLinks: 'See our',
+  privacyUrl: '/privacy-policy',
+  buttonLabel: 'Got it',
+}
+```
+
+"Got it" is remembered for a year in the first-party `cookie_consent` cookie, for
+every booking page on the site. It is stored as `dismissed`, not as consent. Do not
+combine `showOn: 'embeds'` with `consent` mode: that mode holds back scripts on
+every page, while visitors could only accept on a booking page.
+
 In `consent` mode, Plausible, Calculator, Calendly, and Bunny PlayerJS wait for
 acceptance. In `notice` mode, or when the notice is disabled, existing loading
 behavior is preserved. Enzuzo legal content is treated as an essential
