@@ -275,7 +275,6 @@ describe('componentTree', () => {
         props: {
           alert: '<p>Limited availability.</p>',
           popupDelay: 2500,
-          popupOnce: true,
           popupThreshold: 0.5,
           popupTrigger: 'scroll',
           text: '<p>Request more information.</p>',

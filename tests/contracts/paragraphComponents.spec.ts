@@ -27,12 +27,6 @@ const readElsewhere: Record<string, string[]> = {
   popup: ['layers/integrations/app/composables/usePopupData.ts'],
 }
 
-/** Sent by Drupal and deliberately not used. */
-const ignored: Record<string, string[]> = {
-  // Every popup stays dismissed (popup.dismissalTtlDays), whatever this says.
-  popup: ['popupOnce'],
-}
-
 const components = new Map(
   globSync('layers/*/app/components/global/Paragraph/*.vue', { cwd: root })
     .map(file => [file.replace(/^.*\/|\.vue$/g, ''), file]),
@@ -79,7 +73,6 @@ function mismatches(bundle: string, names: ParagraphNames): string[] {
   const where = file ?? others.join(', ')
   const reads = (name: string) => props.has(name)
     || new RegExp(`\\.${name}\\b`).test(otherSource)
-    || ignored[bundle]?.includes(name)
 
   return [
     ...Object.entries(names.props)

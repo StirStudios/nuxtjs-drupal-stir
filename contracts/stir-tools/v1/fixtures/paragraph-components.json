@@ -185,7 +185,6 @@
                 "alert": "field_alert",
                 "popupDelay": "field_popup_delay",
                 "popupMobileTrigger": "field_popup_mobile_trigger",
-                "popupOnce": "field_popup_once",
                 "popupThreshold": "field_popup_threshold",
                 "popupTrigger": "field_popup_trigger",
                 "text": "field_text",
