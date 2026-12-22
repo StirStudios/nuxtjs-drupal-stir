@@ -28,11 +28,11 @@ type PrivacyNoticeConfig = {
   enabled?: boolean
   mode?: 'consent' | 'notice'
   /**
-   * `site` (default): every page. `embeds`: only pages with a Calendly
-   * paragraph, for `notice` mode.
+   * `site` (default): every page. `embeds`: only pages where an embedded
+   * tool calls `registerEmbed()`, for `notice` mode.
    */
   showOn?: 'site' | 'embeds'
-  /** False hides the visible title; it still names the notice for screen readers. */
+  /** False drops the title and puts text and buttons in one row; it still names the notice for screen readers. */
   showTitle?: boolean
   position?: 'left' | 'center' | 'right'
   dismissible?: boolean

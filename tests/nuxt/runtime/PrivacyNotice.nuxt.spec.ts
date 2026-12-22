@@ -92,6 +92,8 @@ describe('PrivacyNotice', () => {
 
     expect(dialog.attributes('aria-label')).toBe('Cookies')
     expect(dialog.text()).not.toContain('Cookies')
+    expect(dialog.find('[data-slot="header"]').exists()).toBe(false)
+    expect(dialog.find('[data-slot="footer"]').exists()).toBe(false)
 
     unregister()
     await nextTick()

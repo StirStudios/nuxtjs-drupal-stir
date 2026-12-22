@@ -24,6 +24,8 @@ const {
 const isConsentMode = computed(() => config.value?.mode === 'consent')
 const isEmbedsOnly = computed(() => config.value?.showOn === 'embeds')
 const showsTitle = computed(() => isSetupNotice.value || config.value?.showTitle !== false)
+// Without a visible title the text, link and buttons share one row.
+const isCompact = computed(() => !showsTitle.value)
 const isDismissible = computed(() => config.value?.dismissible !== false)
 const primaryButtonLabel = computed(() =>
   config.value?.buttonLabel || (isConsentMode.value ? 'Accept all' : 'Got it'),
@@ -130,16 +132,33 @@ const noticeMessage = computed(() =>
 )
 const noticeCardRootClass = computed(() => [
   isSetupNotice.value ? 'shadow-xl ring-warning/40' : 'shadow-xl',
-  isMobileBar.value && 'max-md:flex max-md:max-h-[20vh] max-md:flex-col max-md:rounded-none',
+  isMobileBar.value && (isCompact.value
+    ? 'max-md:rounded-none'
+    : 'max-md:flex max-md:max-h-[20vh] max-md:flex-col max-md:rounded-none'),
 ])
+const textClass = computed(() =>
+  isCompact.value
+    ? 'flex-1 basis-52'
+    : ['space-y-3', isMobileBar.value && 'max-md:space-y-1'],
+)
 const noticeCardUi = computed(() => {
   const bar = isMobileBar.value
+
+  if (isCompact.value) {
+    return {
+      root: noticeCardRootClass.value,
+      body: [
+        'flex flex-wrap items-center gap-x-4 gap-y-3 p-4 text-sm leading-snug text-default sm:p-4',
+        bar && 'max-md:max-h-[40vh] max-md:overflow-y-auto max-md:pb-[max(1rem,env(safe-area-inset-bottom))]',
+      ],
+    }
+  }
 
   return {
     root: noticeCardRootClass.value,
     body: [
-      'space-y-3 text-sm leading-relaxed text-default',
-      bar && 'max-md:min-h-0 max-md:overflow-y-auto max-md:space-y-1 max-md:px-3 max-md:py-1 max-md:text-xs max-md:leading-snug',
+      'text-sm leading-relaxed text-default',
+      bar && 'max-md:min-h-0 max-md:overflow-y-auto max-md:px-3 max-md:py-1 max-md:text-xs max-md:leading-snug',
     ],
     footer: ['flex justify-end gap-2 pt-2', bar && 'max-md:px-3 max-md:py-2'],
     header: ['flex items-start justify-between gap-3', bar && 'max-md:px-3 max-md:py-2'],
@@ -199,14 +218,13 @@ watchEffect(() => {
       :ui="noticeCardUi"
       variant="outline"
     >
-      <template v-if="showsTitle || isDismissible" #header>
-        <p v-if="showsTitle" class="text-sm font-semibold text-default">
+      <template v-if="!isCompact" #header>
+        <p class="text-sm font-semibold text-default">
           {{ noticeTitle }}
         </p>
         <UButton
           v-if="isDismissible"
           aria-label="Dismiss cookie notice"
-          class="ms-auto"
           color="neutral"
           icon="i-lucide-x"
           size="sm"
@@ -216,44 +234,68 @@ watchEffect(() => {
         />
       </template>
 
-      <p class="text-default">{{ noticeMessage }}</p>
+      <div :class="textClass">
+        <p :class="['text-default', isCompact && 'inline']">{{ noticeMessage }}</p>
 
-      <p v-if="isConfigured && hasPolicyLinks" class="text-default">
-        {{ config.messageLinks }}
-        <ULink
-          v-if="noticeTermsUrl"
-          class="text-primary underline"
-          rel="noopener noreferrer"
-          target="_blank"
-          :to="noticeTermsUrl"
-        >
-          Terms of Service
-        </ULink>
-        <span v-if="noticeTermsUrl && (config.privacyUrl || config.cookiePolicyUrl)">
-          and
-        </span>
-        <ULink
-          v-if="config.privacyUrl"
-          class="text-primary underline"
-          rel="noopener noreferrer"
-          target="_blank"
-          :to="config.privacyUrl"
-        >
-          Privacy Policy
-        </ULink>
-        <span v-if="config.privacyUrl && config.cookiePolicyUrl"> and </span>
-        <ULink
-          v-if="config.cookiePolicyUrl"
-          class="text-primary underline"
-          rel="noopener noreferrer"
-          target="_blank"
-          :to="config.cookiePolicyUrl"
-        >
-          Cookie Policy
-        </ULink>
-      </p>
+        <p v-if="isConfigured && hasPolicyLinks" :class="['text-default', isCompact && 'inline']">
+          {{ isCompact ? ' ' : '' }}{{ config.messageLinks }}
+          <ULink
+            v-if="noticeTermsUrl"
+            class="text-primary underline"
+            rel="noopener noreferrer"
+            target="_blank"
+            :to="noticeTermsUrl"
+          >
+            Terms of Service
+          </ULink>
+          <span v-if="noticeTermsUrl && (config.privacyUrl || config.cookiePolicyUrl)">
+            and
+          </span>
+          <ULink
+            v-if="config.privacyUrl"
+            class="text-primary underline"
+            rel="noopener noreferrer"
+            target="_blank"
+            :to="config.privacyUrl"
+          >
+            Privacy Policy
+          </ULink>
+          <span v-if="config.privacyUrl && config.cookiePolicyUrl"> and </span>
+          <ULink
+            v-if="config.cookiePolicyUrl"
+            class="text-primary underline"
+            rel="noopener noreferrer"
+            target="_blank"
+            :to="config.cookiePolicyUrl"
+          >
+            Cookie Policy
+          </ULink>
+        </p>
+      </div>
 
-      <template v-if="isConfigured" #footer>
+      <div v-if="isCompact && isConfigured" class="ms-auto flex items-center gap-2">
+        <UButton
+          v-if="isConsentMode"
+          color="neutral"
+          :label="declineButtonLabel"
+          size="sm"
+          variant="soft"
+          @click="decline"
+        />
+        <UButton :label="primaryButtonLabel" size="sm" @click="accept" />
+        <UButton
+          v-if="isDismissible"
+          aria-label="Dismiss cookie notice"
+          color="neutral"
+          icon="i-lucide-x"
+          size="sm"
+          square
+          variant="ghost"
+          @click="dismiss"
+        />
+      </div>
+
+      <template v-if="isConfigured && !isCompact" #footer>
         <UButton
           v-if="isConsentMode"
           color="neutral"
