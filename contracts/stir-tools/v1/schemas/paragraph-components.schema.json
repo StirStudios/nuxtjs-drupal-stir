@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/paragraph-components.schema.json",
+  "title": "Stir paragraph components",
+  "description": "Every paragraph type Stir Tools ships, with the props and slots it sends and the Drupal field behind each. Generated from the shipped configuration by composer audit:inventory; do not edit the fixture by hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "paragraphs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "paragraphs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "element",
+          "props",
+          "slots"
+        ],
+        "properties": {
+          "element": {
+            "type": "string",
+            "pattern": "^paragraph-[a-z0-9-]+$"
+          },
+          "props": {
+            "$ref": "#/definitions/names"
+          },
+          "slots": {
+            "$ref": "#/definitions/names"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "names": {
+      "oneOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        }
+      ]
+    }
+  }
+}

@@ -4,11 +4,10 @@ import { reactive } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import type { WebformFieldProps, WebformState } from '../../../layers/theme/app/types'
 import FieldAvailabilityDate from '../../../layers/webform/app/components/Field/AvailabilityDate.vue'
+import { readContractJson } from '../../contracts/contractFiles'
 
-registerEndpoint('/api/webform/availability', () => ({
-  available: true,
-  unavailable: ['2030-05-20'],
-}))
+registerEndpoint('/api/webform/availability', () =>
+  readContractJson('fixtures/webform-availability.json'))
 
 describe('Webform availability date', () => {
   it('marks booked days unavailable and replaces the oldest date past the limit', async () => {

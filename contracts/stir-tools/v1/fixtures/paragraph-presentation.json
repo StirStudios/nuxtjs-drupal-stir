@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "paragraphId": 42,
+  "bundle": "layout",
+  "fields": [
+    {
+      "key": "field_container",
+      "fieldName": "field_container",
+      "label": "Container",
+      "description": "",
+      "group": "layout",
+      "type": "boolean",
+      "value": false
+    },
+    {
+      "key": "field_width",
+      "fieldName": "field_width",
+      "label": "Width",
+      "description": "",
+      "group": "layout",
+      "type": "select",
+      "value": "w-lg",
+      "options": [
+        {
+          "label": "- None -",
+          "value": ""
+        },
+        {
+          "label": "Large",
+          "value": "w-lg"
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "current": "layout_twocol",
+    "ownerRevisionId": 7,
+    "options": [
+      {
+        "value": "layout_twocol",
+        "label": "Two columns",
+        "defaultRegion": "first",
+        "regions": [
+          {
+            "label": "First",
+            "value": "first"
+          },
+          {
+            "label": "Second",
+            "value": "second"
+          }
+        ],
+        "iconMap": [
+          [
+            "first",
+            "second"
+          ]
+        ],
+        "moves": []
+      },
+      {
+        "value": "layout_onecol",
+        "label": "One column",
+        "defaultRegion": "first",
+        "regions": [
+          {
+            "label": "First",
+            "value": "first"
+          }
+        ],
+        "iconMap": [
+          [
+            "first"
+          ]
+        ],
+        "moves": [
+          {
+            "source": "second",
+            "sourceLabel": "Second",
+            "count": 1,
+            "suggestedDestination": "first"
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "uuid": "8f7a4f2e-0f35-4c1c-9d6e-1f1d8f1b2a01",
+        "paragraphId": 43,
+        "bundle": "text",
+        "label": "Text",
+        "region": "second"
+      }
+    ]
+  }
+}

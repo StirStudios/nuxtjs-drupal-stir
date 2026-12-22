@@ -1,0 +1,282 @@
+{
+    "schemaVersion": 1,
+    "paragraphs": {
+        "accordion": {
+            "element": "paragraph-accordion",
+            "props": {
+                "text": "field_text"
+            },
+            "slots": {
+                "items": "field_accordion_items"
+            }
+        },
+        "accordion_item": {
+            "element": "paragraph-accordion-item",
+            "props": {
+                "header": "field_header",
+                "headerTag": "field_header",
+                "text": "field_text"
+            },
+            "slots": {
+                "buttons": "field_button"
+            }
+        },
+        "button": {
+            "element": "paragraph-button",
+            "props": {
+                "align": "field_align",
+                "block": "field_block",
+                "color": "field_color",
+                "icon": "field_icon",
+                "link": "field_link",
+                "size": "field_size",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "variant": "field_variant",
+                "width": "field_width"
+            },
+            "slots": {
+                "media": "field_media"
+            }
+        },
+        "calculator": {
+            "element": "paragraph-calculator",
+            "props": {
+                "venueId": "field_venue_id"
+            },
+            "slots": {}
+        },
+        "calendly": {
+            "element": "paragraph-calendly",
+            "props": {
+                "calendlyBg": "field_calendly_bg",
+                "calendlyPrimary": "field_calendly_primary",
+                "calendlyTextColor": "field_calendly_text_color",
+                "calendlyUrl": "field_calendly_url"
+            },
+            "slots": {}
+        },
+        "carousel": {
+            "element": "paragraph-carousel",
+            "props": {
+                "carouselArrows": "field_carousel_arrows",
+                "carouselAutoheight": "field_carousel_autoheight",
+                "carouselAutoscroll": "field_carousel_autoscroll",
+                "carouselFade": "field_carousel_fade",
+                "carouselIndicators": "field_carousel_indicators",
+                "carouselInterval": "field_carousel_interval",
+                "gridItems": "field_grid_items",
+                "marqueeDuration": "field_marquee_duration",
+                "marqueeOrientation": "field_marquee_orientation",
+                "marqueeOverlay": "field_marquee_overlay",
+                "marqueePauseOnHover": "field_marquee_pause_on_hover",
+                "marqueeReverse": "field_marquee_reverse",
+                "presentation": "field_carousel_presentation"
+            },
+            "slots": {
+                "items": "field_carousel_items",
+                "media": "field_media"
+            }
+        },
+        "carousel_item": {
+            "element": "paragraph-carousel-item",
+            "props": {
+                "label": "field_carousel_item_label",
+                "link": "field_carousel_item_link"
+            },
+            "slots": {
+                "media": "field_carousel_item_media"
+            }
+        },
+        "enzuzo": {
+            "element": "paragraph-enzuzo",
+            "props": {
+                "embedUrl": "field_embed_url"
+            },
+            "slots": {}
+        },
+        "feature": {
+            "element": "paragraph-feature",
+            "props": {
+                "cardVariant": "field_card_variant",
+                "header": "field_header",
+                "headerTag": "field_header",
+                "iconName": "field_icon_name",
+                "link": "field_link",
+                "text": "field_text"
+            },
+            "slots": {}
+        },
+        "hero": {
+            "element": "paragraph-hero",
+            "props": {
+                "align": "field_align",
+                "direction": "field_direction",
+                "eyebrow": "field_eyebrow",
+                "header": "field_header",
+                "headerTag": "field_header",
+                "mediaHeight": "field_media_height",
+                "placement": "parent_field_name",
+                "text": "field_text"
+            },
+            "slots": {
+                "button": "field_button",
+                "media": "field_media"
+            }
+        },
+        "icon": {
+            "element": "paragraph-icon",
+            "props": {
+                "align": "field_align",
+                "iconName": "field_icon_name",
+                "iconSize": "field_icon_size"
+            },
+            "slots": {}
+        },
+        "instagram_feed": {
+            "element": "paragraph-instagram-feed",
+            "props": {
+                "gridItems": "field_grid_items",
+                "maxItems": "field_max_items"
+            },
+            "slots": {}
+        },
+        "layout": {
+            "element": "paragraph-layout",
+            "props": {
+                "align": "field_align",
+                "animationScope": "field_animation_scope",
+                "animationStagger": "field_animation_stagger",
+                "container": "field_container",
+                "direction": "field_direction",
+                "gridClass": "field_grid_items",
+                "header": "field_header",
+                "headerTag": "field_header",
+                "presentationVariant": "field_presentation_variant",
+                "reverseMobile": "field_reverse_mobile",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "surface": "field_surface",
+                "width": "field_width"
+            },
+            "slots": {}
+        },
+        "media": {
+            "element": "paragraph-media",
+            "props": {
+                "align": "field_align",
+                "cornerStyle": "field_corner_style",
+                "direction": "field_direction",
+                "gridItems": "field_grid_items",
+                "mediaHeight": "field_media_height",
+                "overlay": "field_overlay",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "titleDisplay": "field_media_title_display",
+                "width": "field_width"
+            },
+            "slots": {
+                "media": "field_media"
+            }
+        },
+        "popup": {
+            "element": "paragraph-popup",
+            "props": {
+                "alert": "field_alert",
+                "popupDelay": "field_popup_delay",
+                "popupMobileTrigger": "field_popup_mobile_trigger",
+                "popupOnce": "field_popup_once",
+                "popupThreshold": "field_popup_threshold",
+                "popupTrigger": "field_popup_trigger",
+                "text": "field_text",
+                "webform": "field_webform"
+            },
+            "slots": {
+                "media": "field_media"
+            }
+        },
+        "tab": {
+            "element": "paragraph-tab",
+            "props": {
+                "headerTag": "field_header",
+                "title": "field_header"
+            },
+            "slots": {
+                "tabContent": "field_tab_content"
+            }
+        },
+        "tabs": {
+            "element": "paragraph-tabs",
+            "props": {},
+            "slots": {
+                "tab": "field_tab"
+            }
+        },
+        "text": {
+            "element": "paragraph-text",
+            "props": {
+                "align": "field_align",
+                "direction": "field_direction",
+                "eyebrow": "field_eyebrow",
+                "presentationVariant": "field_presentation_variant",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "surface": "field_surface",
+                "text": "field_text",
+                "width": "field_width"
+            },
+            "slots": {}
+        },
+        "timeline": {
+            "element": "paragraph-timeline",
+            "props": {
+                "color": "field_color"
+            },
+            "slots": {
+                "timeline": "field_timeline"
+            }
+        },
+        "timeline_item": {
+            "element": "paragraph-timeline-item",
+            "props": {
+                "date": "field_date",
+                "header": "field_header",
+                "headerTag": "field_header",
+                "icon": "field_icon",
+                "text": "field_text"
+            },
+            "slots": {}
+        },
+        "view": {
+            "element": "paragraph-view",
+            "props": {
+                "carousel": "field_carousel",
+                "carouselArrows": "field_carousel_arrows",
+                "carouselAutoheight": "field_carousel_autoheight",
+                "carouselAutoscroll": "field_carousel_autoscroll",
+                "carouselFade": "field_carousel_fade",
+                "carouselIndicators": "field_carousel_indicators",
+                "carouselInterval": "field_carousel_interval",
+                "direction": "field_direction",
+                "gridItems": "field_grid_items",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "width": "field_width"
+            },
+            "slots": {
+                "content": "field_view"
+            }
+        },
+        "webform": {
+            "element": "paragraph-webform",
+            "props": {
+                "align": "field_align",
+                "spacingBottom": "field_spacing_bottom",
+                "spacingTop": "field_spacing_top",
+                "webform": "field_webform",
+                "width": "field_width"
+            },
+            "slots": {}
+        }
+    }
+}

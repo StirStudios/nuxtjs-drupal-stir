@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "entity_type": "paragraph",
+  "entity_id": 42,
+  "field_name": "field_text",
+  "paragraph_id": 42,
+  "text": "<p>Example text.</p>",
+  "format": "basic_html",
+  "editor_mode": "formatted",
+  "required": false
+}

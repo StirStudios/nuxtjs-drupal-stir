@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/webform-availability.schema.json",
+  "title": "Stir webform availability",
+  "description": "One month of an availability element's unavailable days, from GET /api/stir/webform-availability/{webform}/{element}?month=YYYY-MM. A calendar that cannot be read answers 503 with available: false.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "unavailable"
+      ],
+      "properties": {
+        "available": {
+          "const": true
+        },
+        "unavailable": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available"
+      ],
+      "properties": {
+        "available": {
+          "const": false
+        }
+      }
+    }
+  ]
+}

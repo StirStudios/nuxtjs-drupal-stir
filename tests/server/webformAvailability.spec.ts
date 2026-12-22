@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import availabilityHandler from '../../layers/webform/server/api/webform/availability.get'
+import { readContractJson } from '../contracts/contractFiles'
 
 const createEvent = (path: string) => {
   const headers = new Map<string, string | string[]>()
@@ -32,17 +33,19 @@ describe('GET /api/webform/availability', () => {
   })
 
   it('returns the unavailable days from Drupal', async () => {
+    const month = readContractJson('fixtures/webform-availability.json')
+
     raw.mockResolvedValue({
       status: 200,
       headers: new Headers(),
-      _data: { available: true, unavailable: ['2030-05-20'] },
+      _data: month,
     })
 
     const result = await availabilityHandler(
       createEvent('/api/webform/availability?webform=book&element=dates&month=2030-05'),
     )
 
-    expect(result).toEqual({ available: true, unavailable: ['2030-05-20'] })
+    expect(result).toEqual(month)
     expect(raw.mock.calls[0]?.[0]).toBe('https://cms.example.test/api/stir/webform-availability/book/dates')
     expect(raw.mock.calls[0]?.[1]).toMatchObject({ query: { month: '2030-05' } })
   })

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.46.0",
+  "contractVersion": "1.47.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -46,6 +46,18 @@
     },
     "component.tree": {
       "providerModules": ["stir_layout_builder", "stir_layout_paragraphs"],
+      "optional": true
+    },
+    "layout.presentation": {
+      "providerModules": ["stir_layout_builder"],
+      "optional": true
+    },
+    "layout.editing": {
+      "providerModules": ["stir_layout_builder_editor"],
+      "optional": true
+    },
+    "webform.availability": {
+      "providerModules": ["stir_webform_availability"],
       "optional": true
     },
     "listing.response": {
@@ -218,6 +230,41 @@
         "fixtures/workspace-preview-preview.json",
         "fixtures/workspace-preview-editing.json"
       ]
+    },
+    "component.paragraphs": {
+      "capability": "component.tree",
+      "schema": "schemas/paragraph-components.schema.json",
+      "fixtures": ["fixtures/paragraph-components.json"]
+    },
+    "layout.presentation.catalogue": {
+      "capability": "layout.presentation",
+      "schema": "schemas/presentation-catalogue.schema.json",
+      "fixtures": ["fixtures/presentation-catalogue.json"]
+    },
+    "layout.editing.target": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-text-target.schema.json",
+      "fixtures": ["fixtures/editable-text-target.json"]
+    },
+    "layout.editing.text": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-text.schema.json",
+      "fixtures": ["fixtures/editable-text-paragraph.json", "fixtures/editable-text-error.json"]
+    },
+    "layout.editing.presentation": {
+      "capability": "layout.editing",
+      "schema": "schemas/paragraph-presentation.schema.json",
+      "fixtures": ["fixtures/paragraph-presentation.json"]
+    },
+    "layout.editing.presentation.update": {
+      "capability": "layout.editing",
+      "schema": "schemas/paragraph-presentation-update.schema.json",
+      "fixtures": ["fixtures/paragraph-presentation-update.json"]
+    },
+    "webform.availability": {
+      "capability": "webform.availability",
+      "schema": "schemas/webform-availability.schema.json",
+      "fixtures": ["fixtures/webform-availability.json", "fixtures/webform-availability-unreadable.json"]
     }
   }
 }

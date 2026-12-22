@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-text-target.schema.json",
+  "title": "Stir inline text editing target",
+  "description": "The textEdit prop, sent beside a text prop when the visitor may edit that field. Without it Nuxt offers no inline editing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entityType",
+    "entityId",
+    "fieldName",
+    "editorMode"
+  ],
+  "properties": {
+    "entityType": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "editorMode": {
+      "enum": [
+        "formatted",
+        "plain"
+      ]
+    }
+  }
+}
