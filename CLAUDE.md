@@ -10,12 +10,6 @@ Use these rules for all changes.
 - For metadata, canonical URLs, robots, sitemaps, redirects, structured data, social previews, or indexing work, also use the `stir:stir-decoupled-seo` skill.
 - For components, content, forms, navigation, media, animation, or accessibility audits, also use the `stir:stir-accessibility` skill.
 
-## Primary goals
-
-- Keep the layer production-safe for SSR and reusable across downstream projects.
-- Preserve Drupal CE compatibility and predictable custom-element rendering.
-- Favor explicit, typed, and documented configuration over implicit behavior.
-
 ## Project overview
 
 - **Framework:** Nuxt 4 (SSR by default, Nitro runtime)
@@ -27,13 +21,13 @@ Use these rules for all changes.
 ## Repository structure (high level)
 
 - `nuxt.config.ts` - the full layer: only an `extends` list of `layers/*`
-  (platform, seo, listing, editorial, integrations, analytics, scripts,
-  webform, auth; diagnostics only for `STIR_PERF_ANALYZE` in this workspace).
+  (platform, seo, listing, editorial, integrations, analytics, webform, auth,
+  errors; diagnostics only for `STIR_PERF_ANALYZE` in this workspace).
 - `layers/<name>/` - Nuxt layers, each with its own `nuxt.config.ts` and, as
   needed, `app/` (components, composables, pages, plugins, `app.config.ts`,
   `types`), `server/` (Nitro routes, middleware, utils) and `shared/`
-  (app/server types and utils). `platform` extends `foundation`, `core` and
-  `theme`; `theme/app` holds the base UI (`app.config.ts`, `assets/css`,
+  (app/server types and utils). `platform` extends `foundation`, `core`,
+  `theme` and `errors`; `theme/app` holds the base UI (`app.config.ts`, `assets/css`,
   global components). See `docs/layers.md`.
 - `presets/` - `minimal` and `full` entry points (`exports` in `package.json`).
 - `config/` - shared build-time config helpers (runtime, sitemap, component
@@ -58,50 +52,16 @@ Use these rules for all changes.
   - `TURNSTILE_KEY`
   - `TURNSTILE_SECRET`
 - Call out runtime overrides via `NUXT_PUBLIC_DRUPAL_CE_*` variables whenever used.
-- If route rules/redirects change (for example `/admincontrol` or `/front`), document user-facing impact.
+- If route rules/redirects change, document user-facing impact.
 
 ## Coding conventions
 
-- TypeScript-first: prefer typed params, return types, and narrow interfaces near usage.
 - Keep one-use implementation types inline, app-only public contracts in the owning layer's `app/types`, and app/server contracts in its `shared/types`.
-- Prefer Nuxt auto-imports for Nuxt/Vue runtime APIs in normal `app/*` code. Keep types, external packages, cross-layer dependencies, server code, configuration, scripts, and isolated tests explicitly imported.
-- Use Nuxt/Vue idioms: composables for shared logic, focused components, minimal cross-layer coupling.
-- Prefer Nuxt UI tokens/variants and Tailwind utilities before writing custom CSS.
-- Prefer nested CSS for readability when using Tailwind v4 CSS features.
-- In scoped styles, use `:global(...)` with `:deep(...)` when targeting global theme/state classes.
-- Prefer stable class hooks (for example `app-nav`) over ARIA/attribute selectors for reusable styling targets.
 - Treat `layers/theme/app/assets/css/main.css` as an import/index file; place new styles in focused partials beside it.
-- If custom styles in one file grow beyond roughly 80-120 lines or mix unrelated concerns, split them in the same PR.
-- Keep comments minimal and only for non-obvious logic or external constraints.
-- Do not wrap imports in `try/catch` (project-wide rule).
-- Reuse existing elements before adding markup. Add a wrapper only when required for correct semantics, layout, or behavior; verify the rendered DOM and preserve native controls.
-- Prefer the smallest complete solution. Preserve existing behavior, reuse existing code paths, and add only what the requirement demonstrably needs.
-- Before finishing, remove duplicated logic or markup, unnecessary fallbacks, speculative abstractions, redundant state, superseded paths, and unused dependencies.
-- Do not sacrifice correctness, accessibility, security, readability, maintainability, or proportionate regression coverage merely to reduce line count.
-- Use single-quoted strings in JS/TS/Vue config and code unless escaping would reduce readability; keep style aligned with ESLint/Prettier.
-- In `<script setup>`, group related declarations with a single blank line between logical blocks (imports, props/emits, composables/context, local types, refs/state, computed values, methods/watch/lifecycle). Avoid extra blank lines within a single block.
-- Naming:
-  - Vue components: PascalCase. Custom-element components follow the mapping below.
-  - Composables: camelCase with `use*` naming.
-  - Server utilities/routes: clear, purpose-driven names that match Nitro conventions.
-
-## Nuxt UI reference priority
-
-- For Nuxt UI component/composable APIs, props, slots, events, theming, and patterns, prefer official sources in this order:
-  - Nuxt UI MCP server: `https://ui.nuxt.com/mcp`
-  - Nuxt UI LLM index: `https://ui.nuxt.com/llms.txt`
-  - Nuxt UI docs pages (`https://ui.nuxt.com/docs/...`)
-- This is recommended guidance, not a hard requirement; do not block work if MCP is unavailable.
 
 ## UI architecture and reuse
 
-- Use Nuxt UI components, composables, and generated themes before building local equivalents.
 - Configure shared Nuxt UI behavior in `layers/theme/app/app.config.ts`; downstream projects should inherit these defaults and override only genuine project requirements.
-- Prefer semantic colors such as `primary`, `neutral`, `success`, and `error` in application UI. Reserve direct brand utilities for intentional artwork, gradients, and brand-specific treatments.
-- Use Tailwind utilities directly in templates for one-off layout and presentation. Do not create custom CSS classes or TypeScript string constants that only rename a utility recipe.
-- Extract a local component when a repeated composition has semantic meaning, behavior, slots, or variants. Keep wrappers thin and delegate primitives such as containers, buttons, forms, and overlays to Nuxt UI.
-- Before adding an abstraction, search for an existing Nuxt UI component, local component, theme variant, composable, or token. Remove superseded styles and duplicate wrappers in the same change.
-- Centralize stable defaults in the layer; keep application content, brand exceptions, and deployment-specific behavior in downstream projects.
 
 ## Drupal CE integration guidance
 
@@ -149,23 +109,19 @@ Use these rules for all changes.
   - `/auth/register`
   - `/auth/password/request`
   - `/auth/password/reset`
+  - `/auth/verify`
   - `/auth/protected`
 - Do not couple protected route middleware to Drupal user login redirects.
 - Use explicit redirect config for Drupal auth login/logout behavior.
 - Use `?redirect=/path` for protected page return paths when possible.
 
-## SSR, runtime, and performance safeguards
+## Performance evidence
 
-- No browser-only APIs at module top-level.
-- Use `import.meta.client`/`import.meta.server` (or Nuxt-safe guards) where runtime-specific logic is required.
-- Keep server/client behavior consistent when touching hydration-sensitive UI.
-- When changing `nuxt-vitalizer`, hydration timing, or motion behavior, verify no regression in interaction readiness.
 - For LCP, loading-priority, media, or critical-rendering changes, test a production
   build with `pnpm perf:lighthouse` against a representative Drupal payload.
   Use at least three mobile runs, compare medians before and after, and report
   score, FCP, LCP, TBT, total transfer, media transfer, and video request count.
   Component tests alone are not performance evidence.
-- Avoid breaking public interfaces/config defaults unless explicitly requested.
 
 ## Validation checklist
 
@@ -191,7 +147,7 @@ Validation policy:
   - `pnpm build`
 - `pnpm generate` only when static output behavior is affected; `pnpm dev` for manual checks.
 - For docs-only or clearly isolated non-runtime edits, targeted validation is acceptable, but state what was intentionally skipped.
-- Any change touching auth, headers, route middleware, CE fetch/proxy behavior, or runtime config must run the full validation set above.
+- Any change touching auth, headers, route middleware, CE fetch/proxy behavior, or runtime config must pass the full validation set above, in CI or locally one suite at a time.
 
 Running tests locally without stalling the machine:
 
@@ -209,17 +165,7 @@ Security change smoke checklist (required when auth/header/routing behavior chan
 - Webform submit proxy path behaves as expected.
 - Paragraph read/update endpoints behave as expected (if enabled).
 
-CI parity:
-
-- Keep CI tool versions aligned with repository declarations (for example `pnpm/action-setup` version must match `packageManager` in `package.json`).
-
 If checks are skipped, state exactly which were not run and why.
-
-PR readiness:
-
-- After pushing, confirm GitHub reports the PR mergeable and watch every required check to completion; local green checks alone are not completion.
-- Treat review findings about behavior, accessibility, SSR/hydration, or downstream compatibility as regression-test requirements.
-- For shared CMS components, cover blank authored values and accessible naming. Derive responsive media delivery from the active layout configuration rather than settings used by an inactive branch.
 
 ## Release and safety rules
 
@@ -234,10 +180,13 @@ PR readiness:
   repository.
 
 - Do **not** run `pnpm release` unless explicitly requested.
-- Do not introduce breaking changes to shared layer contracts without approval.
-- Before removing or renaming an exported symbol, run `pnpm audit:consumers`
-  with the relevant `STIR_CONSUMER_*` paths set. It packs the layer and runs
-  each consumer's typecheck and build against it. A grep of this repository
+- Do not break public interfaces, config defaults or shared layer contracts without approval.
+- Before removing or renaming an exported symbol, run
+  `pnpm audit:consumers --verify` with `STIR_CONSUMER_TARGETS` pointing at
+  `ops/consumer-targets.json` in the private ops repository and the relevant
+  `STIR_CONSUMER_*` paths set. It packs the layer and runs each consumer's
+  typecheck and build against it; without `--verify` it only lists the
+  consumers. A grep of this repository
   proves only that the layer does not use a symbol; it says nothing about
   downstream projects, which is how a rename-only cleanup has already broken a
   consumer's typecheck.
