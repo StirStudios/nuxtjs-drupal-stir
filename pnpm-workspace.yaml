@@ -11,3 +11,11 @@ overrides:
   # 14.0.2 fixes the AbortSignal bypass; js-beautify still asks for 13.
   # Remove once it allows 14.
   glob@13: ^14.0.2
+  # node-tar 7 advisories, first fixed in 8.0.2. Build tools only: Nitro's
+  # tracer pulls in node-pre-gyp, which still asks for 7. Remove once it
+  # allows 8.
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
+  # GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, fixed in 11.0.8. Build and
+  # test tools still ask for 10. Remove once readdir-glob and editorconfig
+  # allow 11.
+  minimatch@10: ^11.0.8
