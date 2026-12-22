@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-text.schema.json",
+  "title": "Stir inline text editing response",
+  "description": "Reading or saving one text field, from /stir-layout-builder/paragraph/{id}/text and /stir-layout-builder/entity/{type}/{id}/{field}/text. Responses are private, no-store.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "entity_type",
+        "entity_id",
+        "field_name",
+        "text",
+        "format",
+        "editor_mode",
+        "required"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "entity_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paragraph_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Only for paragraphs."
+        },
+        "text": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "description": "Text format ID; empty for plain or unset text."
+        },
+        "editor_mode": {
+          "enum": [
+            "formatted",
+            "plain"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "message"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

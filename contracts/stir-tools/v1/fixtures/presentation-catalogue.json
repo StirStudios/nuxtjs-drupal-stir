@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "surfaces": [
+    {
+      "id": "muted",
+      "label": "Muted"
+    },
+    {
+      "id": "section-surface",
+      "label": "Section surface"
+    }
+  ],
+  "variants": [
+    {
+      "id": "action-group-center",
+      "label": "Action group, centred"
+    }
+  ]
+}

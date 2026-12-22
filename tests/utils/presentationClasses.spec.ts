@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolvePresentationClasses } from '../../layers/theme/app/utils/presentationClasses'
 import { STIR_PRESENTATION_DEFAULTS } from '../../layers/theme/app/utils/presentationDefaults'
 import { buildPresentationCatalogue } from '../../layers/theme/server/utils/presentationCatalogue'
+import { contractErrors } from '../contracts/contractFiles'
 
 describe('presentation choices', () => {
   const catalogue = {
@@ -39,6 +40,8 @@ describe('presentation choices', () => {
   it('publishes IDs and labels only, with a revision that follows the choices', async () => {
     const published = await buildPresentationCatalogue(catalogue)
 
+    // Drupal refuses a catalogue of any other shape and keeps the old choices.
+    expect(contractErrors(published, 'presentation-catalogue')).toEqual([])
     expect(published.surfaces).toContainEqual({ id: 'spotlight', label: 'Spotlight' })
     expect(JSON.stringify(published)).not.toContain('dp-spotlight')
     expect(published.revision).toMatch(/^[a-f0-9]{64}$/u)

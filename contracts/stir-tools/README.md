@@ -13,3 +13,8 @@ The sync command validates manifest references and writes checksums to `snapshot
 The synchronized manifest is also the capability compatibility boundary: it
 identifies the Drupal module that owns each optional payload family and keeps
 Nuxt/Stir Tools releases independent within a compatible contract major.
+
+`fixtures/paragraph-components.json` lists every paragraph type Stir Tools ships
+with the props and slots it sends. `tests/contracts/paragraphComponents.spec.ts`
+fails and names the type or field when no component accepts one. Paragraph types
+or display changes that a client site adds itself are not covered.

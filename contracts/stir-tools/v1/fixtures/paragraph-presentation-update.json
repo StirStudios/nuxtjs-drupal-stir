@@ -1,0 +1,12 @@
+{
+  "values": {
+    "field_container": true
+  },
+  "layout": {
+    "target": "layout_onecol",
+    "mappings": {
+      "second": "first"
+    },
+    "expectedOwnerRevisionId": 7
+  }
+}

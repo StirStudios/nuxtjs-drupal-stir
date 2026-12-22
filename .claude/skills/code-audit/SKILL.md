@@ -17,8 +17,9 @@ during an audit pass.
 4. **Nuxt 4 conventions** — follows current Nuxt frontend practice?
 5. **Framework-first** — built-in Nuxt/Nuxt UI/Drupal CE capability
    available before custom code?
-6. **Size/perf** — run `pnpm perf:report` and cite its actual numbers;
-   don't guess at performance.
+6. **Size/perf** — run `pnpm perf:report --output=/tmp/perf-report.json` and
+   cite its actual numbers; don't guess at performance. Without `--output` it
+   overwrites the tracked `docs/perf-report.latest.json`.
 7. **VueUse/tooling** — existing composable or utility replaces
    hand-rolled logic?
 8. **Right pattern** — consistent with the approach used elsewhere in

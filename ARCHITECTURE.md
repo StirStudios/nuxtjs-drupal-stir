@@ -38,8 +38,9 @@ covered first.
   Stir Tools `contracts/v1`," refreshed manually via
   `pnpm contracts:sync /path/to/stir-tools/contracts/v1`, which writes per-file
   SHA-256 checksums into `snapshot.json`. It is explicitly **not** a runtime
-  dependency — only used in unit tests to validate fixtures against schemas. At
-  inspection time both repos were at `contractVersion: 1.24.0` and in sync.
+  dependency — only used in unit tests to validate fixtures against schemas. The
+  current version is `contractVersion` in each side's `v1/manifest.json`; run
+  `pnpm contracts:check /path/to/stir-tools/contracts/v1` to confirm they match.
 - **Drift risk:** because sync is manual/CI-triggered rather than automatic, the
   Nuxt snapshot can silently lag the Drupal producer contract between syncs.
   Checksums only catch drift during test runs, not at runtime — a live mismatch
@@ -70,12 +71,14 @@ CE display config lives under each `stir_layout_builder_paragraph_*` submodule
 `/api/menu/**` Nitro handlers, which filter cookies through H3's proxy hooks.
 Their paths and behaviour are a public contract sites rely on.
 
-**API key enforcement:** Drupal-side, in
-`stir-tools/modules/stir_layout_builder/src/EventSubscriber/ApiAuthSubscriber.php`
-— a kernel event subscriber gating `/ce-api` and `/*/ce-api/*`, with an
-explicit public carve-out for menu endpoints
-(`/ce-api/api/menu_items/*`, no key required). Validates `X-API-Key` via
-`hash_equals()` against `drupal_api_key` (settings or `$_SERVER['DRUPAL_API_KEY']`);
+**API key enforcement:** Drupal-side, in `stir_layout_builder`.
+`src/Http/ApiKeyGate.php` decides which paths need the key: `/ce-api`,
+`/stir-layout-builder/*` and the menu endpoints, both through the gateway
+(`/ce-api/api/menu_items/*`) and directly (`/api/menu_items/*`). There is no
+public exemption for menus. `ApiKeyMiddleware` rejects keyless anonymous
+requests before Page Cache, and `ApiAuthSubscriber` checks requests that carry
+a session cookie. The gate validates `X-API-Key` via `hash_equals()` against
+`drupal_api_key` (settings or `$_SERVER['DRUPAL_API_KEY']`);
 anonymous/invalid requests get a 403 JSON envelope. Nuxt side:
 `layers/foundation/server/utils/stirDrupalApi.ts` sets `x-api-key` on outgoing
 requests; `layers/core/server/utils/drupalCeProxy.ts` explicitly strips any
@@ -91,9 +94,9 @@ spoofing through the proxy.
   `Paragraph/Hero.vue` → `ParagraphHero`; see `CLAUDE.md`). Without one it
   falls back to `ParagraphDefault`. Renaming a bundle on Drupal breaks its
   rendering unless the Nuxt component is renamed in lockstep.
-- **Menu endpoint path:** the public-menu carve-out
-  (`/ce-api/api/menu_items/*`) is hardcoded identically on both sides
-  (`ApiAuthSubscriber.php` and Nuxt's `layers/core/server/api/menu/[...].ts` /
+- **Menu endpoint path:** `api/menu_items/*`, which needs the API key, is
+  hardcoded on both sides (`ApiKeyGate.php` and Nuxt's
+  `layers/core/server/api/menu/[...].ts` /
   `drupalCeProxy.ts` default template `api/menu_items/$$$NAME$$$`).
 - **Webform field-name pass-through:** `layers/webform` deliberately does *not*
   snake/camel-case-convert field names — they're sent to Drupal exactly as
@@ -349,9 +352,9 @@ the other, ranked roughly by blast radius:
 9. **`stir-layout-builder` CE namespace paths** — used directly (not via a
    generic contract) by `theme` (Views refresh) and
    `editorial` (paragraph text/presentation editing).
-10. **Menu endpoint template and public-key carve-out** — identical hardcoded
-    path pattern on both sides (`api/menu_items/$$$NAME$$$` /
-    `/ce-api/api/menu_items/*`).
+10. **Menu endpoint template and its API key** — the same hardcoded path on
+    both sides (`api/menu_items/$$$NAME$$$` / `/ce-api/api/menu_items/*`). A
+    changed path or a missing key leaves menus empty or returning 403.
 11. **`paragraph-popup` element/prop naming** (`integrations` layer) — no schema
     validation; a rename would fail silently.
 
