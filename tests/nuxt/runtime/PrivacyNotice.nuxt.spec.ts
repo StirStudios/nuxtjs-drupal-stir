@@ -1,7 +1,8 @@
-import { useAppConfig } from '#imports'
+import { useAppConfig, useNuxtApp } from '#imports'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import { usePrivacyConsent } from '../../../layers/integrations/app/composables/usePrivacyConsent'
 import PrivacyNotice from '../../../layers/integrations/app/components/PrivacyNotice.vue'
 
 const noticeConfig = () => useAppConfig().privacyNotice as Record<string, unknown>
@@ -74,6 +75,38 @@ describe('PrivacyNotice', () => {
     expect(dialog.html()).toContain('max-md:max-h-[20vh]')
     expect(wrapper.findAll('button').map(button => button.text() || button.attributes('aria-label')))
       .toEqual(['Dismiss cookie notice', 'Decline', 'Got it'])
+    wrapper.unmount()
+  })
+
+  it('shows only while a page holds an embed when set to embeds', async () => {
+    Object.assign(noticeConfig(), { mode: 'notice', showOn: 'embeds', showTitle: false, dismissible: false })
+    const wrapper = await mountAt('/book')
+    const consent = await useNuxtApp().runWithContext(() => usePrivacyConsent())
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    const unregister = consent.registerEmbed()
+
+    await nextTick()
+    await nextTick()
+    const dialog = wrapper.find('[role="dialog"]')
+
+    expect(dialog.attributes('aria-label')).toBe('Cookies')
+    expect(dialog.text()).not.toContain('Cookies')
+    expect(dialog.find('[data-slot="header"]').exists()).toBe(false)
+    expect(dialog.find('[data-slot="footer"]').exists()).toBe(false)
+
+    unregister()
+    await nextTick()
+    await nextTick()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(document.cookie).toBe('')
+
+    consent.registerEmbed()
+    await nextTick()
+    await nextTick()
+    await wrapper.get('[role="dialog"] button').trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(document.cookie).toContain('cookie_consent=dismissed')
     wrapper.unmount()
   })
 })

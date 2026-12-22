@@ -63,6 +63,17 @@ export function usePrivacyConsent() {
     ),
   )
 
+  // Mounted embeds the notice is about; only changed in the browser.
+  const embedCount = useState('stir-privacy-embeds', () => 0)
+  const hasEmbeds = computed(() => embedCount.value > 0)
+
+  /** Announces an embed so the notice shows; returns its cleanup. */
+  function registerEmbed(): () => void {
+    embedCount.value += 1
+
+    return () => { embedCount.value = Math.max(0, embedCount.value - 1) }
+  }
+
   function setStatus(value: Exclude<PrivacyConsentStatus, 'undecided'>) {
     consentCookie.value = value
   }
@@ -96,7 +107,9 @@ export function usePrivacyConsent() {
     decline,
     dismiss,
     hasDecision,
+    hasEmbeds,
     mode,
+    registerEmbed,
     status,
     withdraw,
   }

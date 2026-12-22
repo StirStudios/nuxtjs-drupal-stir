@@ -2,6 +2,8 @@ import { computed, type ComputedRef } from 'vue'
 
 export type OptionalScriptConsent = {
   allowsNonEssential: ComputedRef<boolean>
+  /** Announces an embed to the privacy notice; returns its cleanup. */
+  registerEmbed?: () => () => void
 }
 
 const allowAllScripts = computed(() => true)

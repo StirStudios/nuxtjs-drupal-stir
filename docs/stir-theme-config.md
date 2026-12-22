@@ -371,6 +371,34 @@ privacyNotice: {
 }
 ```
 
+Pages with an embedded tool only (`showOn: 'embeds'`): the notice appears only
+while a component that asks for it is on the page, wherever editors place it. No
+page list and nothing in Drupal is needed. The tool still loads straight away. The
+Calendly paragraph is the first to ask. To add another, call `registerEmbed` from
+`useOptionalScriptConsent()` when the component mounts, and the cleanup it returns
+when it unmounts.
+
+```ts
+privacyNotice: {
+  enabled: true,
+  mode: 'notice',
+  showOn: 'embeds', // default 'site'
+  title: 'Booking calendar cookies',
+  showTitle: false, // one row, no title; it still names the notice for screen readers
+  dismissible: false,
+  mobilePresentation: 'bar',
+  message: 'Our booking calendar is run by Calendly, which uses tracking cookies.',
+  messageLinks: 'See our',
+  privacyUrl: '/privacy-policy',
+  buttonLabel: 'Got it',
+}
+```
+
+"Got it" is remembered for a year in the first-party `cookie_consent` cookie, for
+every page of the site that shows the notice. It is stored as `dismissed`, not as consent. Do not
+combine `showOn: 'embeds'` with `consent` mode: that mode holds back scripts on
+every page, while visitors could only accept on a page that shows the notice.
+
 In `consent` mode, Plausible, Calculator, Calendly, and Bunny PlayerJS wait for
 acceptance. In `notice` mode, or when the notice is disabled, existing loading
 behavior is preserved. Enzuzo legal content is treated as an essential

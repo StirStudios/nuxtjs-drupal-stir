@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCalendlyWidget } from '#stir/composables/useCalendlyWidget'
+import { resolveCalendlyUrl, useCalendlyWidget } from '#stir/composables/useCalendlyWidget'
 
 defineOptions({
   inheritAttrs: false,
@@ -52,6 +52,14 @@ const calendlyUrl = computed(() => {
     return params ? `${rawUrl}${separator}${params}` : rawUrl
   }
 })
+
+const { registerEmbed } = useOptionalScriptConsent()
+let unregister: (() => void) | undefined
+
+onMounted(() => {
+  if (resolveCalendlyUrl(calendlyUrl.value)) unregister = registerEmbed?.()
+})
+onBeforeUnmount(() => unregister?.())
 
 useCalendlyWidget(container, calendlyUrl.value)
 </script>

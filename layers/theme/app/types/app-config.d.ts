@@ -27,6 +27,13 @@ type PrivacyNoticeLink = {
 type PrivacyNoticeConfig = {
   enabled?: boolean
   mode?: 'consent' | 'notice'
+  /**
+   * `site` (default): every page. `embeds`: only pages where an embedded
+   * tool calls `registerEmbed()`, for `notice` mode.
+   */
+  showOn?: 'site' | 'embeds'
+  /** False drops the title and puts text and buttons in one row; it still names the notice for screen readers. */
+  showTitle?: boolean
   position?: 'left' | 'center' | 'right'
   dismissible?: boolean
   title?: string
