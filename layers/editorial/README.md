@@ -11,13 +11,18 @@ Accounts whose Drupal snapshot carries the `adminMenu` capability (core's
 `access administration pages`, Stir Tools contract 1.34.0) get **Drupal CMS**
 as a panel of Drupal's administration sections instead of a dashboard link.
 The panel loads the sections from the layer's `GET /api/admin-menu` route, which
-forwards the editor's session to Stir Tools' `/api/auth/admin-menu`, the first
-time it opens; each link opens the Drupal page with a return destination. Like the tabs, the panel uses the admin UI
+forwards the editor's session to Stir Tools' `/api/auth/admin-menu`; each link opens the Drupal page with a return destination. Like the tabs, the panel uses the admin UI
 scope, so a site's theme and `app.config` do not restyle it.
 With Stir Tools contract 1.46.0 the panel starts with **Create**: the add forms
 the editor may open, content types first, then blocks, media and taxonomy as
 groups. Drupal decides which sections and pages appear. Other editors, and sites on an
 older Stir Tools, keep the dashboard link.
+
+When those sections include Stir Help's **Get help**, the page also shows a
+**?** button in the bottom corner, as Drupal's administration pages do. It opens
+the form in a new tab with the current page chosen, and stays usable while a
+dialog covers the admin bar. The form drops an address's query and hash, so a
+dialog without a path of its own is reported as the page under it.
 
 `EditableRichText` accepts an `editTarget` containing `entityType`, `entityId`,
 `fieldName`, and an optional `editorMode`. The matching Drupal formatter emits
