@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **A video without a thumbnail shows a plain dark panel with the play
+  button.** It used to stretch Drupal's generic icon across the video. Needs
+  the Stir Tools release that reports these videos as missing a thumbnail.
 - **Page components can read their page sections again.** Since sections began
   waking near the screen, `useDrupalPageNodes` and the slot helpers found
   nothing inside an outermost paragraph, so pages built from those nodes drew
