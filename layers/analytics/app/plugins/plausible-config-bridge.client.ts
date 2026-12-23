@@ -33,11 +33,15 @@ function plausibleEndpoint(options: PlausibleRuntimeConfig): string {
   return `${base.replace(/\/$/, '')}/api/event`
 }
 
-function hostnameFilter(options: PlausibleRuntimeConfig) {
+// Unlocking a password-protected page submits a form, but it is not an enquiry.
+function isPagePasswordEntry(payload: PlausibleRequestPayload): boolean {
+  return payload.n === 'Form: Submission'
+    && /\/auth\/protected\/?$/.test(new URL(payload.u).pathname)
+}
+
+function requestFilter(options: PlausibleRuntimeConfig) {
   const ignoredHostnames = (options.ignoredHostnames || [])
     .filter((hostname) => hostname !== 'localhost')
-
-  if (!ignoredHostnames.length) return undefined
 
   return (payload: PlausibleRequestPayload) => {
     const hostname = window.location.hostname
@@ -47,7 +51,7 @@ function hostnameFilter(options: PlausibleRuntimeConfig) {
         : hostname === ignored,
     )
 
-    return isIgnored ? null : payload
+    return isIgnored || isPagePasswordEntry(payload) ? null : payload
   }
 }
 
@@ -110,7 +114,7 @@ export default defineNuxtPlugin({
         formSubmissions: plausible.formSubmissions,
         captureOnLocalhost: !(plausible.ignoredHostnames || []).includes('localhost'),
         logging: plausible.logIgnoredEvents,
-        transformRequest: hostnameFilter(plausible),
+        transformRequest: requestFilter(plausible),
       })
       plausible.enabled = true
 

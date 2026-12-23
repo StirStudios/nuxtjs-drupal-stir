@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Plausible no longer counts a page password as a form submission.** Entering
+  the password at `/auth/protected` recorded `Form: Submission`, the same event
+  as an enquiry. Page views there and every other form are still counted, so a
+  site with a password page shows fewer submissions from this release on.
 - **Account pages show the studio's branding by default.** Log in, password and
   registration pages use the new `studio` layout: the form under the site's
   logo, the Stir sphere beside it. A site that sets `stirTheme.auth.layout`,
