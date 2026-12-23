@@ -1,7 +1,7 @@
 // @vitest-environment nuxt
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
-import { useNuxtApp, useState } from '#imports'
+import { useNuxtApp, useRuntimeConfig, useState } from '#imports'
 import { mountDrupalTabs } from './mountDrupalTabs'
 
 const sections = [
@@ -14,13 +14,16 @@ const sections = [
   },
 ]
 
+// Each bar gets its own account: the menu is kept per account.
+let accountId = 100
+
 const mountBar = async (pageKey: string, capabilities: Record<string, boolean>) => {
   registerEndpoint('/api/menu/api/menu_items/account', () => [])
   useNuxtApp().payload.data[pageKey] = {
     title: 'Editor page',
     content: {},
     current_user: {
-      id: 5,
+      id: ++accountId,
       name: 'Editor',
       authenticated: true,
       capabilities,
@@ -88,6 +91,13 @@ describe('Drupal/Tabs administration menu', () => {
   const helpButton = () => document.body.querySelector<HTMLAnchorElement>('.admin-ui-help-button')
 
   it('offers the help form for this page in a new tab when Drupal lists it', async () => {
+    const drupalCe = useRuntimeConfig().public.drupalCe as { drupalBaseUrl: string }
+    const previous = drupalCe.drupalBaseUrl
+
+    onTestFinished(() => {
+      drupalCe.drupalBaseUrl = previous
+    })
+    drupalCe.drupalBaseUrl = 'https://cms.example.com'
     registerEndpoint('/api/admin-menu', () => ({
       sections: [...sections, { title: 'Get help', url: '/admin/get-help', description: '', children: [] }],
     }))
@@ -98,7 +108,7 @@ describe('Drupal/Tabs administration menu', () => {
     })
     const url = new URL(button.href)
 
-    expect(url.pathname).toBe('/admin/get-help')
+    expect(url.origin + url.pathname).toBe('https://cms.example.com/admin/get-help')
     expect(url.searchParams.get('trusted_destination')).toMatch(/^https?:\/\//)
     expect(button.target).toBe('_blank')
     expect(button.getAttribute('aria-label')).toContain('Get help')
