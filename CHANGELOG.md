@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Page components can read their page sections again.** Since sections began
+  waking near the screen, `useDrupalPageNodes` and the slot helpers found
+  nothing inside an outermost paragraph, so pages built from those nodes drew
+  empty. Sections now expose their paragraph to these helpers.
 - **The privacy notice can show only on pages with an embedded tool.**
   `privacyNotice.showOn: 'embeds'` shows a `notice`-mode notice only while a
   component that calls `registerEmbed()` is on the page; the Calendly paragraph is

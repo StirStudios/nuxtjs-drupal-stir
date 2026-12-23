@@ -88,7 +88,12 @@ export function useDrupalElements() {
     if (!component) return null
 
     // Each outermost paragraph is a page section with its own error boundary.
-    if (!inBoundary && content.element.startsWith('paragraph-')) return h(DrupalSection, { content })
+    // DrupalSection draws from the prop; the slot lets page components that
+    // read their slots (useDrupalPageNodes) find the paragraph inside. It is
+    // `$stable` so a parent's re-render does not re-render the section.
+    if (!inBoundary && content.element.startsWith('paragraph-')) {
+      return h(DrupalSection, { content }, { default: () => renderCustomElementsToVNodes(content, true), $stable: true })
+    }
     // Drupal sends an empty PHP array as [] instead of {}.
     const props = Array.isArray(content.props) ? {} : (content.props ?? {})
     const slots = Object.fromEntries(Object.entries(content.slots ?? {}).map(([name, slot]) =>
