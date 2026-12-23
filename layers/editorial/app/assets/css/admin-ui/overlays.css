@@ -94,6 +94,36 @@
   }
 }
 
+/* Same place and size as the ? button on Drupal's administration pages. Over
+   dialogs, which switch off the page's pointer events, and under toasts. */
+a.admin-ui-help-button {
+  @apply fixed flex items-center justify-center rounded-full text-xl font-bold no-underline shadow-lg;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  z-index: 90;
+  pointer-events: auto;
+  /* The ring keeps it visible on a surface of its own colour. */
+  border: 1px solid var(--admin-bg);
+  background-color: var(--admin-bg-inverted);
+  color: var(--admin-bg);
+
+  &:hover {
+    background-color: var(--admin-text-muted);
+    color: var(--admin-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--admin-accent-text);
+    outline-offset: 3px;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
 @media (max-width: 639px) {
   .admin-ui-layout-grid {
     grid-template-areas: none;

@@ -1,7 +1,7 @@
 // @vitest-environment nuxt
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
-import { useNuxtApp, useState } from '#imports'
+import { useNuxtApp, useRuntimeConfig, useState } from '#imports'
 import { mountDrupalTabs } from './mountDrupalTabs'
 
 const sections = [
@@ -14,13 +14,16 @@ const sections = [
   },
 ]
 
+// Each bar gets its own account: the menu is kept per account.
+let accountId = 100
+
 const mountBar = async (pageKey: string, capabilities: Record<string, boolean>) => {
   registerEndpoint('/api/menu/api/menu_items/account', () => [])
   useNuxtApp().payload.data[pageKey] = {
     title: 'Editor page',
     content: {},
     current_user: {
-      id: 5,
+      id: ++accountId,
       name: 'Editor',
       authenticated: true,
       capabilities,
@@ -50,7 +53,7 @@ describe('Drupal/Tabs administration menu', () => {
     bar.unmount()
   })
 
-  it('opens Drupal\'s sections from Drupal CMS, loading them only then', async () => {
+  it('opens Drupal\'s sections from Drupal CMS', async () => {
     const requests = vi.fn(() => ({ sections }))
 
     registerEndpoint('/api/admin-menu', requests)
@@ -59,7 +62,6 @@ describe('Drupal/Tabs administration menu', () => {
     const item = drupalCms(bar)
 
     expect(item?.element.tagName).toBe('BUTTON')
-    expect(requests).not.toHaveBeenCalled()
 
     await item?.trigger('click')
 
@@ -83,6 +85,55 @@ describe('Drupal/Tabs administration menu', () => {
 
     // Each link goes through the bar's own Drupal link handling.
     expect(dashboard?.getAttribute('href')).toContain('/admin/dashboard')
+    bar.unmount()
+  })
+
+  const helpButton = () => document.body.querySelector<HTMLAnchorElement>('.admin-ui-help-button')
+
+  it('offers the help form for this page in a new tab when Drupal lists it', async () => {
+    const drupalCe = useRuntimeConfig().public.drupalCe as { drupalBaseUrl: string }
+    const previous = drupalCe.drupalBaseUrl
+
+    onTestFinished(() => {
+      drupalCe.drupalBaseUrl = previous
+    })
+    drupalCe.drupalBaseUrl = 'https://cms.example.com'
+    registerEndpoint('/api/admin-menu', () => ({
+      sections: [...sections, { title: 'Get help', url: '/admin/get-help', description: '', children: [] }],
+    }))
+    const bar = await mountBar('page-admin-menu-help', { editorialUi: true, adminMenu: true })
+    const button = await vi.waitFor(() => {
+      expect(helpButton()).not.toBeNull()
+      return helpButton()!
+    })
+    const url = new URL(button.href)
+
+    expect(url.origin + url.pathname).toBe('https://cms.example.com/admin/get-help')
+    expect(url.searchParams.get('trusted_destination')).toMatch(/^https?:\/\//)
+    expect(button.target).toBe('_blank')
+    expect(button.getAttribute('aria-label')).toContain('Get help')
+
+    // An open dialog listens on the document for presses outside it.
+    const pressed = vi.fn()
+
+    document.addEventListener('pointerdown', pressed)
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    document.removeEventListener('pointerdown', pressed)
+    expect(pressed).not.toHaveBeenCalled()
+    bar.unmount()
+    expect(helpButton()).toBeNull()
+  })
+
+  it('shows no help button when Drupal does not list the form', async () => {
+    const requests = vi.fn(() => ({ sections }))
+
+    registerEndpoint('/api/admin-menu', requests)
+    const bar = await mountBar('page-admin-menu-no-help', { editorialUi: true, adminMenu: true })
+
+    await vi.waitFor(() => expect(requests).toHaveBeenCalled())
+    await drupalCms(bar)?.trigger('click')
+    await vi.waitFor(() => expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain('Dashboard'))
+    expect(helpButton()).toBeNull()
     bar.unmount()
   })
 

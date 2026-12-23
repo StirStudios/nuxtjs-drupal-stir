@@ -37,6 +37,8 @@ const menuUi = {
   childLink: 'admin-ui-nav-child-link',
 }
 
+const HELP_PATH = /\/admin\/get-help$/
+
 // Section icons keyed by Drupal's admin paths, which do not change with the
 // site language.
 const SECTION_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -48,7 +50,7 @@ const SECTION_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\/admin\/config$/, 'i-lucide-settings'],
   [/\/admin\/people$/, 'i-lucide-users'],
   [/\/admin\/reports$/, 'i-lucide-chart-line'],
-  [/\/admin\/get-help$/, 'i-lucide-life-buoy'],
+  [HELP_PATH, 'i-lucide-life-buoy'],
 ]
 
 const sectionIcon = (url: string): string =>
@@ -58,7 +60,6 @@ const { data, error, status, execute } = useFetch<AdminMenuResponse>(
   '/api/admin-menu',
   {
     key: computed(() => `editorial-admin-menu--${props.userKey}`),
-    immediate: false,
     server: false,
   },
 )
@@ -67,11 +68,19 @@ const { data, error, status, execute } = useFetch<AdminMenuResponse>(
 // had focus and returns it there on close.
 let returnFocus: HTMLElement | null = null
 
-// Loaded the first time the panel opens, never for editors who do not open it.
+// The help button needs the menu with the page, so opening only retries a
+// failed load.
 watch(open, (isOpen) => {
   if (!isOpen) return
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  if (status.value === 'idle') void execute()
+  if (status.value === 'error') void execute()
+})
+
+// Drupal lists Get help (Stir Help) only for accounts that may use it.
+const helpUrl = computed(() => {
+  const help = data.value?.sections.find(({ url }) => HELP_PATH.test(url))
+
+  return help && props.resolveLink(help.url).to
 })
 
 const content = {
@@ -159,4 +168,20 @@ const items = computed(() => createItem.value
       />
     </template>
   </USlideover>
+  <!-- The same ? button as Drupal's administration pages. It stays usable over
+       an open dialog: the dialog neither sees the press as one outside it, which
+       would close it, nor loses focus. The new tab keeps the page, and any open
+       dialog, as it was to describe or take a screenshot of. -->
+  <Teleport v-if="helpUrl" to="body">
+    <a
+      aria-label="Get help (opens in a new tab)"
+      class="admin-ui admin-ui-scope admin-ui-help-button"
+      :href="helpUrl"
+      rel="noopener"
+      target="_blank"
+      title="Get help"
+      @mousedown.prevent
+      @pointerdown.stop
+    >?</a>
+  </Teleport>
 </template>

@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Editors get a ? button for help on every page.** Accounts that may use Stir
+  Help's Get help form see it in the bottom corner, also over an open dialog. It
+  opens the form in a new tab with the page chosen. To know who may use it, the
+  administration menu now loads with the page instead of when it first opens.
 - **Plausible no longer counts a page password as a form submission.** Entering
   the password at `/auth/protected` recorded `Form: Submission`, the same event
   as an enquiry. Page views there and every other form are still counted, so a
