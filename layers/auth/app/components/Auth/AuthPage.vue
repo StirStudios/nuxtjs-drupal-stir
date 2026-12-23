@@ -89,12 +89,6 @@ const showBackgroundDecoration = computed(() => {
   return true
 })
 
-const pageLayout = computed<AuthLayout>(() =>
-  resolveAuthLayout(themePageConfig.value.layout) ||
-  resolveAuthLayout(themeAuth.value.layout) ||
-  defaultAuthLayout,
-)
-
 const imagePosition = computed<AuthImagePosition>(() =>
   resolveAuthImagePosition(themePageConfig.value.imagePosition) ||
   resolveAuthImagePosition(themeAuth.value.imagePosition) ||
@@ -136,6 +130,16 @@ const pageBackgroundImage = computed(() => {
 
   return ''
 })
+
+const pageLayout = computed<AuthLayout>(() =>
+  resolveAuthLayout(themePageConfig.value.layout) ||
+  resolveAuthLayout(themeAuth.value.layout) ||
+  defaultAuthLayout({
+    pageKey: authPageKey.value,
+    hasBackgroundImage: Boolean(pageBackgroundImage.value),
+    hasChrome: hasChrome.value,
+  }),
+)
 
 const resolvedBackgroundImage = computed(() => {
   const image = pageBackgroundImage.value
@@ -188,8 +192,12 @@ const isResolvedCardSplit = computed(() =>
   pageLayout.value === 'card-split' && hasResolvedBackgroundImage.value,
 )
 
+const isStudio = computed(() => pageLayout.value === 'studio')
+
 const pageContainerClass = computed(() =>
-  isResolvedPageSplit.value
+  isStudio.value
+    ? 'grid bg-default text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'
+    : isResolvedPageSplit.value
     ? 'grid bg-cover bg-center bg-no-repeat text-left lg:grid-cols-2 lg:bg-none'
     : [
         'relative flex flex-col items-center justify-center overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-10 text-center',
@@ -206,7 +214,9 @@ const pageContainerStyle = computed(() =>
 )
 
 const mainClass = computed(() =>
-  isResolvedPageSplit.value
+  isStudio.value
+    ? 'flex w-full items-center justify-center px-6 py-12 sm:px-10'
+    : isResolvedPageSplit.value
     ? 'flex min-h-screen w-full items-center justify-center px-4 py-10 sm:px-6 lg:bg-default lg:px-12'
     : [
         'relative z-10',
@@ -237,7 +247,7 @@ provide(authLayoutContextKey, layoutContext)
 
 <template>
   <DefineAuthContent>
-    <div :class="{ 'w-full max-w-md': isResolvedPageSplit }">
+    <div :class="{ 'w-full max-w-md': isResolvedPageSplit, 'w-full max-w-sm': isStudio }">
       <div
         v-if="$slots['secondary-action']"
         class="mb-4 text-left"
@@ -261,12 +271,12 @@ provide(authLayoutContextKey, layoutContext)
       :style="imagePanelStyle"
     />
     <div
-      v-if="!isResolvedPageSplit && showBackgroundDecoration && !hasResolvedBackgroundImage"
+      v-if="!isStudio && !isResolvedPageSplit && showBackgroundDecoration && !hasResolvedBackgroundImage"
       aria-hidden="true"
       class="pointer-events-none absolute -top-32 -left-24 size-80 rounded-full bg-primary/15 blur-3xl sm:size-96"
     />
     <div
-      v-if="!isResolvedPageSplit && showBackgroundDecoration && !hasResolvedBackgroundImage"
+      v-if="!isStudio && !isResolvedPageSplit && showBackgroundDecoration && !hasResolvedBackgroundImage"
       aria-hidden="true"
       class="pointer-events-none absolute -right-24 -bottom-32 size-80 rounded-full bg-primary/10 blur-3xl sm:size-96"
     />
@@ -289,6 +299,7 @@ provide(authLayoutContextKey, layoutContext)
       class="hidden min-h-screen bg-cover bg-center bg-no-repeat lg:block"
       :style="imagePanelStyle"
     />
+    <AuthStudioPanel v-if="isStudio" />
   </div>
 
   <UButton

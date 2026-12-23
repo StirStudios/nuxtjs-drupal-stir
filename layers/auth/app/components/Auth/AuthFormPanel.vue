@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { authLayoutContextKey } from '../../utils/authLayout'
 import { resolveAuthTitleClass } from '../../utils/authTheme'
 import type {
   AuthFormField,
@@ -40,7 +41,12 @@ defineEmits<{
 defineSlots<AuthFormSlots & { leading?: () => unknown }>()
 
 const authTheme = useAuthTheme()
-const titleClass = computed(() => resolveAuthTitleClass(authTheme.value))
+const authLayout = inject(authLayoutContextKey, undefined)
+// The base h1 style centres titles; the studio layout reads from the left.
+const titleClass = computed(() => [
+  resolveAuthTitleClass(authTheme.value),
+  { 'text-left': authLayout?.value.layout === 'studio' },
+])
 </script>
 
 <template>

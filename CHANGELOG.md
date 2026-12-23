@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Account pages show the studio's branding by default.** Log in, password and
+  registration pages use the new `studio` layout: the form under the site's
+  logo, the Stir sphere beside it. A site that sets `stirTheme.auth.layout`,
+  `backgroundImage` or `chrome`, or has its own `AuthPage`, is unchanged, and so
+  is the `/auth/protected` gate. Set `layout: 'card'` for the old look.
 - **A video without a thumbnail shows a plain dark panel with the play
   button.** It used to stretch Drupal's generic icon across the video. Needs
   the Stir Tools release that reports these videos as missing a thumbnail.
