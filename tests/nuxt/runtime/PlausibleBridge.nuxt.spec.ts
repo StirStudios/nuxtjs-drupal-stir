@@ -96,6 +96,21 @@ describe('Plausible bridge', () => {
     expect(tracker.track).toHaveBeenCalledWith('pageview', {})
   })
 
+  it.each([
+    ['Form: Submission', '/auth/protected?redirect=/clients', false],
+    ['Form: Submission', '/contact', true],
+    ['pageview', '/auth/protected', true],
+  ])('sends "%s" on %s: %s', async (name, path, sent) => {
+    consent.allowed = ref(true)
+    await startBridge()
+    await flushPromises()
+
+    const payload = { n: name, u: `https://example.com${path}`, d: 'example.com' }
+    const { transformRequest } = tracker.init.mock.calls[0]![0]
+
+    expect(transformRequest(payload)).toBe(sent ? payload : null)
+  })
+
   it('never loads the tracker when tracking is disabled', async () => {
     consent.allowed = ref(true)
     const { client } = await startBridge({ enabled: false })

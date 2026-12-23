@@ -8,3 +8,6 @@ client plugin, which would put the tracker in the initial bundle. The module's
 `useTrackEvent`, `useTrackPageview`, proxy handler and preconnect plugin still
 apply. It is included by the full compatibility
 preset and excluded from the minimal renderer.
+
+The bridge drops Plausible's `Form: Submission` event at `/auth/protected`, so
+entering a page password is not counted as an enquiry.
