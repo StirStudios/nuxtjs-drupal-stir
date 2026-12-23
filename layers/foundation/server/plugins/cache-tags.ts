@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { getResponseHeader } from 'h3'
 import {
   applyStirCacheTagsHeader,
   applyStirSharedMaxAge,
@@ -7,32 +8,23 @@ import {
 } from '../utils/stirCacheTags'
 import { getStirDrupalApiConfig } from '../utils/stirDrupalApi'
 
-type FetchContext = { response?: { headers?: Headers } }
-type FetchHook = (context: FetchContext) => unknown
-type FetchOptions = { onResponse?: FetchHook | FetchHook[] } & Record<string, unknown>
-type EventFetch = (request: unknown, options?: FetchOptions) => Promise<unknown>
-
 /**
- * Wraps a request's own `$fetch` so the cache tags and Varnish lifetime of
- * every internal request a page renders from (menus, app context, views,
- * listings) reach the page.
+ * Records an internal response on the request that asked for it, so the cache
+ * tags and Varnish lifetime of everything a page renders from (menus, app
+ * context, views, listings) reach the page.
+ *
+ * Nitro hands an internal request its caller's `event.context`, whichever
+ * fetch sent it: `event.$fetch`, or Nuxt's `useRequestFetch`, which has not
+ * used `event.$fetch` since Nuxt 4.7. A plain `$fetch` names no caller.
  */
-export const wrapStirEventFetch = (event: H3Event): void => {
-  const holder = event as unknown as { $fetch?: EventFetch }
-  const original = holder.$fetch
+const recordOnCaller = (event: H3Event): void => {
+  const { __unenv__: context } = event.node.req as { __unenv__?: H3Event['context'] }
 
-  if (typeof original !== 'function') return
+  if (!context) return
 
-  const record: FetchHook = ({ response }) => recordStirCacheTags(event, response?.headers)
-
-  holder.$fetch = (request, options = {}) => {
-    const existing = options.onResponse
-    const onResponse = existing === undefined
-      ? record
-      : [...(Array.isArray(existing) ? existing : [existing]), record]
-
-    return original(request, { ...options, onResponse })
-  }
+  recordStirCacheTags({ context } as H3Event, {
+    get: name => getResponseHeader(event, name)?.toString() ?? null,
+  })
 }
 
 const resolveSiteCacheTag = (): string | undefined => {
@@ -47,10 +39,6 @@ const resolveSiteCacheTag = (): string | undefined => {
 export default defineNitroPlugin((nitroApp) => {
   const siteTag = resolveSiteCacheTag()
 
-  nitroApp.hooks.hook('request', (event) => {
-    wrapStirEventFetch(event)
-  })
-
   nitroApp.hooks.hook('beforeResponse', (event) => {
     // A streamed response (/_ipx images, proxied files, the Plausible proxy)
     // has sent its headers already; changing them only throws
@@ -58,5 +46,6 @@ export default defineNitroPlugin((nitroApp) => {
     if (event.node.res.headersSent) return
     applyStirSharedMaxAge(event)
     applyStirCacheTagsHeader(event, siteTag)
+    recordOnCaller(event)
   })
 })

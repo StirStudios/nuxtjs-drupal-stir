@@ -84,7 +84,7 @@ const drupalFixtureServer = createServer((request, response) => {
   if (path.startsWith('/ce-api')) pageRequests.push(pagePath)
 
   if (path === '/api/app-context') {
-    response.writeHead(200, { 'content-type': 'application/json' })
+    response.writeHead(200, { 'content-type': 'application/json', 'x-cache-tags': 'config:system.site' })
     response.end(JSON.stringify({ blocks: {}, footer_menu: [], site_info: { name: 'Fixture site', mail: '', slogan: '' } }))
     return
   }
@@ -181,6 +181,14 @@ describe('Drupal page navigation', async () => {
       expect(await page.textContent('#site-name'), cookie).toBe('Configured name')
       await page.close()
     }
+  })
+
+  // Nuxt's own request fetch must reach the cache-tags plugin, or saving
+  // what the page shows in Drupal leaves the page in Varnish.
+  it('gives a page the cache tags of what it fetched while rendering', async () => {
+    const response = await fetch('/nuxt-page')
+
+    expect(response.headers.get('x-cache-tags')).toContain('config:system.site')
   })
 
   it('answers a Drupal redirect on the server', async () => {
