@@ -479,7 +479,7 @@ type StirThemeErrorConfig = {
 export type StirThemeAuthConfig = {
   backgroundClass?: ClassValue
   backgroundImage?: string
-  layout?: 'card' | 'page-split' | 'card-split'
+  layout?: 'card' | 'page-split' | 'card-split' | 'studio'
   imagePosition?: 'left' | 'right'
   showBackgroundDecoration?: boolean
   showIcon?: boolean
@@ -502,7 +502,7 @@ type StirThemeAuthPageKey =
 export type StirThemeAuthPageConfig = {
   backgroundClass?: ClassValue
   backgroundImage?: string
-  layout?: 'card' | 'page-split' | 'card-split'
+  layout?: 'card' | 'page-split' | 'card-split' | 'studio'
   imagePosition?: 'left' | 'right'
   showBackgroundDecoration?: boolean
   showIcon?: boolean

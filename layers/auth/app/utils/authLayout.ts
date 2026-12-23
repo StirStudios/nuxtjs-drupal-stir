@@ -1,10 +1,9 @@
 import type { ComputedRef, InjectionKey } from 'vue'
-import type { AuthCardConfig } from '../types/theme'
+import type { AuthCardConfig, AuthPageKey } from '../types/theme'
 
-export type AuthLayout = 'card' | 'page-split' | 'card-split'
+export type AuthLayout = 'card' | 'page-split' | 'card-split' | 'studio'
 export type AuthImagePosition = 'left' | 'right'
 
-export const defaultAuthLayout: AuthLayout = 'card'
 export const defaultAuthImagePosition: AuthImagePosition = 'left'
 
 export type AuthLayoutContext = {
@@ -20,11 +19,26 @@ export const resolveAuthLayout = (value: unknown): AuthLayout | undefined => {
     case 'card':
     case 'page-split':
     case 'card-split':
+    case 'studio':
       return value
     default:
       return undefined
   }
 }
+
+/**
+ * The layout of a page whose site sets none. Account pages carry the studio's
+ * branding; a site's own photo or header, and the visitors' password gate,
+ * keep the card.
+ */
+export const defaultAuthLayout = (page: {
+  pageKey: AuthPageKey | null
+  hasBackgroundImage: boolean
+  hasChrome: boolean
+}): AuthLayout =>
+  page.pageKey === 'protectedPage' || page.hasBackgroundImage || page.hasChrome
+    ? 'card'
+    : 'studio'
 
 export const resolveAuthImagePosition = (value: unknown): AuthImagePosition | undefined => {
   switch (value) {

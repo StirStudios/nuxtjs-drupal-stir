@@ -200,6 +200,10 @@ const shouldShowDirectVideo = computed(
     && !isProcessing.value
     && isEmbedActive.value,
 )
+// Drupal's generic icon is not a picture of the video, so it is never shown.
+const posterSrc = computed(() =>
+  localVideoSrc.value || props.thumbnailStatus === 'missing' ? undefined : props.src,
+)
 const previewSrc = computed(() => {
   if (
     isAnimatedPreviewActive.value
@@ -210,7 +214,7 @@ const previewSrc = computed(() => {
     return props.animatedPreviewSrc
   }
 
-  return localVideoSrc.value ? undefined : props.src
+  return posterSrc.value
 })
 
 const staticPosterOriginalSrc = computed(() =>
@@ -288,7 +292,7 @@ watch(
     :mid="mid"
     :original-src="originalSrc"
     :pause-when-hidden="pauseWhenHidden ?? true"
-    :poster-src="localVideoSrc ? undefined : src"
+    :poster-src="posterSrc"
     :source="playbackSource"
     :title="title"
     :width="width"
@@ -308,7 +312,7 @@ watch(
   >
     <div
       v-if="isProcessing"
-      class="relative flex aspect-[16/9] w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-slate-700 to-zinc-800"
+      class="relative flex aspect-[16/9] w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-zinc-700 to-zinc-900"
     >
       <UIcon class="mb-2 size-16 text-white" name="i-lucide-clock" />
       <span class="text-lg font-semibold text-white">
@@ -357,7 +361,7 @@ watch(
       v-if="!shouldShowIframe && !shouldShowDirectVideo && !isProcessing"
       :aria-label="title ? `Play video: ${title}` : 'Play video'"
       :class="[
-        'group absolute inset-0 z-10 grid h-full w-full place-items-center overflow-hidden bg-black text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'group absolute inset-0 z-10 grid h-full w-full place-items-center overflow-hidden bg-linear-to-br from-zinc-700 to-zinc-900 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         resolvedRoundedClass,
       ]"
       type="button"

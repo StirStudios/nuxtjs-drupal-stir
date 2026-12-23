@@ -63,7 +63,7 @@ export type AuthPageConfig = {
   chrome?: AuthChrome
   backgroundClass?: ClassValue
   backgroundImage?: string
-  layout?: 'card' | 'page-split' | 'card-split'
+  layout?: 'card' | 'page-split' | 'card-split' | 'studio'
   imagePosition?: 'left' | 'right'
   showBackgroundDecoration?: boolean
   showIcon?: boolean

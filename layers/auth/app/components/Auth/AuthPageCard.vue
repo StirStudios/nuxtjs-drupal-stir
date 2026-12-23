@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { authLayoutContextKey } from '../../utils/authLayout'
 import { resolveAuthCardConfig, resolveAuthPageKey } from '../../utils/authTheme'
 
 const props = withDefaults(defineProps<{
@@ -15,10 +16,15 @@ const pageKey = computed(() => resolveAuthPageKey(route))
 const cardConfig = computed(() =>
   resolveAuthCardConfig(authTheme.value, pageKey.value),
 )
-const cardClass = computed(() => cardConfig.value.class || 'shadow-lg')
+const authLayout = inject(authLayoutContextKey, undefined)
+// The studio layout has a calm side of its own, so the card drops its frame.
+const isStudio = computed(() => authLayout?.value.layout === 'studio')
+const cardClass = computed(() =>
+  cardConfig.value.class || (isStudio.value ? 'rounded-none bg-transparent shadow-none ring-0' : 'shadow-lg'),
+)
 const cardUi = computed(() => {
   const ui = {
-    container: props.split ? 'p-0 sm:p-0' : 'p-6 sm:p-6',
+    container: props.split || isStudio.value ? 'p-0 sm:p-0' : 'p-6 sm:p-6',
     footer: 'text-center text-sm text-muted',
     wrapper: 'w-full',
     ...cardConfig.value.ui,

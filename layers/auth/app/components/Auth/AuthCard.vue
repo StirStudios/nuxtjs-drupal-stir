@@ -24,6 +24,7 @@ const isCardSplit = computed(() =>
 const isPageSplit = computed(() =>
   authLayout?.value.layout === 'page-split' && Boolean(authLayout.value.image),
 )
+const isStudio = computed(() => authLayout?.value.layout === 'studio')
 const isImageFirst = computed(() => authLayout?.value.imagePosition !== 'right')
 const cardImageStyle = computed(() =>
   authLayout?.value.image
@@ -43,8 +44,15 @@ const submitButton = computed(() => ({
   ...props.submit,
   label: typeof props.submit?.label === 'string' ? props.submit.label : 'Continue',
 }))
-const showLogo = computed(() => authTheme.value.showLogo === true)
-const logoClass = computed(() => authTheme.value.logoClass || 'h-8')
+// The studio layout names the site by its logo, when its navigation has one.
+const appConfig = useAppConfig()
+const hasSiteLogo = computed(() =>
+  (appConfig.stirTheme as { navigation?: { logo?: unknown } } | undefined)?.navigation?.logo === true,
+)
+const showLogo = computed(() =>
+  authTheme.value.showLogo ?? (isStudio.value && hasSiteLogo.value),
+)
+const logoClass = computed(() => authTheme.value.logoClass || (isStudio.value ? 'h-12' : 'h-8'))
 const formPanelProps = computed(() => ({
   title: props.title,
   description: props.description,
@@ -52,7 +60,9 @@ const formPanelProps = computed(() => ({
   icon: formIcon.value,
   loading: props.loading,
   submit: submitButton.value,
-  ui: authTheme.value.formUi,
+  ui: isStudio.value
+    ? { header: 'text-left', leading: 'mb-6', ...authTheme.value.formUi }
+    : authTheme.value.formUi,
   validate: props.validate,
 }))
 

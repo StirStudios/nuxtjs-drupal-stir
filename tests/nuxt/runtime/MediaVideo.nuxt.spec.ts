@@ -660,4 +660,18 @@ describe('MediaVideo (Nuxt runtime)', () => {
     expect(setIntervalSpy).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('never shows the generic icon of a video without a thumbnail', async () => {
+    const wrapper = await mountSuspended(MediaVideo, {
+      props: {
+        mediaEmbed: 'https://www.youtube.com/embed/abc',
+        src: '/media-icons/generic/video.png',
+        thumbnailStatus: 'missing',
+        title: 'Tour film',
+      },
+    })
+
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Play video: Tour film')
+  })
 })

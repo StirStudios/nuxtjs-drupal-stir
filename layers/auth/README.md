@@ -69,8 +69,10 @@ stirTheme: {
 },
 ```
 
-Auth layouts are also frontend theme settings. Use `card`, `card-split`, or
-`page-split` globally, then override individual routes when needed:
+Auth layouts are also frontend theme settings. Account pages default to
+`studio`, the Stir branding; see `docs/stir-theme-config.md`. Use `card`,
+`card-split`, or `page-split` globally for a site's own design, then override
+individual routes when needed:
 
 ```ts
 stirTheme: {

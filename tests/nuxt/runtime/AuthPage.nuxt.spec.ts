@@ -97,8 +97,38 @@ describe('AuthPage', () => {
     wrapper.unmount()
   })
 
-  it('renders the default semantic auth canvas without project overrides', async () => {
+  it('shows the studio side by default on account pages', async () => {
     state.appConfig.stirTheme = { auth: {} }
+
+    const wrapper = await mountSuspended(AuthPage, {
+      slots: { default: '<div>Auth form</div>' },
+    })
+
+    expect(wrapper.get('.auth-studio').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('main').text()).toBe('Auth form')
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['its own layout', '/auth/login', { layout: 'card' }],
+    ['its own photo', '/auth/login', { backgroundImage: 'https://example.com/a.jpg' }],
+    ['its own header', '/auth/login', { chrome: 'header' }],
+    ['the visitors\' password gate', '/auth/protected', {}],
+  ])('keeps the card for %s', async (_name, path, auth) => {
+    state.appConfig.stirTheme = { auth }
+    await useRouter().replace(path)
+
+    const wrapper = await mountSuspended(AuthPage, {
+      slots: { default: '<div>Auth form</div>' },
+      route: path,
+    })
+
+    expect(wrapper.find('.auth-studio').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('renders the semantic card canvas without project overrides', async () => {
+    state.appConfig.stirTheme = { auth: { layout: 'card' } }
 
     const wrapper = await mountSuspended(AuthPage, {
       slots: {
@@ -124,6 +154,7 @@ describe('AuthPage', () => {
       auth: {
         backgroundClass: 'bg-elevated',
         showBackgroundDecoration: false,
+        layout: 'card',
       },
     }
 

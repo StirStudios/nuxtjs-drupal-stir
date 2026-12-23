@@ -144,7 +144,11 @@ stirTheme: {
 }
 ```
 
-- Layout options are `card`, `card-split`, and `page-split`.
+- Layout options are `studio`, `card`, `card-split`, and `page-split`.
+- `studio` is the default on account pages: the form under the site's logo, and
+  the Stir sphere with the site's name beside it. Set another `layout` for a
+  site with its own login design. A site with a `backgroundImage` or `chrome`,
+  and the `protectedPage` gate, default to `card`.
 - `imagePosition` accepts `'left'` or `'right'` for split-layout visuals.
 - `submitButton` accepts Nuxt UI `UButton` props, including `size: 'xl'`,
   `color`, `variant`, `icon`, and `class`.
