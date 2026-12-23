@@ -3,6 +3,7 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { createError } from 'h3'
 import { defineComponent, h } from 'vue'
 import { useDrupalElements } from '../../../layers/theme/app/composables/useDrupalElements'
+import { useDrupalPageNodes } from '../../../layers/theme/app/composables/useDrupalPageNodes'
 
 const render = (content: unknown) => mountSuspended(defineComponent({
   setup() {
@@ -39,6 +40,31 @@ describe('useDrupalElements', () => {
 
     expect(wrapper.text()).toContain('First section')
     expect(wrapper.text()).toContain('Second section')
+  })
+
+  it('lets a page component find the paragraphs inside its page sections', async () => {
+    const found: Record<string, unknown> = {}
+
+    await mountSuspended(defineComponent({
+      setup() {
+        const { renderCustomElementsToVNodes } = useDrupalElements()
+        const nodes = useDrupalPageNodes(() => [renderCustomElementsToVNodes([
+          {
+            element: 'paragraph-accordion',
+            props: { id: '1' },
+            slots: { items: [{ element: 'paragraph-accordion-item', props: { header: 'Service', text: '<p>Body</p>' } }] },
+          },
+          { element: 'paragraph-text', props: { text: '<p>Text</p>' } },
+        ] as never)].flat() as never)
+
+        found.headers = nodes.filter(node => nodes.propOf(node, 'header') === 'Service').length
+        found.texts = nodes.text().length
+
+        return () => h('div')
+      },
+    }))
+
+    expect(found).toEqual({ headers: 1, texts: 2 })
   })
 
   it('wakes hero and webform sections at once by default', () => {
