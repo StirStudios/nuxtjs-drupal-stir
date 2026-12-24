@@ -188,7 +188,7 @@ describe('Drupal page navigation', async () => {
   it('gives a page the cache tags of what it fetched while rendering', async () => {
     const tags = (await fetch('/nuxt-page')).headers.get('x-cache-tags')?.split(' ')
 
-    // A JSON handler and a proxied route.
+    // A JSON handler, and a proxied route through useMenu().
     expect(tags).toContain('config:system.site')
     expect(tags).toContain('config:system.menu.main')
   })

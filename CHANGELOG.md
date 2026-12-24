@@ -15,9 +15,10 @@ untouched do not need one.
 
 - **Pages are purged again when anything they show changes.** Since Nuxt 4.7 a
   page lost the cache tags and lifetime of what it fetched while rendering
-  (menus, listings, app context) and could stay in Varnish after an edit. Fetch
-  Drupal data with `useRequestFetch` while rendering: a plain `$fetch` still
-  carries no tags. `wrapStirEventFetch` is gone from the `cache-tags` plugin.
+  (menus from `useMenu()`, listings, app context) and could stay in Varnish
+  after an edit. Fetch Drupal data with `useRequestFetch` while rendering: a
+  plain `$fetch` still carries no tags, nor does `useFetch` with a path that has
+  no leading slash. `wrapStirEventFetch` is gone from the `cache-tags` plugin.
 - **Editors get a ? button for help on every page.** Accounts that may use Stir
   Help's Get help form see it in the bottom corner, also over an open dialog. It
   opens the form in a new tab with the page chosen. To know who may use it, the
