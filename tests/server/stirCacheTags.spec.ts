@@ -1,3 +1,4 @@
+import type { H3Event } from 'h3'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   applyStirCacheTagsHeader,
@@ -12,9 +13,9 @@ import {
   STIR_USERS_CACHE_TAG,
 } from '../../layers/foundation/server/utils/stirCacheTags'
 
-type Hook = (event: never) => void
+type Hook = (event: H3Event) => void
 
-const createEvent = (headers: Record<string, string | string[]> = {}) => {
+const createEvent = (headers: Record<string, string | string[]> = {}, callerContext?: object) => {
   const responseHeaders = new Map<string, string | string[]>(
     Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]),
   )
@@ -23,6 +24,7 @@ const createEvent = (headers: Record<string, string | string[]> = {}) => {
     event: {
       context: {},
       node: {
+        req: { __unenv__: callerContext },
         res: {
           getHeader: (name: string) => responseHeaders.get(name.toLowerCase()),
           removeHeader: (name: string) => responseHeaders.delete(name.toLowerCase()),
@@ -31,7 +33,7 @@ const createEvent = (headers: Record<string, string | string[]> = {}) => {
           },
         },
       },
-    } as never,
+    } as unknown as H3Event,
     responseHeaders,
   }
 }
@@ -134,22 +136,31 @@ describe('Drupal cache tags on responses', () => {
     expect(responseHeaders.has('x-cache-tags')).toBe(false)
   })
 
-  it('records the tags of internal requests made through the event fetch', async () => {
-    const { event, responseHeaders } = createEvent()
-    const callerHook = vi.fn()
-    const original = vi.fn(async (_request: unknown, options: { onResponse: Array<(context: unknown) => void> }) => {
-      for (const hook of options.onResponse) hook({ response: { headers: tagHeaders('config:system.menu.main') } })
-      return {}
-    })
+  it('records an internal response on the page that asked for it', () => {
+    const page = createEvent({ 'Cache-Control': 'public' })
+    const internal = createEvent({
+      'Cache-Control': 'public, max-age=60, s-maxage=300',
+      'X-Cache-Tags': 'config:system.menu.main',
+    }, page.event.context)
 
-    ;(event as { $fetch?: unknown }).$fetch = original
+    hooks.beforeResponse!(internal.event)
+    hooks.beforeResponse!(page.event)
 
-    hooks.request!(event)
-    await (event as unknown as { $fetch: (r: string, o: unknown) => Promise<unknown> }).$fetch('/api/menu/main', { onResponse: callerHook })
-    hooks.beforeResponse!(event)
+    expect(page.responseHeaders.get('x-cache-tags')).toBe('config:system.menu.main')
+    expect(page.responseHeaders.get('cache-control')).toBe('public, max-age=60, s-maxage=300')
+  })
 
-    expect(callerHook).toHaveBeenCalledOnce()
-    expect(responseHeaders.get('x-cache-tags')).toBe('config:system.menu.main')
+  it('records nothing from a private internal response', () => {
+    const page = createEvent()
+    const internal = createEvent({
+      'Cache-Control': 'private, no-store',
+      'X-Cache-Tags': 'user:5',
+    }, page.event.context)
+
+    hooks.beforeResponse!(internal.event)
+    hooks.beforeResponse!(page.event)
+
+    expect(page.responseHeaders.has('x-cache-tags')).toBe(false)
   })
 
   it('counts down to x-stir-cache-until', () => {

@@ -30,6 +30,11 @@ equivalent, so check the Nuxt 5 surface before starting.
 Nitro plugins (`private-cache-control`, `robots-client-rendered-meta`) have no
 `nuxt/server` form and stay as Nitro plugins.
 
+The `cache-tags` plugin reads the calling request's context from
+`event.node.req.__unenv__`, a Nitro 2 internal that Nitro 3 does not have.
+Replace it before upgrading, or pages silently lose the cache tags of what they
+fetched and stay in Varnish after edits. The navigation e2e covers it.
+
 ## Behaviour that changes
 
 | h3 v1 | `nuxt/server` |
