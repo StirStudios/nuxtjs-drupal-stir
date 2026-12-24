@@ -122,7 +122,9 @@ export function useDrupalElements() {
   function useMenu<T = DrupalMenuTreeItem>(name: string, options: Omit<UseFetchOptions<T[]>, 'default'> = {}) {
     const path = menuEndpoint.replace('$$$NAME$$$', name).replace(/^\/+/, '')
 
-    return useFetch<T[]>(path, {
+    // The slash makes Nuxt fetch for this request while rendering, so the page
+    // gets the menu's cache tags.
+    return useFetch<T[]>(`/${path}`, {
       key: `menu-${name}--${path}`,
       baseURL: MENU_PROXY,
       credentials: 'include',
