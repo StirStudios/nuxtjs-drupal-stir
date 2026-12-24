@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Signed-in accounts see their menus again.** Since the cache tag fix for
+  `useMenu()` (`cde4f431`), a browser that loads menus itself, as it does for
+  anyone signed in, asked for `/api/menu_items/…` and got no menu. Update any
+  site on that version.
 - **Pages are purged again when anything they show changes.** Since Nuxt 4.7 a
   page lost the cache tags and lifetime of what it fetched while rendering
   (menus from `useMenu()`, listings, app context) and could stay in Varnish

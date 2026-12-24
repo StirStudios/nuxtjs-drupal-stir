@@ -75,6 +75,8 @@ const pages: Record<string, unknown> = {
   },
 }
 
+const menuItemFixture = { key: 'menu-link', title: 'Menu link', relative: '/first', enabled: true, options: {} }
+
 const pageRequests: string[] = []
 
 const drupalFixtureServer = createServer((request, response) => {
@@ -90,7 +92,7 @@ const drupalFixtureServer = createServer((request, response) => {
   }
   if (path.includes('/api/menu_items/') || path.startsWith('/api/')) {
     response.writeHead(200, { 'content-type': 'application/json', 'x-cache-tags': 'config:system.menu.main' })
-    response.end(path.includes('/api/menu_items/') ? '[]' : '{}')
+    response.end(path.includes('/api/menu_items/') ? JSON.stringify([menuItemFixture]) : '{}')
     return
   }
 
@@ -191,6 +193,20 @@ describe('Drupal page navigation', async () => {
     // A JSON handler, and a proxied route through useMenu().
     expect(tags).toContain('config:system.site')
     expect(tags).toContain('config:system.menu.main')
+  })
+
+  // Signed in, the browser fetches the menu itself, with its own fetch library.
+  it.runIf(browserEnabled)('shows a menu to visitors and to signed-in accounts', async () => {
+    for (const cookie of ['', `SESS${'a'.repeat(32)}=signed-in`]) {
+      const page = await createPage()
+
+      await page.setExtraHTTPHeaders(cookie ? { cookie } : {})
+      const response = await page.goto(url('/nuxt-page'), { waitUntil: 'networkidle' })
+
+      expect((await response!.text()).includes('id="menu-title"'), cookie).toBe(!cookie)
+      expect(await page.textContent('#menu-title'), cookie).toBe('Menu link')
+      await page.close()
+    }
   })
 
   it('answers a Drupal redirect on the server', async () => {
