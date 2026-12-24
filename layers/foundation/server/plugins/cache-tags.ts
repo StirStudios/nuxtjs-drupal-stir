@@ -16,6 +16,9 @@ import { getStirDrupalApiConfig } from '../utils/stirDrupalApi'
  * Nitro hands an internal request its caller's `event.context`, whichever
  * fetch sent it: `event.$fetch`, or Nuxt's `useRequestFetch`, which has not
  * used `event.$fetch` since Nuxt 4.7. A plain `$fetch` names no caller.
+ *
+ * `__unenv__` is private to Nitro 2 and Nuxt offers no public equivalent; the
+ * navigation e2e fails if it stops working.
  */
 const recordOnCaller = (event: H3Event): void => {
   const { __unenv__: context } = event.node.req as { __unenv__?: H3Event['context'] }
