@@ -33,6 +33,7 @@
     "stir-compliance-fleet": "./scripts/compliance/fleet.mjs",
     "stir-compliance-init": "./scripts/compliance/init.mjs",
     "stir-duplicates": "./scripts/duplicates/run.mjs",
+    "stir-menus": "./scripts/menus/check.mjs",
     "stir-perf": "./scripts/perf/audit.mjs",
     "stir-seo": "./scripts/seo/audit.mjs"
   },
@@ -56,6 +57,7 @@
     "scripts/a11y",
     "scripts/duplicates",
     "scripts/compliance",
+    "scripts/menus",
     "scripts/perf/audit.mjs",
     "scripts/perf/imageResolution.mjs",
     "scripts/seo",
@@ -78,6 +80,7 @@
     "audit:consumers": "node scripts/audit/consumers.mjs",
     "audit:compliance": "node scripts/compliance/audit.mjs",
     "audit:compliance:fleet": "node scripts/compliance/fleet.mjs",
+    "audit:menus": "node scripts/menus/check.mjs",
     "audit:seo": "node scripts/seo/audit.mjs",
     "audit:perf": "node scripts/perf/audit.mjs",
     "audit:site": "pnpm audit:compliance && pnpm audit:seo && pnpm audit:perf && pnpm test:a11y",

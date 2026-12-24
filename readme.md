@@ -193,6 +193,23 @@ review sections and package scripts. The generated commands remain independent:
 - `pnpm audit:site` runs compliance, SEO, performance
   and accessibility together for a periodic or release review.
 
+### Menu check, signed in and signed out
+
+A signed-in visitor's browser loads the menus itself, so a site can look right
+to visitors and have no menu for editors and members. After a deploy, run this
+from the layer checkout (a site with `@playwright/test` has it as
+`pnpm exec stir-menus`):
+
+```bash
+pnpm audit:menus https://www.example.com /about --member=/dashboard
+```
+
+It opens each path (`/` by default) both ways and fails when the signed-in
+browser lacks a menu link or an API address answers 404 or 5xx. `--member`
+opens a members-only page with a made-up session that exists only in the check's
+own browser. It needs no account and sends only page loads, so it is safe on a
+live site. `pnpm test:consumer:packed` runs the same check on a packed site.
+
 ### Accessibility audits in downstream projects
 
 The package exposes the reusable `stir-a11y` command. Add these scripts to a
