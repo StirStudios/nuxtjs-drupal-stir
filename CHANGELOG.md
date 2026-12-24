@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`stir-menus` checks a site's menus signed in and signed out.** Run it
+  against a site after a deploy: `stir-menus https://www.example.com`. It needs
+  no account and changes nothing. The packed consumer test runs it before every
+  release.
 - **Signed-in accounts see their menus again.** Since the cache tag fix for
   `useMenu()` (`cde4f431`), a browser that loads menus itself, as it does for
   anyone signed in, asked for `/api/menu_items/…` and got no menu. Update any
