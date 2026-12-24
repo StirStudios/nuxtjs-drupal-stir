@@ -8,9 +8,12 @@ const { data } = await useAsyncData('nuxt-page', async () => {
   return 'Nuxt page body'
 })
 
-await useMenu('main')
+const { data: menu } = await useMenu('main')
 </script>
 
 <template>
-  <p id="page-body">{{ data }}</p>
+  <div>
+    <p id="page-body">{{ data }}</p>
+    <p id="menu-title">{{ menu[0]?.title }}</p>
+  </div>
 </template>

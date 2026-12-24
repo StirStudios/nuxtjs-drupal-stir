@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { createError } from 'h3'
 import { defineComponent, h } from 'vue'
@@ -83,6 +83,25 @@ describe('useDrupalElements', () => {
     }))
 
     expect(wrapper.text()).toBe('From the proxy')
+  })
+
+  // ofetch 2, which some sites' browser bundles use, drops a `/api/menu` base
+  // from `/api/menu_items`. The signed-in browser then gets no menu.
+  it('fetches a menu by its full path, whatever the fetch library does with a base', async () => {
+    const $fetch = vi.fn().mockResolvedValue([])
+
+    await mountSuspended(defineComponent({
+      async setup() {
+        await useDrupalElements().useMenu('elements-path', { $fetch: $fetch as never })
+
+        return () => h('p')
+      },
+    }))
+
+    expect($fetch).toHaveBeenCalledWith(
+      '/api/menu/api/menu_items/elements-path',
+      expect.not.objectContaining({ baseURL: expect.stringContaining('menu') }),
+    )
   })
 
   it('gives an empty menu when the fetch fails', async () => {
