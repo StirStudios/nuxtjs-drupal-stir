@@ -282,8 +282,8 @@ attributes above; the harness does not depend on project-specific components.
 - `DRUPAL_URL`: Base Drupal URL (for CE and API calls), e.g. `https://cms.example.com`
 - `DRUPAL_API_KEY`: API key for secured server-side Drupal requests; required by standard Stir downstream deployments
 - `DRUPAL_SESSION_COOKIE_NAMES`: Optional comma-separated allowlist for deployments that override Drupal's standard session cookie name
-- `DRUPAL_FORWARD_CLIENT_IP`: Set to `'true'` to forward a normalized client IP on auth/account proxy calls (default: `false`)
-- `DRUPAL_TRUST_PROXY`: Set to `'true'` when Nuxt runs behind a trusted ingress such as nginx. The visitor address is read from `X-Real-IP`, or else the last `X-Forwarded-For` entry (never the visitor-controlled first one), and sent to Drupal in both `X-Real-IP` and `X-Forwarded-For`. For Drupal to use it, Drupal's nginx must trust the Nuxt server as a real-IP proxy (default: `false`)
+- `DRUPAL_FORWARD_CLIENT_IP`: Forwards one normalized visitor IP on auth/account proxy calls. On by default; set to `'false'` to turn it off
+- `DRUPAL_TRUST_PROXY`: Reads the visitor address from the proxy in front of Nuxt: `X-Real-IP`, or else the last `X-Forwarded-For` entry (never the visitor-controlled first one), sent to Drupal in both `X-Real-IP` and `X-Forwarded-For`. On by default; set to `'false'` when nothing in front of Nuxt overwrites those headers (Nuxt reached directly, or hosting whose proxy passes them through), or a visitor can choose the address Drupal sees. With it off, the socket address is forwarded. For Drupal to use the address, Drupal's nginx must trust the Nuxt server as a real-IP proxy
 - `PROTECTED_PASSWORD`: Server-only password used by the lightweight `/auth/protected` gate; requires the Turnstile keys below
 - `PROTECTED_RATE_LIMIT_ENABLED`: Set to `'false'` to disable the protected-login limiter (default: enabled)
 - `PROTECTED_RATE_LIMIT_MAX_ATTEMPTS`: Failed attempts allowed per window (default: `5`)

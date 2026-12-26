@@ -78,8 +78,8 @@ only.
 | `NUXT_SITE_URL` | `siteUrl`, `site.url` | `NUXT_SITE_URL` (covers both) |
 | `DRUPAL_REQUEST_TIMEOUT_MS` | `drupalRequestTimeoutMs` | `NUXT_DRUPAL_REQUEST_TIMEOUT_MS` |
 | `DRUPAL_SESSION_COOKIE_NAMES` | `drupalSessionCookieNames` | `NUXT_DRUPAL_SESSION_COOKIE_NAMES` (JSON array) |
-| `DRUPAL_FORWARD_CLIENT_IP` | `drupalClientIpForwarding.enabled` | `NUXT_DRUPAL_CLIENT_IP_FORWARDING_ENABLED` |
-| `DRUPAL_TRUST_PROXY` | `drupalClientIpForwarding.trustProxy` | `NUXT_DRUPAL_CLIENT_IP_FORWARDING_TRUST_PROXY` |
+| `DRUPAL_FORWARD_CLIENT_IP` (on unless `false`) | `drupalClientIpForwarding.enabled` | `NUXT_DRUPAL_CLIENT_IP_FORWARDING_ENABLED` |
+| `DRUPAL_TRUST_PROXY` (on unless `false`) | `drupalClientIpForwarding.trustProxy` | `NUXT_DRUPAL_CLIENT_IP_FORWARDING_TRUST_PROXY` |
 | `PROTECTED_RATE_LIMIT_*` | `protectedRateLimit.*` | `NUXT_PROTECTED_RATE_LIMIT_ENABLED`, `…_MAX_ATTEMPTS`, `…_WINDOW_SECONDS`, `…_TRUST_PROXY` |
 | `WEBFORM_MAX_*` | `webformSubmissionLimits.*` | `NUXT_WEBFORM_SUBMISSION_LIMITS_MAX_REQUEST_BYTES`, `…_MAX_FILE_BYTES`, `…_MAX_FILES`, `…_MAX_FIELDS` |
 | `NUXT_PUBLIC_PLAUSIBLE_DOMAIN`, `NUXT_PUBLIC_PLAUSIBLE_API_HOST` | `public.plausible.*` | Same names; already runtime |

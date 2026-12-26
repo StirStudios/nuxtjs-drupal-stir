@@ -65,22 +65,32 @@ Cookie forwarding, CSRF, upstream redirect rejection and error normalization
 are unchanged; the saved hop is one internal request per edit.
 
 Drupal `stir_account` Flood limits use Symfony's resolved client IP. To avoid
-collapsing all visitors onto the Nitro proxy address, auth/account calls can
-forward one normalized IP with:
+collapsing all visitors onto the Nitro proxy address, auth/account calls
+forward one normalized visitor IP. Both parts are on by default; a site turns
+either off with `false`:
 
-- `DRUPAL_FORWARD_CLIENT_IP=true`
-- `DRUPAL_TRUST_PROXY=true` only when a trusted ingress strips client-provided
-  forwarding headers and writes its own value
+- `DRUPAL_FORWARD_CLIENT_IP=false` (runtime:
+  `NUXT_DRUPAL_CLIENT_IP_FORWARDING_ENABLED=false`) forwards no address.
+- `DRUPAL_TRUST_PROXY=false` (runtime:
+  `NUXT_DRUPAL_CLIENT_IP_FORWARDING_TRUST_PROXY=false`) ignores `X-Real-IP` and
+  `X-Forwarded-For` and forwards the socket address instead.
+
+**Trusting the proxy headers is safe only when the server in front of Nuxt
+overwrites them.** The default assumes nginx (or another ingress) sets
+`X-Real-IP` from the address it saw. If Nuxt is reached directly, or the
+hosting's proxy passes those headers through unchanged, a visitor can choose
+the address Drupal sees and dodge its per-IP limits: set
+`DRUPAL_TRUST_PROXY=false` there. The raw inbound `X-Forwarded-For` header is
+never copied as-is, and with no usable address nothing is forwarded.
 
 Symfony/Drupal must trust only the Nuxt proxy address before it consumes the
-forwarded header. Leave forwarding disabled until both proxy boundaries are
-configured. The raw inbound `X-Forwarded-For` header is never copied directly.
+forwarded header.
 
-While forwarding is disabled, Drupal's `stir_account` skips its per-IP auth
+While forwarding is off, Drupal's `stir_account` skips its per-IP auth
 flood buckets rather than pooling every visitor onto the proxy address, where
 one attacker exhausting the login IP limit would lock out the whole site.
-Per-identifier limits and Turnstile still apply. After enabling forwarding and
-proxy trust, turn on "Drupal receives the real visitor IP"
+Per-identifier limits and Turnstile still apply. Once Drupal receives the
+forwarded address, turn on "Drupal receives the real visitor IP"
 (`flood_client_ip_trusted`) on the Stir Account settings form to restore per-IP
 limits. Drupal reports a status warning while it is off.
 
