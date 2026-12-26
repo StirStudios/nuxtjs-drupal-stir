@@ -15,6 +15,13 @@ const media = computed(() =>
   ),
 )
 const hasContent = computed(() => Boolean(props.label?.trim() || media.value.length))
+// An image frame is a size container, so it has no width of its own and
+// collapses in a flex row. Without a label it fills the slide; in a marquee,
+// whose slides are as wide as their content, it falls back to 11rem.
+const itemClass = computed(() => [
+  'flex items-center gap-3',
+  !props.label?.trim() && '[&>.media]:w-full [&>.media]:[contain-intrinsic-inline-size:11rem]',
+])
 const ULink = resolveComponent('ULink')
 </script>
 
@@ -23,11 +30,11 @@ const ULink = resolveComponent('ULink')
     :is="linkData.url ? ULink : 'div'"
     v-if="hasContent"
     v-bind="linkData.url ? {
-      class: 'flex items-center gap-3 text-default no-underline',
+      class: [itemClass, 'text-default no-underline'],
       rel: linkData.external ? 'noopener noreferrer' : undefined,
       target: linkData.external ? '_blank' : undefined,
       to: linkData.url,
-    } : { class: 'flex items-center gap-3' }"
+    } : { class: itemClass }"
   >
     <component :is="node" v-for="(node, index) in media" :key="node.key ?? index" />
     <span v-if="label" class="whitespace-nowrap">{{ label }}</span>

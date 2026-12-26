@@ -13,6 +13,7 @@ const menuItems = [{ label: 'Menu', children: [{ label: 'Menu to other', to: '/o
   <UNavigationMenu class="fixed top-0 right-40 z-50" :items="menuItems" />
   <p id="shared-title">{{ page.title || '(empty)' }}</p>
   <p id="site-name">{{ siteName }}</p>
+  <RegionArea area="top" as="aside" />
   <RouteHero v-if="hasRouteHero" />
   <NuxtPage />
 </template>

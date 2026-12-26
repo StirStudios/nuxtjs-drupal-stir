@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { defineComponent } from 'vue'
-import { clearNuxtData } from '#app'
+import { getQuery } from 'h3'
+import { clearNuxtData, useFetch, useRouter } from '#app'
 import { flushPromises } from '@vue/test-utils'
 import { useAppRegionBlocks } from '../../../layers/theme/app/composables/useAppContext'
 import RegionArea from '../../../layers/theme/app/components/RegionArea.vue'
@@ -261,6 +262,91 @@ describe('RegionArea app context fallback', () => {
     expect(wrapper.vm.result.error.value).toBeFalsy()
     expect(wrapper.vm.result.data.value).toEqual([{ element: 'paragraph-text' }])
     wrapper.unmount()
+  })
+
+  describe('client navigation', () => {
+    const block = (id: string) => [{ element: 'paragraph-text', props: { id } }]
+    // The next page's own regions create its context entry before the header's
+    // region follows the route; without that, Nuxt carries the old data over.
+    const NextPage = defineComponent({
+      setup() {
+        useFetch('/api/app-context', { key: 'app-context:/region-two', query: { path: '/region-two' }, dedupe: 'defer', immediate: false })
+        return () => null
+      },
+    })
+    let release: () => void
+    let responses: Record<string, () => unknown>
+
+    beforeEach(async () => {
+      await useRouter().push('/region-one')
+      responses = { '/region-one': () => ({ blocks: { top: block('one') } }) }
+      const pending = new Promise<void>((resolve) => { release = resolve })
+
+      unregisterEndpoint?.()
+      unregisterEndpoint = registerEndpoint('/api/app-context', async (event) => {
+        const path = String(getQuery(event).path)
+
+        state.layoutBlockCalls++
+        if (path === '/region-two') await pending
+        return responses[path]?.()
+      })
+    })
+
+    afterEach(async () => {
+      release()
+      await useRouter().push('/')
+    })
+
+    async function mountAndNavigate() {
+      wrappers.push(await mountSuspended(NextPage, { route: false }))
+      const region = await mountSuspended(RegionArea, { props: { area: 'top' }, route: false })
+
+      wrappers.push(region)
+      await vi.waitFor(() => expect(state.renderedBlocks).toEqual(block('one')))
+      await useRouter().push('/region-two')
+      await vi.waitFor(() => expect(state.layoutBlockCalls).toBeGreaterThan(1))
+      await flushPromises()
+      return region
+    }
+
+    it.each([
+      ['its own blocks', () => ({ blocks: { top: block('two') } }), block('two')],
+      ['no blocks', () => ({ blocks: {} }), []],
+      ['an error', () => new Response('Unavailable', { status: 400 }), []],
+    ])('keeps the blocks until the next page has %s', async (_name, response, expected) => {
+      responses['/region-two'] = response
+      const region = await mountAndNavigate()
+
+      expect(region.find('.rendered-region').exists()).toBe(true)
+      expect(state.renderedBlocks).toEqual(block('one'))
+
+      release()
+      await vi.waitFor(() => expect(region.find('.rendered-region').exists()).toBe(expected.length > 0))
+      if (expected.length) await vi.waitFor(() => expect(state.renderedBlocks).toEqual(expected))
+    })
+
+    it('never keeps the blocks of another area', async () => {
+      responses['/region-two'] = () => ({ blocks: { footer: block('footer') } })
+      const region = await mountAndNavigate()
+
+      await region.setProps({ area: 'footer' })
+      expect(region.find('.rendered-region').exists()).toBe(false)
+      release()
+      await vi.waitFor(() => expect(state.renderedBlocks).toEqual(block('footer')))
+    })
+
+    it('loads the next page after a failed one instead of keeping its fallback', async () => {
+      state.page.value = { blocks: { top: block('fallback') } }
+      responses = {
+        '/region-one': () => new Response('Unavailable', { status: 400 }),
+        '/region-three': () => ({ blocks: { top: block('three') } }),
+      }
+      wrappers.push(await mountSuspended(RegionArea, { props: { area: 'top' }, route: false }))
+      await vi.waitFor(() => expect(state.renderedBlocks).toEqual(block('fallback')))
+
+      await useRouter().push('/region-three')
+      await vi.waitFor(() => expect(state.renderedBlocks).toEqual(block('three')))
+    })
   })
 
   it('dedupes concurrent layout block requests for the route', async () => {

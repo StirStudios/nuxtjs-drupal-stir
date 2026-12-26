@@ -3,7 +3,7 @@
   "package": {
     "name": "nuxtjs-drupal-stir",
     "version": "5.0.0",
-    "packageManager": "pnpm@12.30.1",
+    "packageManager": "pnpm@12.31.0",
     "engines": {
       "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
     }
@@ -893,11 +893,11 @@
     "serverRoutes": 37,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 289,
+    "tests": 290,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
-      "nuxt": 130,
+      "nuxt": 131,
       "scripts": 10,
       "server": 41,
       "unit": 12,
@@ -993,6 +993,7 @@
     "tests/nuxt/runtime/ParagraphCalculatorInit.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphCalendly.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphCarousel.nuxt.spec.ts",
+    "tests/nuxt/runtime/ParagraphCarouselItem.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphDefault.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphFeature.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphHero.nuxt.spec.ts",

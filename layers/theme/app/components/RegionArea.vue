@@ -31,16 +31,25 @@ function loadMissingBlocks() {
 }
 
 onServerPrefetch(loadMissingBlocks)
-if (import.meta.client) void loadMissingBlocks()
+if (import.meta.client) {
+  void loadMissingBlocks()
+  // Nuxt does not request the next page's context after a failed one.
+  watch(appContextStatus, (status) => { if (status === 'idle') void loadMissingBlocks() })
+}
 
-const regionBlocks = computed<AppContextBlock[]>(() => {
+// While the next page's blocks load, the area keeps the blocks it shows, so
+// the page does not jump. The first load has none to keep.
+const region = computed<{ area: string, blocks: AppContextBlock[] }>((previous) => {
+  const { area } = props
+
   if (appContextBlocks.value === undefined && !appContextError.value
     && (appContextStatus.value === 'idle' || appContextStatus.value === 'pending')) {
-    return []
+    return previous?.area === area ? previous : { area, blocks: [] }
   }
 
-  return appContextBlocks.value?.length ? appContextBlocks.value : pageBlocks.value
+  return { area, blocks: appContextBlocks.value?.length ? appContextBlocks.value : pageBlocks.value }
 })
+const regionBlocks = computed(() => region.value.blocks)
 </script>
 
 <template>

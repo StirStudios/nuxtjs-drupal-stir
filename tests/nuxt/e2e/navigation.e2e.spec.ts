@@ -40,7 +40,38 @@ const drupalHeroFixture = (title: string, body: string) => {
   return { ...page, content: { ...page.content, props: { title, type: 'page' } } }
 }
 
+const linkFixture = { element: 'field-link', linkUri: 'https://example.com', linkResolvableUri: 'https://example.com', content: 'https://example.com' }
+const carouselFixture = (presentation: string) => ({
+  element: 'paragraph-carousel',
+  props: { id: presentation, uuid: presentation, presentation, header: `Partners ${presentation}` },
+  slots: {
+    items: ['a', 'b', 'c'].map(name => ({
+      element: 'paragraph-carousel-item',
+      props: { id: name, uuid: name, link: linkFixture },
+      slots: { media: [{ element: 'media-image', props: { type: 'image', src: '/logo.png', alt: name, width: 300, height: 200 } }] },
+    })),
+  },
+})
+const noticeFixture = (text: string) => [{ element: 'paragraph-text', props: { id: 'notice', uuid: 'notice', text: `<p class="notice">${text}</p>` } }]
+
+// What app context sends for each page's top region.
+const topBlocks: Record<string, unknown[]> = {
+  '/notice-one': noticeFixture('Notice one'),
+  '/notice-two': noticeFixture('Notice two'),
+}
+
 const pages: Record<string, unknown> = {
+  '/carousels': {
+    ...pageFixture('Carousels', 'Carousels body'),
+    content: {
+      element: 'node-page',
+      props: { title: 'Carousels', type: 'page', hideTitle: true },
+      slots: { hero: [], section: [carouselFixture('carousel'), carouselFixture('marquee')] },
+    },
+  },
+  '/notice-one': pageFixture('Notice one', 'One body'),
+  '/notice-two': pageFixture('Notice two', 'Two body'),
+  '/notice-none': pageFixture('No notice', 'None body'),
   // Their heroes come from the fixture's app.config.ts.
   '/short-hero': pageFixture('Short', 'Short body', { url: '/tall-hero', title: 'Go to tall' }),
   '/other-hero': pageFixture('Other', 'Other body'),
@@ -80,14 +111,19 @@ const menuItemFixture = { key: 'menu-link', title: 'Menu link', relative: '/firs
 const pageRequests: string[] = []
 
 const drupalFixtureServer = createServer((request, response) => {
-  const path = new URL(request.url || '/', 'http://127.0.0.1').pathname
+  const { pathname: path, searchParams } = new URL(request.url || '/', 'http://127.0.0.1')
   const pagePath = path.replace(/^\/ce-api/, '') || '/'
 
   if (path.startsWith('/ce-api')) pageRequests.push(pagePath)
 
   if (path === '/api/app-context') {
-    response.writeHead(200, { 'content-type': 'application/json', 'x-cache-tags': 'config:system.site' })
-    response.end(JSON.stringify({ blocks: {}, footer_menu: [], site_info: { name: 'Fixture site', mail: '', slogan: '' } }))
+    const blocks = topBlocks[searchParams.get('path') ?? '']
+
+    // Slow enough that a region that empties while it waits is painted.
+    setTimeout(() => {
+      response.writeHead(200, { 'content-type': 'application/json', 'x-cache-tags': 'config:system.site' })
+      response.end(JSON.stringify({ blocks: blocks ? { top: blocks } : {}, footer_menu: [], site_info: { name: 'Fixture site', mail: '', slogan: '' } }))
+    }, blocks ? 200 : 0)
     return
   }
   if (path.includes('/api/menu_items/') || path.startsWith('/api/')) {
@@ -352,6 +388,78 @@ describe('Drupal page navigation', async () => {
     expect(frames.filter(([hero, body]) => hero !== (body === 'Plain' ? '' : body)), 'hero and page always match').toEqual([])
     expect(new Set(frames.slice(framesBefore, superseded).map(([hero]) => hero))).toEqual(new Set(['Short', 'Other']))
     expect(shifts.reduce((total, value) => total + value, 0)).toBeLessThan(0.01)
+    await page.close()
+  }, 60_000)
+
+  it.runIf(browserEnabled)('keeps a region\'s blocks until the next page\'s arrive', async () => {
+    const page = await createPage()
+
+    await page.goto(url('/notice-one'), { waitUntil: 'networkidle' })
+    await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+    expect(await page.textContent('.notice')).toBe('Notice one')
+
+    await page.evaluate(() => {
+      const notices: string[] = []
+      const sample = () => {
+        notices.push(document.querySelector('.notice')?.textContent ?? '')
+        requestAnimationFrame(sample)
+      }
+
+      requestAnimationFrame(sample)
+      Object.assign(window, { notices })
+    })
+    const push = (path: string) => page.evaluate((to) => {
+      const root = document.querySelector('#__nuxt') as unknown as { __vue_app__: { $nuxt: { $router: { push: (path: string) => unknown } } } }
+
+      void root.__vue_app__.$nuxt.$router.push(to)
+    }, path)
+
+    await push('/notice-two')
+    await page.waitForFunction(() => document.querySelector('.notice')?.textContent === 'Notice two')
+    expect(new Set(await page.evaluate(() => (window as unknown as { notices: string[] }).notices)))
+      .toEqual(new Set(['Notice one', 'Notice two']))
+
+    await push('/notice-none')
+    await page.waitForFunction(() => document.querySelector('#page-body')?.textContent === 'None body')
+    await page.waitForFunction(() => !document.querySelector('.notice'))
+    await page.close()
+  }, 60_000)
+
+  it.runIf(browserEnabled)('hydrates carousels for visitors who ask for reduced motion', async () => {
+    for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      const page = await createPage(undefined, { reducedMotion })
+      const messages: string[] = []
+
+      page.on('console', message => messages.push(message.text()))
+      await page.goto(url('/carousels'), { waitUntil: 'networkidle' })
+      await page.waitForFunction(() => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+      await page.waitForTimeout(500)
+
+      expect(messages.filter(text => /hydration/i.test(text)), reducedMotion).toEqual([])
+      expect(await page.getByRole('button', { name: /^Pause/ }).count(), reducedMotion).toBe(reducedMotion === 'reduce' ? 0 : 2)
+      await page.close()
+    }
+  }, 60_000)
+
+  it.runIf(browserEnabled)('gives a linked image without a label a width', async () => {
+    const page = await createPage()
+
+    await page.goto(url('/carousels'), { waitUntil: 'networkidle' })
+    const widths = (selector: string) => page.evaluate(target =>
+      [...document.querySelectorAll(`${target} a > .media`)].map(media => ({
+        media: media.getBoundingClientRect().width,
+        link: media.parentElement!.getBoundingClientRect().width,
+      })), selector)
+    const slides = await widths('.stir-carousel')
+    const marquee = await widths('.stir-marquee')
+
+    expect(slides.length).toBeGreaterThan(0)
+    expect(marquee.length).toBeGreaterThan(0)
+    for (const { media, link } of slides) {
+      expect(link).toBeGreaterThan(100)
+      expect(media).toBe(link)
+    }
+    for (const { media } of marquee) expect(media).toBe(176)
     await page.close()
   }, 60_000)
 
