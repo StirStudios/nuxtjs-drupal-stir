@@ -13,6 +13,17 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Drupal receives the visitor's address by default.** Auth and account calls
+  now forward the visitor IP read from `X-Real-IP` (or the last
+  `X-Forwarded-For` entry) without any setting, so Drupal's per-IP sign-in
+  limits work on a new site with no setup. `DRUPAL_FORWARD_CLIENT_IP=true` and
+  `DRUPAL_TRUST_PROXY=true` are no longer needed and can be removed. Set either
+  to `false` (or `NUXT_DRUPAL_CLIENT_IP_FORWARDING_ENABLED` /
+  `NUXT_DRUPAL_CLIENT_IP_FORWARDING_TRUST_PROXY` at runtime) to turn it off. A
+  site reached without a proxy that overwrites those headers must set
+  `DRUPAL_TRUST_PROXY=false`, or visitors can choose the address Drupal sees.
+  See `docs/runtime-security.md`. `PROTECTED_RATE_LIMIT_TRUST_PROXY` is
+  unchanged.
 - **`stir-menus` checks a site's menus signed in and signed out.** Run it
   against a site after a deploy: `stir-menus https://www.example.com`. It needs
   no account and changes nothing. The packed consumer test runs it before every

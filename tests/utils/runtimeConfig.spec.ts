@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildAssetsDirectory,
   commaSeparatedEnvironment,
+  enabledUnlessFalseEnvironment,
   normalizeEnvironmentUrl,
   positiveIntegerEnvironment,
 } from '../../config/runtime'
@@ -22,6 +23,16 @@ describe('root configuration helpers', () => {
     expect(buildSitemapModuleOptions('https://drupal.example').sources).toEqual([
       '/api/sitemap',
     ])
+  })
+})
+
+describe('enabledUnlessFalseEnvironment', () => {
+  it('stays on unless the setting is false', () => {
+    expect(enabledUnlessFalseEnvironment(undefined)).toBe(true)
+    expect(enabledUnlessFalseEnvironment('')).toBe(true)
+    expect(enabledUnlessFalseEnvironment('true')).toBe(true)
+    expect(enabledUnlessFalseEnvironment('false')).toBe(false)
+    expect(enabledUnlessFalseEnvironment(' FALSE ')).toBe(false)
   })
 })
 

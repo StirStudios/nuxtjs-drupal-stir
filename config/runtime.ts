@@ -11,6 +11,11 @@ export function positiveIntegerEnvironment(
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
+// On unless the setting is exactly `false`, for defaults a site opts out of.
+export function enabledUnlessFalseEnvironment(value: string | undefined): boolean {
+  return value?.trim().toLowerCase() !== 'false'
+}
+
 export function commaSeparatedEnvironment(value: string | undefined): string[] {
   return (value || '')
     .split(',')

@@ -7,6 +7,7 @@ import { addMissingReviewSections } from '../../scripts/compliance/review.mjs'
 import {
   buildAssetsDirectory,
   commaSeparatedEnvironment,
+  enabledUnlessFalseEnvironment,
   positiveIntegerEnvironment,
 } from '../../config/runtime'
 
@@ -214,8 +215,8 @@ export default defineNuxtConfig({
       process.env.DRUPAL_SESSION_COOKIE_NAMES,
     ),
     drupalClientIpForwarding: {
-      enabled: process.env.DRUPAL_FORWARD_CLIENT_IP === 'true',
-      trustProxy: process.env.DRUPAL_TRUST_PROXY === 'true',
+      enabled: enabledUnlessFalseEnvironment(process.env.DRUPAL_FORWARD_CLIENT_IP),
+      trustProxy: enabledUnlessFalseEnvironment(process.env.DRUPAL_TRUST_PROXY),
     },
     public: {
       // Build-time label like indexability: anything but production shows the

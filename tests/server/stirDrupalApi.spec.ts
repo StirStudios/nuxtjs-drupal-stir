@@ -404,6 +404,75 @@ describe('Stir Drupal API boundary', () => {
     )
   })
 
+  describe('visitor address forwarding', () => {
+    const forwardedHeaders = async (
+      forwarding: Record<string, unknown> | undefined,
+      request: { headers?: Record<string, string>, socketAddress?: string } = {},
+    ) => {
+      vi.stubGlobal('useRuntimeConfig', vi.fn().mockReturnValue({
+        apiKey: 'api-key',
+        ...(forwarding ? { drupalClientIpForwarding: forwarding } : {}),
+        public: { drupalCe: { drupalBaseUrl: 'https://cms.example.test' } },
+      }))
+      const raw = vi.fn().mockResolvedValue({
+        _data: {},
+        headers: { getSetCookie: () => [] },
+      })
+
+      vi.stubGlobal('$fetch', { raw })
+
+      const { event } = createEvent()
+      const req = (event as { node: { req: Record<string, unknown> & { headers: Record<string, string> } } }).node.req
+
+      Object.assign(req.headers, request.headers)
+      if (request.socketAddress) req.socket = { remoteAddress: request.socketAddress }
+
+      await stirDrupalApiRequest(event, '/api/auth/login', { forwardClientIp: true })
+
+      return raw.mock.calls[0]?.[1].headers as Record<string, string>
+    }
+
+    const behindNginx = { headers: { 'x-real-ip': '203.0.113.10' }, socketAddress: '192.0.2.4' }
+
+    it('forwards the address nginx saw when nothing is configured', async () => {
+      for (const forwarding of [undefined, {}]) {
+        expect(await forwardedHeaders(forwarding, behindNginx)).toMatchObject({
+          'x-forwarded-for': '203.0.113.10',
+          'x-real-ip': '203.0.113.10',
+        })
+      }
+    })
+
+    it('keeps the behaviour of sites that set both settings to true', async () => {
+      expect(await forwardedHeaders({ enabled: true, trustProxy: true }, behindNginx)).toMatchObject({
+        'x-real-ip': '203.0.113.10',
+      })
+    })
+
+    it('forwards nothing when a site turns forwarding off', async () => {
+      const headers = await forwardedHeaders({ enabled: false }, behindNginx)
+
+      expect(headers).not.toHaveProperty('x-real-ip')
+      expect(headers).not.toHaveProperty('x-forwarded-for')
+    })
+
+    it('ignores the proxy headers of a site that stops trusting them', async () => {
+      expect(await forwardedHeaders({ trustProxy: false }, behindNginx)).toMatchObject({
+        'x-forwarded-for': '192.0.2.4',
+        'x-real-ip': '192.0.2.4',
+      })
+    })
+
+    it('forwards nothing without a usable address', async () => {
+      for (const request of [{}, { headers: { 'x-real-ip': 'not-an-address' } }]) {
+        const headers = await forwardedHeaders(undefined, request)
+
+        expect(headers).not.toHaveProperty('x-real-ip')
+        expect(headers).not.toHaveProperty('x-forwarded-for')
+      }
+    })
+  })
+
   it('does not expose upstream server errors or messages', () => {
     expect(() => throwStirDrupalApiError({
       statusCode: 500,

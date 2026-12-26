@@ -315,9 +315,11 @@ export const getStirForwardedClientIp = (
     ? rawConfig as Record<string, unknown>
     : {}
 
-  if (forwarding.enabled !== true) return undefined
+  // On by default; only `false` (NUXT_DRUPAL_CLIENT_IP_FORWARDING_* at
+  // runtime) turns either part off.
+  if (forwarding.enabled === false) return undefined
 
-  return getStirVisitorIp(event, forwarding.trustProxy === true)
+  return getStirVisitorIp(event, forwarding.trustProxy !== false)
 }
 
 export const markStirPrivateResponse = (event: H3Event): void => {
