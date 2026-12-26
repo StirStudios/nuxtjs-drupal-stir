@@ -298,6 +298,25 @@ describe('ParagraphCarousel (Nuxt runtime)', () => {
     expect(wrapper.findComponent({ name: 'UCarousel' }).exists()).toBe(false)
   })
 
+  it('renders the pause control on the server whatever the motion preference', async () => {
+    preferredMotion.value = 'reduce'
+    let onFirstRender: boolean | undefined
+
+    const wrapper = await mountSuspended(ParagraphCarousel, {
+      props: { items: [h('article', 'One'), h('article', 'Two')] },
+      global: {
+        stubs: {
+          // Records whether the control is part of the first render.
+          UButton: defineComponent({ setup: () => { onFirstRender = true; return () => h('button') } }),
+        },
+      },
+    })
+
+    expect(onFirstRender).toBe(true)
+    expect(wrapper.find('button').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('keeps legacy media when the ordered items slot is empty', async () => {
     const wrapper = await mountSuspended(ParagraphCarousel, {
       slots: {

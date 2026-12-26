@@ -90,6 +90,10 @@ const carouselIsVisible = ref(false)
 const userPaused = ref(false)
 const hovered = ref(false)
 const contentId = useId()
+// The server cannot know the motion preference, so the control renders until
+// the carousel mounts; otherwise hydration finds a button it did not expect.
+const showMotionControl = computed(() => slides.value.length > 1
+  && !(mounted.value && preferredMotion.value === 'reduce'))
 const motionPaused = computed(() => userPaused.value || hovered.value
   || preferredMotion.value === 'reduce' || !carouselIsVisible.value)
 const parentImageSlot = inject(imageSlotKey, undefined)
@@ -286,7 +290,7 @@ function releasePointerArrowFocus(event: PointerEvent) {
   >
     <div ref="carouselRoot" :data-stir-carousel-label="baseLabel">
       <UButton
-        v-if="slides.length > 1 && preferredMotion !== 'reduce'"
+        v-if="showMotionControl"
         :aria-controls="mounted ? contentId : undefined"
         class="sr-only focus:not-sr-only focus:absolute focus:z-20"
         color="neutral"
