@@ -13,6 +13,18 @@ untouched do not need one.
 
 ## Unreleased
 
+- **A region keeps its blocks while the next page's load.** On client
+  navigation `RegionArea` emptied for a few frames, so a notice above the header
+  vanished and the page jumped. It now shows the previous page's blocks until
+  the new ones arrive, then exactly the new page's. It also loads the next
+  page's blocks after a failed request, which left the region empty before.
+- **Carousels hydrate cleanly for visitors who prefer reduced motion.** The
+  pause control is now in the server HTML and the first client render for
+  everyone, and is removed once the carousel mounts when motion is reduced.
+- **Carousel items without a label show their image.** A linked image collapsed
+  to no width. It now fills its slide, or is 11rem wide in a marquee. A site
+  that set a width through `stirTheme.carousel.root` can keep it or remove it.
+  Items with a label are unchanged.
 - **Drupal receives the visitor's address by default.** Auth and account calls
   now forward the visitor IP read from `X-Real-IP` (or the last
   `X-Forwarded-For` entry) without any setting, so Drupal's per-IP sign-in
