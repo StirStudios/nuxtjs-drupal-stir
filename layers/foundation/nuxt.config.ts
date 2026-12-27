@@ -193,8 +193,9 @@ export default defineNuxtConfig({
     [
       'nuxt-vitalizer',
       {
+        // The page's own scripts stay preloaded, after the first paint
+        // (server/plugins/script-preloads).
         disablePrefetchLinks: true,
-        disablePreloadLinks: true,
       },
     ],
   ] as Array<

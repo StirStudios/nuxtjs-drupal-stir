@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Pages respond sooner on slow connections.** The page's script files are
+  listed in the HTML again and requested just after the first paint, instead of
+  being found in waves after the entry script. On a slow phone, two client
+  homepages were ready about 2.5 to 3 seconds sooner, with the same first paint
+  and main image. The document head gains a `stir-script-preloads` template and
+  a short inline script, so a site with a strict Content Security Policy must
+  allow that script as it does Nuxt's own.
 - **The front-page hero can show the site's logo.** Set
   `stirTheme.hero.front.logo` to the logo's classes and the hero renders
   `AppLogo` above its text, so a site need not paste a logo image into the
