@@ -194,7 +194,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "chrome-launcher": "^1.2.3",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
@@ -206,7 +206,7 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "vue": "^3.5.48",
-    "vue-tsc": "^3.4.4"
+    "vue-tsc": "^3.4.5"
   },
   "release-it": {
     "$schema": "https://unpkg.com/release-it/schema/release-it.json",
