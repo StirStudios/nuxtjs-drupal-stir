@@ -133,6 +133,24 @@ describe('MediaItem (Nuxt runtime)', () => {
     wrapper.unmount()
   })
 
+  // Sized to its box from the server HTML on: a thumbnail sized only after
+  // hydration is downloaded twice.
+  it.each(['image', 'video'])('sizes the preview of an overlay %s for its fixed-height box', async (type) => {
+    const wrapper = await mountSuspended(MediaItem, {
+      props: {
+        index: 0,
+        mediaHeight: 'break',
+        node: h('div'),
+        overlay: true,
+        tk: { propsOf: () => ({ type, src: '/preview.webp', width: 1920, height: 1080 }) } as Pick<SlotsToolkit, 'propsOf'>,
+      },
+    })
+
+    expect(wrapper.get('img').attributes('sizes')).not.toMatch(/^auto/)
+    expect(wrapper.find('picture > source').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('passes a contextual corner style to visual media', async () => {
     const wrapper = await mountSuspended(MediaItem, {
       props: {

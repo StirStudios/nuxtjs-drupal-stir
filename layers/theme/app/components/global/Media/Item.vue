@@ -57,7 +57,7 @@ const loadingProps = computed(() => {
 const overlayImageProps = computed(() => {
   const { imageClass, ...rest } = mediaProps.value
 
-  return { ...rest, ...loadingProps.value }
+  return { ...rest, ...loadingProps.value, mediaHeight: props.mediaHeight }
 })
 const renderedMediaProps = computed(() => ({ ...mediaProps.value, ...loadingProps.value }))
 const visibleTitle = computed(() =>
