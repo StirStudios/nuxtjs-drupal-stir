@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Video thumbnails in fixed-height boxes download once.** An overlay video's
+  thumbnail was sized only after hydration, so a phone could load it twice. It
+  now gets the Media height, as images do, and loads the crop its box shows.
 - **Pages respond sooner on slow connections.** The page's script files are
   listed in the HTML again and requested just after the first paint, instead of
   being found in waves after the entry script. On a slow phone, two client
