@@ -879,6 +879,10 @@ hero: {
     // slogan, renders beneath it as an H2.
     subtitle: 'replace',
     subtitleClass: '',
+    // Classes for the site's AppLogo, shown above the hero text on the front
+    // page. Empty shows no logo. AppLogo can `inject('isHero', false)` to load
+    // a larger image first here.
+    logo: '',
     // false hides the hero text on the front page only.
     showText: true,
   },
