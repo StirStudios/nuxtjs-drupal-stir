@@ -1,9 +1,10 @@
 // Nuxt lists a page's script files up front, so the browser need not find them
 // in waves, each waiting for the last. Asked for straight away they delay the
 // first paint and the main image, so they wait in a template, as Nuxt's own
-// prefetch hints do, until the page has painted. The script follows the
-// stylesheet, so it runs once the CSS has loaded.
-const activate = 'requestAnimationFrame(()=>setTimeout(()=>document.head.append(document.getElementById("stir-script-preloads").content)))'
+// prefetch hints do, until the browser reports the paint. A timer after the next
+// frame can beat the paint, and over a fast connection the scripts then finish
+// before it.
+const activate = 'new PerformanceObserver((_,o)=>{o.disconnect();document.head.append(document.getElementById("stir-script-preloads").content)}).observe({type:"paint",buffered:true})'
 
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html) => {
