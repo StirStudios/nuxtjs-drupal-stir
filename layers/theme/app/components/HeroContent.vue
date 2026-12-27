@@ -108,6 +108,11 @@ defineSlots<{ button?(): unknown }>()
     </EditableRichText>
   </div>
 
+  <!-- Decorative beside the heading, which already names the page. -->
+  <div v-if="isFront && heroTheme.front.logo" :aria-hidden="heading ? 'true' : undefined">
+    <AppLogo :add-classes="heroTheme.front.logo" surface="dark" />
+  </div>
+
   <EditableRichText
     v-if="showText && (heroText?.trim() || canEdit)"
     :id="id"

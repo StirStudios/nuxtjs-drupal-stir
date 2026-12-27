@@ -218,6 +218,8 @@ type StirThemeHeroConfig = {
   front?: {
     subtitle?: 'replace' | 'below'
     subtitleClass?: ClassValue
+    /** Classes for the site's AppLogo above the hero text; empty shows no logo. */
+    logo?: string
     showText?: boolean
   } & LooseRecord
   overlay?: ClassValue

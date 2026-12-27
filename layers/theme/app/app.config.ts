@@ -173,6 +173,7 @@ export default defineAppConfig({
       front: {
         subtitle: 'replace',
         subtitleClass: '',
+        logo: '',
         showText: true,
       },
     },
