@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **The front-page hero can show the site's logo.** Set
+  `stirTheme.hero.front.logo` to the logo's classes and the hero renders
+  `AppLogo` above its text, so a site need not paste a logo image into the
+  Drupal hero text. Empty by default, so existing sites are unchanged.
 - **A region keeps its blocks while the next page's load.** On client
   navigation `RegionArea` emptied for a few frames, so a notice above the header
   vanished and the page jumped. It now shows the previous page's blocks until

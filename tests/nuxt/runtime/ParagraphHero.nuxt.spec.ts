@@ -26,6 +26,15 @@ const makePage = (title: string): Page => ({
   metatags: { meta: [], link: [], jsonld: [] },
 })
 
+const AppLogoStub = defineComponent({
+  props: { addClasses: String },
+  setup(props) {
+    const isHero = inject('isHero', false)
+
+    return () => h('span', { class: ['site-logo', props.addClasses], 'data-hero': String(isHero) })
+  },
+})
+
 describe('Paragraph Hero lead loading', () => {
   const HeroImage = defineComponent({
     props: { type: String, loading: String, fetchpriority: String },
@@ -427,6 +436,38 @@ describe('Drupal Hero page ownership and headings', () => {
         expect(wrapper.find('h2.subtitle').exists()).toBe(false)
         expect(wrapper.get('h1').text()).toBe('Front page title')
         expect(wrapper.find('.lead').exists()).toBe(true)
+        wrapper.unmount()
+      })
+    })
+
+    it('shows the site logo above the text on the front page only when configured', async () => {
+      const page = ref(makePage('Front page title'))
+
+      page.value.is_front_page = true
+      const mountHero = () => mountSuspended(Hero, {
+        props: { text: '<p>Intro</p>' },
+        global: {
+          provide: { [drupalPageKey as symbol]: page },
+          stubs: { AppLogo: AppLogoStub },
+        },
+      })
+      const plain = await mountHero()
+
+      expect(plain.find('.site-logo').exists()).toBe(false)
+      plain.unmount()
+
+      await withHeroTheme({ front: { logo: 'w-full' } }, async () => {
+        const wrapper = await mountHero()
+        const logo = wrapper.get('.site-logo')
+
+        expect(logo.classes()).toContain('w-full')
+        expect(logo.attributes('data-hero')).toBe('true')
+        expect(logo.element.parentElement?.getAttribute('aria-hidden')).toBe('true')
+        expect(logo.element.compareDocumentPosition(wrapper.get('.lead').element))
+          .toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+        page.value.is_front_page = false
+        await nextTick()
+        expect(wrapper.find('.site-logo').exists()).toBe(false)
         wrapper.unmount()
       })
     })
