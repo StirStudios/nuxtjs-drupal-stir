@@ -42,7 +42,7 @@ useEarlyInput((value) => {
   >
     <label
       v-if="props.floatingLabel"
-      :class="[webform.labels.floatingClass, isRequired && webform.labels.requiredClass]"
+      :class="[webform.labels.textareaFloatingClass, isRequired && webform.labels.requiredClass]"
       :for="id"
     >
       <span class="inline-flex">

@@ -154,6 +154,29 @@ describe('FieldRenderer (Nuxt runtime)', () => {
       .toContain('mt-2')
   })
 
+  it('rests a floating text area label on its first line, not its middle', async () => {
+    const mount = (type: string) => mountSuspended(FieldRenderer, {
+      props: {
+        field: {
+          '#type': type,
+          '#name': 'example_field',
+          '#title': 'Example field',
+          '#floatingLabel': true,
+        } as WebformFieldProps,
+        fieldName: 'example_field',
+        state: {},
+      },
+    })
+
+    const textarea = (await mount('textarea')).find('label[for]').classes()
+    const input = (await mount('textfield')).find('label[for]').classes()
+
+    expect(textarea).toContain('peer-placeholder-shown:top-7')
+    expect(textarea).not.toContain('peer-placeholder-shown:top-1/2')
+    expect(textarea).toContain('peer-focus:top-0')
+    expect(input).toContain('peer-placeholder-shown:top-1/2')
+  })
+
   it('adds the same label gap to radio groups', async () => {
     const field: WebformFieldProps = {
       '#type': 'radio',

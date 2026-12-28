@@ -12,13 +12,11 @@ type WebformThemeConfig = {
   showToasts?: boolean
   submitButtonSize?: unknown
   formClass?: string
-  fieldGroup?: string
   fieldGroupHeader?: string
   autoAdvanceNotice?: string
   description?: string
   wizardPageTitle?: string
   response?: string
-  spacing?: string
   submitAlign?: string
   submitComponent?: string
   fieldVariant?: string
@@ -52,6 +50,8 @@ const emit = defineEmits<{
   (e: 'update:turnstileToken', value: string): void
 }>()
 
+// Spacing depends on whether the site uses floating labels.
+const layout = useStirWebformTheme()
 const form = useTemplateRef('form')
 const pageHeading = useTemplateRef<HTMLElement>('pageHeading')
 const confirmation = useTemplateRef<HTMLElement>('confirmation')
@@ -234,7 +234,7 @@ defineExpose({
   <UForm
     v-if="!isFormSubmitted"
     ref="form"
-    :class="[props.themeWebform.formClass, props.themeWebform.spacing]"
+    :class="[props.themeWebform.formClass, layout.spacing]"
     novalidate
     :schema="schema"
     :state="state"
@@ -292,7 +292,7 @@ defineExpose({
           class="section-desc"
           v-html="trustedHtml(String(fields[fieldName]?.parentDescription ?? ''))"
         />
-        <div :class="props.themeWebform.fieldGroup">
+        <div :class="layout.fieldGroup">
           <template
             v-for="groupedFieldName in getGroupFields(
               String(fields[fieldName]?.parent ?? ''),
@@ -322,7 +322,7 @@ defineExpose({
       <template v-else-if="isOnCurrentPage(fieldName) && shouldRenderIndividualField(fieldName) && rowOf(fieldName)">
         <div
           v-if="rowFields(rowOf(fieldName)!)[0] === fieldName"
-          :class="['grid gap-x-4 gap-y-8', rowColumns(rowOf(fieldName)!)]"
+          :class="['grid gap-x-4', layout.rowGap, rowColumns(rowOf(fieldName)!)]"
         >
           <template v-for="cell in rowCells(rowOf(fieldName)!)" :key="cell[0]">
             <FieldRenderer
