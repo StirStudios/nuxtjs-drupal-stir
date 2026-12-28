@@ -3,10 +3,10 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { readUrlArgument, resolveSiteUrl } from '../seo/html.mjs'
-import { collectSignals, evaluateServices, loadLegalText, plainText } from './discovery.mjs'
+import { collectSignals, evaluateFreeServices, evaluateServices, loadLegalText, plainText } from './discovery.mjs'
 import { legalCopyFindings, unpublishedCopyFindings } from './legal.mjs'
 import { missingReviewMarkers } from './review.mjs'
-import { mailingListFindings, webformFindings } from './webforms.mjs'
+import { freeWebformFindings, mailingListFindings, webformFindings } from './webforms.mjs'
 
 const projectRoot = resolve(process.cwd())
 const configPath = resolve(projectRoot, 'compliance/site.json')
@@ -59,11 +59,11 @@ async function findDrupalConfigDirectory() {
   return null
 }
 
-async function checkDrupalWebforms() {
+async function readDrupalWebforms() {
   const directory = await findDrupalConfigDirectory()
   if (!directory) {
     warn('Drupal config export was not found; Webform defaults were not verified.')
-    return
+    return null
   }
 
   let settingsSource = null
@@ -80,13 +80,91 @@ async function checkDrupalWebforms() {
     }
   }
 
+  return { settingsSource, forms }
+}
+
+async function checkDrupalWebforms() {
+  const webforms = await readDrupalWebforms()
+  if (!webforms) return
+
   webformFindings({
-    settingsSource,
-    forms,
+    ...webforms,
     dataHandling: config.dataHandling,
     formIds: config.technology?.formIds,
   }).forEach(error)
-  mailingListFindings(forms).forEach(warn)
+  mailingListFindings(webforms.forms).forEach(warn)
+}
+
+const TRACKERS = [
+  ['Google Tag Manager', /googletagmanager\.com|GTM-[A-Z0-9]+/i],
+  ['Meta Pixel', /connect\.facebook\.net|fbevents\.js|fbq\s*\(/i],
+]
+
+async function reportSourceReferences(patterns, report) {
+  const sourceFiles = [
+    ...await collectSourceFiles(resolve(projectRoot, 'app')),
+    ...await collectSourceFiles(resolve(projectRoot, 'server')),
+    resolve(projectRoot, 'nuxt.config.ts'),
+  ]
+
+  for (const file of sourceFiles) {
+    try {
+      const source = await readFile(file, 'utf8')
+      for (const [name, pattern] of patterns) {
+        if (pattern.test(source)) report(name, relative(projectRoot, file))
+      }
+    } catch {
+      // Optional source paths may not exist.
+    }
+  }
+}
+
+// Compares tracked copy with the live pages, then returns the legal text the
+// disclosure checks read: the tracked copy, or the live page without one.
+async function resolveLegalText(documents, renderedDocuments) {
+  const legal = await loadLegalText(projectRoot, documents)
+  for (const [key, document] of Object.entries(documents ?? {})) {
+    if (document?.file && !legal.sources[key]) error(`documents.${key}.file ${document.file} was not found.`)
+    if (legal.sources[key]) notes.push(`SOURCE documents.${key}: ${legal.sources[key]}`)
+    else if (renderedDocuments[key]) {
+      legal.text[key] = renderedDocuments[key]
+      notes.push(`SOURCE documents.${key}: ${siteUrl}${document.path}`)
+    }
+  }
+  // Tracked copy is the approved wording; the live page must show it.
+  const published = {}
+  for (const key of Object.keys(legal.sources)) published[key] = renderedDocuments[key]
+  unpublishedCopyFindings(
+    Object.fromEntries(Object.keys(legal.sources).map(key => [key, legal.text[key]])),
+    published,
+    documents,
+  ).forEach(liveIssue)
+  return legal.text
+}
+
+function reportServices(services) {
+  for (const line of services.detected) notes.push(`DETECT ${line}`)
+  services.warnings.forEach(warn)
+  services.errors.forEach(error)
+}
+
+// A free-level site has only a short privacy page: check that page, and report
+// anything that needs the full audit.
+async function auditFreeLevel() {
+  notes.push('LEVEL free: only the privacy page is checked. This is not a compliance audit.')
+  const documents = {
+    privacy: { title: 'Privacy Policy', path: '/privacy-policy', ...config.documents?.privacy },
+  }
+  const rendered = siteUrl ? { privacy: await checkPublicDocument(documents.privacy) } : {}
+  const legalText = await resolveLegalText(documents, rendered)
+  const signals = await collectSignals(projectRoot, await findDrupalConfigDirectory())
+
+  reportServices(evaluateFreeServices(signals, config, legalText))
+  const webforms = await readDrupalWebforms()
+  if (webforms) freeWebformFindings(webforms).forEach(error)
+  await reportSourceReferences(TRACKERS, (name, file) =>
+    error(`${name} reference found in ${file}; this site has outgrown the free privacy page.`))
+  legalCopyFindings(legalText).warnings.forEach(warn)
 }
 
 async function checkPublicDocument(document) {
@@ -145,9 +223,17 @@ if (config) {
     notes.push(`PRELAUNCH ${siteUrl} is not serving this project yet; live page findings are warnings.`)
   }
   if (JSON.stringify(config).includes('REPLACE_')) {
-    error('compliance/site.json still contains starter-template REPLACE_* values.')
+    error(config.level === 'free'
+      ? 'compliance/site.json still contains starter-template REPLACE_* values; a free-level site needs only version, level and owner.domain.'
+      : 'compliance/site.json still contains starter-template REPLACE_* values.')
   }
+  if (config.level !== undefined && config.level !== 'free') {
+    error('level must be "free" when provided; leave it out for the full audit.')
+  }
+}
 
+if (config?.level === 'free') await auditFreeLevel()
+else if (config) {
   try {
     const review = await readFile(reviewPath, 'utf8')
     if (missingReviewMarkers(review).length) {
@@ -225,54 +311,18 @@ if (config) {
     warn('performance.auditRoutes should list the home page and the heaviest template for pnpm audit:perf.')
   }
 
-  const sourceFiles = [
-    ...await collectSourceFiles(resolve(projectRoot, 'app')),
-    ...await collectSourceFiles(resolve(projectRoot, 'server')),
-    resolve(projectRoot, 'nuxt.config.ts'),
-  ]
-  const patterns = [
+  await reportSourceReferences([
     ['Enzuzo', /app\.enzuzo\.com|__enzuzo/i],
-    ['Google Tag Manager', /googletagmanager\.com|GTM-[A-Z0-9]+/i],
-    ['Meta Pixel', /connect\.facebook\.net|fbevents\.js|fbq\s*\(/i],
+    ...TRACKERS,
     ['enabled UserWay', /userway\s*:\s*\{\s*enabled\s*:\s*true/i],
-  ]
-
-  for (const file of sourceFiles) {
-    try {
-      const source = await readFile(file, 'utf8')
-      for (const [name, pattern] of patterns) {
-        if (pattern.test(source)) warn(`${name} reference found in ${relative(projectRoot, file)}.`)
-      }
-    } catch {
-      // Optional source paths may not exist.
-    }
-  }
+  ], (name, file) => warn(`${name} reference found in ${file}.`))
 
   // Discover active services from repository evidence and hold each one to
   // its inventory and disclosure requirements.
   const signals = await collectSignals(projectRoot, await findDrupalConfigDirectory())
-  const legal = await loadLegalText(projectRoot, config.documents)
-  for (const [key, document] of Object.entries(config.documents ?? {})) {
-    if (document?.file && !legal.sources[key]) error(`documents.${key}.file ${document.file} was not found.`)
-    if (legal.sources[key]) notes.push(`SOURCE documents.${key}: ${legal.sources[key]}`)
-    else if (renderedDocuments[key]) {
-      legal.text[key] = renderedDocuments[key]
-      notes.push(`SOURCE documents.${key}: ${siteUrl}${document.path}`)
-    }
-  }
-  // Tracked copy is the approved wording; the live page must show it.
-  const published = {}
-  for (const key of Object.keys(legal.sources)) published[key] = renderedDocuments[key]
-  unpublishedCopyFindings(
-    Object.fromEntries(Object.keys(legal.sources).map(key => [key, legal.text[key]])),
-    published,
-    config.documents,
-  ).forEach(liveIssue)
-  const services = evaluateServices(signals, config, legal.text)
-  for (const line of services.detected) notes.push(`DETECT ${line}`)
-  services.warnings.forEach(warn)
-  services.errors.forEach(error)
-  const copy = legalCopyFindings(legal.text, config.legal)
+  const legalText = await resolveLegalText(config.documents, renderedDocuments)
+  reportServices(evaluateServices(signals, config, legalText))
+  const copy = legalCopyFindings(legalText, config.legal)
   copy.warnings.forEach(warn)
   copy.errors.forEach(error)
 }

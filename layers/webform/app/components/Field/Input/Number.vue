@@ -98,7 +98,7 @@ useEarlyInput((value) => {
 </script>
 
 <template>
-  <div class="relative">
+  <div class="group relative">
     <UInputNumber
       :id="id"
       v-model="modelValue"
@@ -114,12 +114,12 @@ useEarlyInput((value) => {
       :ui="inputUi"
       :variant="fieldVariant"
     />
-    <label
+    <FieldFloatingLabel
       v-if="floatingLabel"
-      :class="[webform.labels.staticFloatingClass, isRequired && webform.labels.requiredClass]"
       :for="id"
-    >
-      {{ field['#title'] }}
-    </label>
+      :required="isRequired"
+      static
+      :title="field['#title']"
+    />
   </div>
 </template>

@@ -40,15 +40,13 @@ useEarlyInput((value) => {
     :ui="textareaUi"
     :variant="fieldVariant"
   >
-    <label
+    <FieldFloatingLabel
       v-if="props.floatingLabel"
-      :class="[webform.labels.textareaFloatingClass, isRequired && webform.labels.requiredClass]"
       :for="id"
-    >
-      <span class="inline-flex">
-        {{ props.field['#title'] }}
-      </span>
-    </label>
+      :required="isRequired"
+      textarea
+      :title="props.field['#title']"
+    />
     <template v-if="showsCharacterCount(length, maxLength)" #trailing>
       <span class="text-xs text-muted tabular-nums" role="status">
         {{ length }}/{{ maxLength }}

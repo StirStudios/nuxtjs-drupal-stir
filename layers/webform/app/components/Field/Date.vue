@@ -103,7 +103,7 @@ const calendarModel = computed({
 </script>
 
 <template>
-  <div class="relative">
+  <div class="group relative">
     <UPopover
       v-model:open="popoverOpen"
       class="w-full"
@@ -140,12 +140,12 @@ const calendarModel = computed({
         />
       </template>
     </UPopover>
-    <label
+    <FieldFloatingLabel
       v-if="floatingLabel"
-      :class="[webform.labels.staticFloatingClass, field['#required'] === true && webform.labels.requiredClass]"
       :for="id"
-    >
-      {{ field['#title'] }}
-    </label>
+      :required="field['#required'] === true"
+      static
+      :title="field['#title']"
+    />
   </div>
 </template>

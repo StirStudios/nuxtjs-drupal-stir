@@ -48,6 +48,9 @@ function formatUsPhoneBody(digits: string): string {
   return `(${area}) ${prefix}-${line}`
 }
 
+// Formats a number US-style only while it can still be one: up to 10 digits,
+// or +1 and up to 10 more. Any other number, such as +44, or one with more
+// digits, keeps every digit, so a visitor abroad never loses any.
 export function formatTelDisplayValue(value: unknown): string {
   const sanitized = sanitizeTelValue(value)
   const hasLeadingPlus = sanitized.startsWith('+')
@@ -55,15 +58,18 @@ export function formatTelDisplayValue(value: unknown): string {
 
   if (!digits) return hasLeadingPlus ? '+' : ''
 
-  if (hasLeadingPlus && digits.startsWith('1')) {
-    const countryCode = '+1'
-    const localDigits = digits.slice(1, 11)
-    const formattedLocal = formatUsPhoneBody(localDigits)
+  if (hasLeadingPlus && digits.startsWith('1') && digits.length <= 11) {
+    const formattedLocal = formatUsPhoneBody(digits.slice(1))
 
-    return formattedLocal ? `${countryCode} ${formattedLocal}` : countryCode
+    return formattedLocal ? `+1 ${formattedLocal}` : '+1'
   }
 
-  return formatUsPhoneBody(digits.slice(0, 10))
+  // An international number keeps the visitor's own spacing.
+  if (hasLeadingPlus) return sanitized
+  if (digits.length <= 10) return formatUsPhoneBody(digits)
+
+  // Too long for a US number: drop the US formatting it had while shorter.
+  return digits
 }
 
 export function normalizeNumberBounds(

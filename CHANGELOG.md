@@ -13,6 +13,22 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`pnpm audit:compliance` has a free level.** A site with only the free
+  privacy page sets `"level": "free"` in `compliance/site.json`. The audit then
+  checks that page alone, and reports an error when the site gains something
+  that needs the full audit. Sites without `level` are audited as before. See
+  `docs/compliance.md`.
+- **Raised floating labels have no background.** Outline fields draw their
+  border with a gap the raised label sits in, so the label reads on any surface
+  behind the form, and turns red with the border on an error. Inputs, text
+  areas, selects, number and date fields share the new `FieldFloatingLabel`.
+  `useStirWebformTheme()` gains `labels.notchClass`, `labels.staticNotchClass`
+  and `labels.legendClass`; the label classes lose `bg-default`. Outline fields
+  with floating labels are now 24px apart; material stays at 20px.
+- **Phone numbers from abroad keep every digit.** A phone field formats a number
+  US-style only while it can be one (up to 10 digits, or +1 and 10). A number
+  starting with another country code keeps the visitor's own spacing, and a
+  longer number keeps all its digits instead of being cut to 10.
 - **Forms with floating labels are tighter.** With floating labels on and no
   `webform.spacing` or `webform.fieldGroup` set, fields are 20px apart instead
   of 32px, and flexbox rows match. A site's own values still win. The layer no

@@ -52,6 +52,12 @@ type ResolvedStirWebformTheme = StirWebformTheme & {
     floatingClass: string[]
     /** Text areas rest the label on their first line, not their middle. */
     textareaFloatingClass: string[]
+    /** Outline border with a gap for the raised label; empty for material. */
+    notchClass: string[]
+    /** The notch for controls whose label always rests on the border. */
+    staticNotchClass: string[]
+    /** Invisible copy of the label that sizes the gap. */
+    legendClass: string
     staticFloatingClass: string[]
     requiredClass: string
   }
@@ -61,6 +67,7 @@ const defaultLabelBase = [
   'text-default pointer-events-none absolute z-10 text-sm font-medium transition-all duration-150 ease-out',
   'peer-placeholder-shown:text-dimmed peer-placeholder-shown:text-base peer-placeholder-shown:font-normal',
   'peer-focus:text-primary peer-focus:text-sm peer-focus:font-medium',
+  'peer-aria-invalid:text-error',
 ]
 
 type FormFieldRequiredOverride = {
@@ -84,40 +91,65 @@ export function useStirWebformTheme(): ResolvedStirWebformTheme {
   const floatingClass = (restingTop: string) => [
     isMaterial
       ? '-top-2 start-0 peer-placeholder-shown:top-3 peer-focus:-top-2'
-      : `top-0 start-2.5 -translate-y-1/2 rounded-sm bg-default px-1.5 ${restingTop} peer-placeholder-shown:start-4 peer-placeholder-shown:bg-transparent peer-placeholder-shown:px-0 peer-focus:top-0 peer-focus:start-2.5 peer-focus:bg-default peer-focus:px-1.5`,
+      : `top-0 start-2.5 -translate-y-1/2 px-1.5 ${restingTop} peer-placeholder-shown:start-4 peer-placeholder-shown:px-0 peer-focus:top-0 peer-focus:start-2.5 peer-focus:px-1.5`,
     ...defaultLabelBase,
     ...resolvedLabelBase,
   ].filter(Boolean)
 
   const floating = webform.labels?.floating ?? forms.floatingLabels
-  // Floating labels sit inside their fields, so fields need less room between
-  // them. A site's own `spacing` or `fieldGroup` still wins.
+  // Floating labels need less room between fields: 20px for material, whose
+  // label sits inside the field; 24px for outline, whose raised label takes
+  // half its height above the border. A site's own `spacing` or `fieldGroup`
+  // still wins.
+  const gap = !floating
+    ? { spacing: 'space-y-8', row: 'gap-y-8' }
+    : isMaterial
+      ? { spacing: 'space-y-5', row: 'gap-y-5' }
+      : { spacing: 'space-y-6', row: 'gap-y-6' }
 
   return {
     ...webform,
-    spacing: webform.spacing ?? (floating ? 'space-y-5' : 'space-y-8'),
-    fieldGroup: webform.fieldGroup ?? (floating ? 'mb-14 space-y-5' : 'mb-14 space-y-8'),
-    rowGap: floating ? 'gap-y-5' : 'gap-y-8',
+    spacing: webform.spacing ?? gap.spacing,
+    fieldGroup: webform.fieldGroup ?? `mb-14 ${gap.spacing}`,
+    rowGap: gap.row,
     fieldVariant,
     compactControlClass: [
       'min-h-12.5',
       isMaterial ? 'px-0!' : 'px-4!',
-    ],
+      // The notched border in FieldFloatingLabel replaces Nuxt UI's ring.
+      !isMaterial && 'ring-0!',
+    ].filter(Boolean) as string[],
     floatingControlClass: [
       'peer',
       isMaterial ? 'px-0!' : 'px-4!',
       'pt-4!',
       'pb-2.5!',
-    ],
+      // The notched border in FieldFloatingLabel replaces Nuxt UI's ring.
+      !isMaterial && 'ring-0!',
+    ].filter(Boolean) as string[],
     labels: {
       floating,
       ...webform.labels,
       floatingClass: floatingClass('peer-placeholder-shown:top-1/2'),
       textareaFloatingClass: floatingClass('peer-placeholder-shown:top-7'),
+      notchClass: isMaterial
+        ? []
+        : [
+            'pointer-events-none absolute inset-x-0 -top-[5px] bottom-0 m-0 min-w-0 rounded-md border border-accented px-[9px] text-start transition-colors',
+            'peer-focus:border-primary peer-aria-invalid:border-error',
+            'peer-placeholder-shown:[&>legend]:max-w-0 peer-placeholder-shown:[&>legend]:px-0 peer-focus:[&>legend]:max-w-full peer-focus:[&>legend]:px-1.5',
+          ],
+      staticNotchClass: isMaterial
+        ? []
+        : [
+            'pointer-events-none absolute inset-x-0 -top-[5px] bottom-0 m-0 min-w-0 rounded-md border border-accented px-[9px] text-start transition-colors',
+            'group-focus-within:border-primary group-has-[[aria-invalid=true]]:border-error',
+          ],
+      legendClass: 'invisible block h-2.5 max-w-full overflow-hidden whitespace-nowrap p-0 px-1.5 text-sm font-medium leading-none transition-[max-width,padding] duration-150 ease-out',
       staticFloatingClass: [
         isMaterial
           ? '-top-[11px] start-0'
-          : 'top-0 start-2.5 -translate-y-1/2 rounded-sm bg-default px-1.5',
+          : 'top-0 start-2.5 -translate-y-1/2 px-1.5 group-focus-within:text-primary group-has-[[aria-invalid=true]]:text-error',
         ...defaultLabelBase,
         ...resolvedLabelBase,
       ].filter(Boolean),

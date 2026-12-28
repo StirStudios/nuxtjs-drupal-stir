@@ -177,6 +177,27 @@ describe('FieldRenderer (Nuxt runtime)', () => {
     expect(input).toContain('peer-placeholder-shown:top-1/2')
   })
 
+  it('gives raised outline labels a gap in the border instead of a background', async () => {
+    const wrapper = await mountSuspended(FieldRenderer, {
+      props: {
+        field: {
+          '#type': 'textfield',
+          '#name': 'example_field',
+          '#title': 'Example field',
+          '#floatingLabel': true,
+        } as WebformFieldProps,
+        fieldName: 'example_field',
+        state: {},
+      },
+    })
+
+    const notch = wrapper.find('fieldset[aria-hidden="true"]')
+
+    expect(notch.exists()).toBe(true)
+    expect(notch.find('legend').text()).toBe('Example field')
+    expect(wrapper.find('label[for]').classes()).not.toContain('bg-default')
+  })
+
   it('adds the same label gap to radio groups', async () => {
     const field: WebformFieldProps = {
       '#type': 'radio',
