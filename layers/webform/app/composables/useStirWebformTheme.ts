@@ -46,6 +46,8 @@ type ResolvedStirWebformTheme = StirWebformTheme & {
   floatingControlClass: string[]
   labels: NonNullable<StirWebformTheme['labels']> & {
     floatingClass: string[]
+    /** Text areas rest the label on their first line, not their middle. */
+    textareaFloatingClass: string[]
     staticFloatingClass: string[]
     requiredClass: string
   }
@@ -73,6 +75,16 @@ export function useStirWebformTheme(): ResolvedStirWebformTheme {
     ? labelBase
     : [labelBase ?? '']
 
+  // `restingTop` places an empty outline field's label; material labels rest
+  // on the first line whatever the control.
+  const floatingClass = (restingTop: string) => [
+    isMaterial
+      ? '-top-2 start-0 peer-placeholder-shown:top-3 peer-focus:-top-2'
+      : `top-0 start-2.5 -translate-y-1/2 rounded-sm bg-default px-1.5 ${restingTop} peer-placeholder-shown:start-4 peer-placeholder-shown:bg-transparent peer-placeholder-shown:px-0 peer-focus:top-0 peer-focus:start-2.5 peer-focus:bg-default peer-focus:px-1.5`,
+    ...defaultLabelBase,
+    ...resolvedLabelBase,
+  ].filter(Boolean)
+
   return {
     ...webform,
     fieldVariant,
@@ -89,13 +101,8 @@ export function useStirWebformTheme(): ResolvedStirWebformTheme {
     labels: {
       floating: webform.labels?.floating ?? forms.floatingLabels,
       ...webform.labels,
-      floatingClass: [
-        isMaterial
-          ? '-top-2 start-0 peer-placeholder-shown:top-3 peer-focus:-top-2'
-          : 'top-0 start-2.5 -translate-y-1/2 rounded-sm bg-default px-1.5 peer-placeholder-shown:top-1/2 peer-placeholder-shown:start-4 peer-placeholder-shown:bg-transparent peer-placeholder-shown:px-0 peer-focus:top-0 peer-focus:start-2.5 peer-focus:bg-default peer-focus:px-1.5',
-        ...defaultLabelBase,
-        ...resolvedLabelBase,
-      ].filter(Boolean),
+      floatingClass: floatingClass('peer-placeholder-shown:top-1/2'),
+      textareaFloatingClass: floatingClass('peer-placeholder-shown:top-7'),
       staticFloatingClass: [
         isMaterial
           ? '-top-[11px] start-0'

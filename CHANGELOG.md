@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Floating labels on empty text areas sit on the first line.** They were
+  centred in the box. `useStirWebformTheme()` gains
+  `labels.textareaFloatingClass`; inputs keep `labels.floatingClass`.
 - **Video thumbnails in fixed-height boxes download once.** An overlay video's
   thumbnail was sized only after hydration, so a phone could load it twice. It
   now gets the Media height, as images do, and loads the crop its box shows.
