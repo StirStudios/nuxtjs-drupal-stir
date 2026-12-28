@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Forms with floating labels are tighter.** With floating labels on and no
+  `webform.spacing` or `webform.fieldGroup` set, fields are 20px apart instead
+  of 32px, and flexbox rows match. A site's own values still win. The layer no
+  longer sets either key in `app.config`; `useStirWebformTheme()` resolves them
+  and adds `rowGap`.
 - **Floating labels on empty text areas sit on the first line.** They were
   centred in the box. `useStirWebformTheme()` gains
   `labels.textareaFloatingClass`; inputs keep `labels.floatingClass`.

@@ -42,6 +42,10 @@ type StirWebformTheme = {
 }
 
 type ResolvedStirWebformTheme = StirWebformTheme & {
+  spacing: string
+  fieldGroup: string
+  /** Vertical gap between flexbox rows, matching `spacing`. */
+  rowGap: string
   compactControlClass: string[]
   floatingControlClass: string[]
   labels: NonNullable<StirWebformTheme['labels']> & {
@@ -85,8 +89,15 @@ export function useStirWebformTheme(): ResolvedStirWebformTheme {
     ...resolvedLabelBase,
   ].filter(Boolean)
 
+  const floating = webform.labels?.floating ?? forms.floatingLabels
+  // Floating labels sit inside their fields, so fields need less room between
+  // them. A site's own `spacing` or `fieldGroup` still wins.
+
   return {
     ...webform,
+    spacing: webform.spacing ?? (floating ? 'space-y-5' : 'space-y-8'),
+    fieldGroup: webform.fieldGroup ?? (floating ? 'mb-14 space-y-5' : 'mb-14 space-y-8'),
+    rowGap: floating ? 'gap-y-5' : 'gap-y-8',
     fieldVariant,
     compactControlClass: [
       'min-h-12.5',
@@ -99,7 +110,7 @@ export function useStirWebformTheme(): ResolvedStirWebformTheme {
       'pb-2.5!',
     ],
     labels: {
-      floating: webform.labels?.floating ?? forms.floatingLabels,
+      floating,
       ...webform.labels,
       floatingClass: floatingClass('peer-placeholder-shown:top-1/2'),
       textareaFloatingClass: floatingClass('peer-placeholder-shown:top-7'),

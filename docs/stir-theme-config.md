@@ -1208,7 +1208,7 @@ webform: {
 - `submitComponent` optionally names a globally registered custom submit action component. When empty or unresolved, the default `UButton` submit action is used.
 - `fieldComponents` maps a Webform element name (its Drupal `#name`) to a globally registered component that renders that one field instead of the layer's, for a site-specific widget such as options loaded from an endpoint. The component receives `field`, `fieldName` and `state` and sits inside the layer's `UFormField`, so the label, description, required marker, conditions and validation stay the layer's. Drupal still validates the value. An unresolved name falls back to the layer's field.
 - Most projects do not need a `webform` override. Override only values that genuinely differ from these defaults.
-- `spacing` controls the root form rhythm, while `fieldGroup` controls fields inside each Drupal group and the space after that group. There is no separate `spacingLarge` setting.
+- `spacing` controls the root form rhythm, while `fieldGroup` controls fields inside each Drupal group and the space after that group. There is no separate `spacingLarge` setting. Left unset, both use 20px between fields (`space-y-5`) when floating labels are on and 32px (`space-y-8`) when they are off; flexbox rows use the same vertical gap. A value set here always wins.
 
 Common downstream webform override:
 
