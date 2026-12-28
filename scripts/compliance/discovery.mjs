@@ -121,7 +121,8 @@ const detectPayments = signals =>
  * `inventory` names the compliance/site.json field that must declare an active
  * service; `disclosures` names wording the tracked or rendered legal copy must
  * contain. A rule applies only when its evidence is found, so a brochure site
- * is never held to subscription or account requirements.
+ * is never held to subscription or account requirements. `paid` marks a
+ * service the free privacy page does not cover.
  */
 export const SERVICE_RULES = [
   {
@@ -199,6 +200,7 @@ export const SERVICE_RULES = [
     // The Calendly paragraph loads Calendly's scheduling widget, so a site
     // with the bundle must disclose it or record why it is unused.
     id: 'calendly',
+    paid: true,
     label: 'Calendly scheduling',
     detect: signals => [
       ...modules(signals, /^stir_layout_builder_paragraph_calendly$/),
@@ -221,6 +223,7 @@ export const SERVICE_RULES = [
   },
   {
     id: 'accounts',
+    paid: true,
     label: 'Public user accounts',
     detect: signals =>
       signals.userRegistration && signals.userRegistration !== 'admin_only'
@@ -236,6 +239,7 @@ export const SERVICE_RULES = [
   },
   {
     id: 'payments',
+    paid: true,
     label: 'Online payments',
     detect: detectPayments,
     inventory: { path: 'technology.vendors', pattern: /stripe|paypal|braintree|square|payment/i },
@@ -267,6 +271,7 @@ export const SERVICE_RULES = [
   },
   {
     id: 'newsletter',
+    paid: true,
     label: 'Newsletter or marketing email',
     detect: signals => [
       ...modules(signals, /^(?:simplenews|mailchimp|(?:stir_)?sendy|constant_contact|klaviyo|hubspot)/),
@@ -312,7 +317,7 @@ function textAt(config, path) {
   return typeof value === 'string' ? value : ''
 }
 
-export function evaluateServices(signals, config, legalText = {}) {
+export function evaluateServices(signals, config, legalText = {}, rules = SERVICE_RULES) {
   const errors = []
   const warnings = []
   const detected = []
@@ -324,7 +329,7 @@ export function evaluateServices(signals, config, legalText = {}) {
     if (!ruleIds.has(id)) warnings.push(`technology.inactive.${id} does not match a discoverable service.`)
   }
 
-  for (const rule of SERVICE_RULES) {
+  for (const rule of rules) {
     const evidence = rule.detect(signals)
     const declared = rule.inventory ? rule.inventory.pattern.test(textAt(config, rule.inventory.path)) : false
 
@@ -377,4 +382,28 @@ export function evaluateServices(signals, config, legalText = {}) {
   }
 
   return { errors, warnings, detected }
+}
+
+/**
+ * Checks a free-level site: its privacy page covers the simple services found,
+ * and nothing found needs the full audit.
+ */
+export function evaluateFreeServices(signals, config, legalText = {}) {
+  const inactive = config?.technology?.inactive ?? {}
+  const outgrown = SERVICE_RULES
+    .filter(rule => rule.paid && !(rule.id in inactive))
+    .map(rule => ({ rule, evidence: rule.detect(signals) }))
+    .filter(({ evidence }) => evidence.length)
+    .map(({ rule, evidence }) => `${rule.label} (${evidence[0]}): this site has outgrown the free privacy page.`)
+
+  // The free page has no inventory or other documents to hold a service to.
+  const rules = SERVICE_RULES
+    .filter(rule => !rule.paid || rule.id in inactive)
+    .map(rule => ({
+      ...rule,
+      inventory: undefined,
+      disclosures: rule.disclosures?.filter(({ document }) => document === 'privacy'),
+    }))
+  const services = evaluateServices(signals, { technology: { inactive } }, legalText, rules)
+  return { ...services, errors: [...outgrown, ...services.errors] }
 }

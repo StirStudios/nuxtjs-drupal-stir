@@ -36,6 +36,29 @@ staging value can never point an audit at the wrong site. To check another
 origin deliberately, pass it on the command line, such as
 `pnpm audit:seo --url http://localhost:3000`. Every run prints its `TARGET`.
 
+### Free privacy page sites
+
+A simple site with only a short privacy page, and no paid compliance audit,
+sets `level` to `free`. This is its whole `compliance/site.json`:
+
+```json
+{ "version": 1, "level": "free", "owner": { "domain": "example.com" } }
+```
+
+The audit then checks only that page: it is live at `/privacy-policy`, matches
+`compliance/legal/privacy-policy.html` when that file exists, and covers the
+services it detects. Every open form must delete old submissions and store no
+IP addresses. Terms, an accessibility statement, a review schedule and an
+inventory are not required.
+
+It reports an error when the site outgrows the free page: public accounts,
+payments, a newsletter or mailing list, Calendly booking, file uploads, Google
+Tag Manager or the Meta Pixel. `technology.inactive` still records an installed
+but unused service. The audit cannot detect everything that needs the full
+audit, such as a site aimed at children. A pass is not a compliance audit.
+
+`prelaunch`, below, works the same way at this level.
+
 ### Before a site launches
 
 Until cutover, `owner.domain` still resolves to the outgoing site, so the audit

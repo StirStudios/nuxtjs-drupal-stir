@@ -895,12 +895,12 @@
     "serverRoutes": 37,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 291,
+    "tests": 292,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
       "nuxt": 131,
-      "scripts": 10,
+      "scripts": 11,
       "server": 42,
       "unit": 12,
       "utils": 78
@@ -1058,6 +1058,7 @@
     "tests/nuxt/runtime/useStirDrupalCe.nuxt.spec.ts",
     "tests/scripts/complianceDiscovery.spec.ts",
     "tests/scripts/complianceFleet.spec.ts",
+    "tests/scripts/complianceFree.spec.ts",
     "tests/scripts/complianceLegal.spec.ts",
     "tests/scripts/complianceReview.spec.ts",
     "tests/scripts/complianceWebforms.spec.ts",

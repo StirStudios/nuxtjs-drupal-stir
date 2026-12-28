@@ -37,6 +37,39 @@ export function mailingListFindings(forms) {
   return warnings
 }
 
+const storesIp = (source, disabledByDefault) => !disabledByDefault
+  && !enabled(source, 'form_confidential')
+  && !enabled(source, 'form_disable_remote_addr')
+
+/**
+ * Checks the forms of a free-level site, which may only be simple contact forms.
+ *
+ * @param {{ settingsSource: string | null, forms: Array<{ source: string }> }} input Exported Webform config.
+ * @returns {string[]} Blocking findings.
+ */
+export function freeWebformFindings({ settingsSource, forms }) {
+  const errors = []
+  const disabledByDefault = settingsSource !== null && enabled(settingsSource, 'default_form_disable_remote_addr')
+  for (const { source } of forms) {
+    const id = formId(source)
+    if (!id || /^status:\s*closed\s*$/m.test(source)) continue
+
+    if (/#type['"]?:\s*['"]?(?:managed_file|webform_\w+_file)\b/.test(source)) {
+      errors.push(`Drupal Webform ${id} accepts file uploads; this site has outgrown the free privacy page.`)
+    }
+    if (/^\s+id:\s*['"]?stir_sendy_subscribe\b/m.test(source)) {
+      errors.push(`Drupal Webform ${id} adds people to a mailing list; this site has outgrown the free privacy page.`)
+    }
+    if (storesIp(source, disabledByDefault)) {
+      errors.push(`Drupal Webform ${id} stores the submitter IP; turn on form_disable_remote_addr.`)
+    }
+    if (!PURGES_COMPLETED.has(scalar(source, 'purge') ?? 'none') || !(Number(scalar(source, 'purge_days')) > 0)) {
+      errors.push(`Drupal Webform ${id} never deletes completed submissions; set purge and purge_days.`)
+    }
+  }
+  return errors
+}
+
 /**
  * @param {object} input
  * @param {string | null} input.settingsSource webform.settings.yml, or null when unreadable.
@@ -61,10 +94,7 @@ export function webformFindings({ settingsSource, forms, dataHandling = {}, form
     if (!id) continue
     exportedIds.add(id)
 
-    const storesIp = !enabled(source, 'form_confidential')
-      && !enabled(source, 'form_disable_remote_addr')
-      && !disablesIpByDefault
-    if (inventoryDisablesIp && storesIp) {
+    if (inventoryDisablesIp && storesIp(source, disablesIpByDefault)) {
       errors.push(`Drupal Webform ${id} stores the submitter IP contrary to the inventory.`)
     }
 

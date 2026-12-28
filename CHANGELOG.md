@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`pnpm audit:compliance` has a free level.** A site with only the free
+  privacy page sets `"level": "free"` in `compliance/site.json`. The audit then
+  checks that page alone, and reports an error when the site gains something
+  that needs the full audit. Sites without `level` are audited as before. See
+  `docs/compliance.md`.
 - **Raised floating labels have no background.** Outline fields draw their
   border with a gap the raised label sits in, so the label reads on any surface
   behind the form, and turns red with the border on an error. Inputs, text
