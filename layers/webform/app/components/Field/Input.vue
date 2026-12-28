@@ -112,15 +112,12 @@ useEarlyInput(updateFieldValue)
     @keydown="handleTelKeydown"
     @update:model-value="updateFieldValue"
   >
-    <label
+    <FieldFloatingLabel
       v-if="floatingLabel"
-      :class="[webform.labels.floatingClass, isRequired && webform.labels.requiredClass]"
       :for="id"
-    >
-      <span class="inline-flex">
-        {{ field['#title'] }}
-      </span>
-    </label>
+      :required="isRequired"
+      :title="field['#title']"
+    />
     <template v-if="showsCharacterCount(length, maxLength)" #trailing>
       <span class="text-xs text-muted tabular-nums" role="status">
         {{ length }}/{{ maxLength }}

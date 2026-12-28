@@ -86,7 +86,7 @@ const handleButtonClick = (value: string, event: MouseEvent) => {
       />
     </div>
   </template>
-  <div v-else class="relative">
+  <div v-else class="group relative">
     <component
       :is="isSearchable ? USelectMenu : USelect"
       :id="id"
@@ -102,12 +102,12 @@ const handleButtonClick = (value: string, event: MouseEvent) => {
       value-key="value"
       :variant="fieldVariant"
     />
-    <label
+    <FieldFloatingLabel
       v-if="floatingLabel"
-      :class="[webform.labels.staticFloatingClass, isRequired && webform.labels.requiredClass]"
       :for="id"
-    >
-      {{ field?.['#title'] }}
-    </label>
+      :required="isRequired"
+      static
+      :title="field?.['#title']"
+    />
   </div>
 </template>

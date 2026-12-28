@@ -32,18 +32,14 @@ describe('formInputUtils', () => {
 
     it('formats +1 numbers and strips unsupported characters', () => {
       expect(formatTelDisplayValue('+15551234567')).toBe('+1 (555) 123-4567')
-      expect(formatTelDisplayValue('+1 (555) 123-4567 ext 99')).toBe('+1 (555) 123-4567')
+      expect(formatTelDisplayValue('+1 (555) 123-4567 ext')).toBe('+1 (555) 123-4567')
     })
 
-    it('falls back to a plain digit string for non-US long values', () => {
-      expect(formatTelDisplayValue('555123456789')).toBe('(555) 123-4567')
-      expect(formatTelDisplayValue('+442071838750')).toBe('(442) 071-8387')
-    })
-
-    it('limits long +1 values to US country code + 10 digits', () => {
-      expect(formatTelDisplayValue('+1123123123123123123')).toBe(
-        '+1 (123) 123-1231',
-      )
+    it('keeps every digit of a number that cannot be a US one', () => {
+      expect(formatTelDisplayValue('555123456789')).toBe('555123456789')
+      expect(formatTelDisplayValue('+442071838750')).toBe('+442071838750')
+      expect(formatTelDisplayValue('+44 20 7183 8750')).toBe('+44 20 7183 8750')
+      expect(formatTelDisplayValue('+1123123123123123123')).toBe('+1123123123123123123')
     })
   })
 

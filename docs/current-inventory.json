@@ -282,6 +282,7 @@
       "layers/webform/app/components/Field/DateTime/Select.vue",
       "layers/webform/app/components/Field/DateTime.vue",
       "layers/webform/app/components/Field/File.vue",
+      "layers/webform/app/components/Field/FloatingLabel.vue",
       "layers/webform/app/components/Field/Input/Number.vue",
       "layers/webform/app/components/Field/Input/Slider.vue",
       "layers/webform/app/components/Field/Input.vue",
@@ -693,6 +694,7 @@
         "layers/webform/app/components/Field/DateTime/Select.vue",
         "layers/webform/app/components/Field/DateTime.vue",
         "layers/webform/app/components/Field/File.vue",
+        "layers/webform/app/components/Field/FloatingLabel.vue",
         "layers/webform/app/components/Field/Input/Number.vue",
         "layers/webform/app/components/Field/Input/Slider.vue",
         "layers/webform/app/components/Field/Input.vue",
@@ -885,7 +887,7 @@
     "removalPolicy": "Search all validation consumers, document a replacement, deprecate for at least one compatible release, and remove only in a major release."
   },
   "counts": {
-    "components": 145,
+    "components": 146,
     "composables": 81,
     "utils": 84,
     "plugins": 11,
