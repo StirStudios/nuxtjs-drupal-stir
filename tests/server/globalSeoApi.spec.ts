@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captureStirDrupalApiError, stirDrupalApiRequest } from '../../layers/foundation/server/utils/stirDrupalApi'
 import {
   fetchGlobalSeo,
+  globalSeoIconHref,
   parseGlobalSeoResponse,
 } from '../../layers/seo/server/utils/globalSeoApi'
 
@@ -57,5 +58,25 @@ describe('globalSeoApi', () => {
       link: [],
     })
     expect(captureStirDrupalApiError).toHaveBeenCalledWith(event, failure)
+  })
+
+  it('picks the Drupal icon for /favicon.ico, preferring .ico', () => {
+    expect(globalSeoIconHref([
+      { rel: 'canonical', href: '/' },
+      { rel: 'icon', href: '/sites/default/files/meta/icon-32.png', sizes: '32x32' },
+      { rel: 'shortcut icon', href: '/sites/default/files/meta/favicon.ico?v=2' },
+    ])).toBe('/sites/default/files/meta/favicon.ico?v=2')
+    expect(globalSeoIconHref([
+      { rel: 'icon', href: 'https://cdn.example.com/icon.png' },
+    ])).toBe('https://cdn.example.com/icon.png')
+  })
+
+  it('finds no icon when Drupal sets none or names an unsafe one', () => {
+    expect(globalSeoIconHref([])).toBeNull()
+    expect(globalSeoIconHref([
+      { rel: 'apple-touch-icon', href: '/touch.png' },
+      { rel: 'icon', href: '//evil.example.net/x.ico' },
+      { rel: 'icon', href: 'javascript:alert(1)' },
+    ])).toBeNull()
   })
 })

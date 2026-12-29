@@ -61,3 +61,17 @@ export async function fetchGlobalSeo(
     }
   }
 }
+
+/**
+ * The site's icon from Drupal's global head links, for /favicon.ico: the
+ * first .ico icon, else the first icon of any type. Only a site path or an
+ * http(s) URL is returned, so the redirect never leaves for another scheme.
+ */
+export function globalSeoIconHref(link: GlobalSeoAttributes[]): string | null {
+  const icons = link
+    .filter(attributes => attributes.rel?.split(/\s+/).includes('icon'))
+    .map(attributes => attributes.href?.trim() ?? '')
+    .filter(href => /^(?:\/(?!\/)|https?:\/\/)/i.test(href))
+
+  return icons.find(href => /\.ico(?:[?#]|$)/i.test(href)) ?? icons[0] ?? null
+}
