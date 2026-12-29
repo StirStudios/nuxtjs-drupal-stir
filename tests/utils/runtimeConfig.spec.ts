@@ -24,6 +24,10 @@ describe('root configuration helpers', () => {
       '/api/sitemap',
     ])
   })
+
+  it('keeps the styled sitemap view on', () => {
+    expect(buildSitemapModuleOptions('').xsl).toBe('/__sitemap__/style.xsl')
+  })
 })
 
 describe('enabledUnlessFalseEnvironment', () => {

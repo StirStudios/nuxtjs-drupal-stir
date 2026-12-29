@@ -12,6 +12,8 @@ export function buildSitemapModuleOptions(drupalUrl: string) {
     exclude: sitemapExcludedRoutes,
     runtimeCacheStorage: { driver: 'memory' },
     cacheMaxAgeSeconds: 0,
+    // Newer @nuxtjs/sitemap versions ship the styled browser view off; keep it on.
+    xsl: '/__sitemap__/style.xsl',
     xslColumns: [
       { label: 'URL', width: '50%' },
       {
