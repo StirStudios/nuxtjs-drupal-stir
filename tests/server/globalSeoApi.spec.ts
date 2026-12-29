@@ -81,28 +81,27 @@ describe('globalSeoApi', () => {
     ])).toBeNull()
   })
 
-  it('falls back to the homepage metatags when stir_seo is off', async () => {
+  it('reads the /favicon.ico icon from the homepage metatags, without cookies', async () => {
     vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }))
-    vi.mocked(stirDrupalApiRequest)
-      .mockRejectedValueOnce(Object.assign(new Error('Not Found'), { statusCode: 404 }))
-      .mockResolvedValueOnce({
-        metatags: {
-          meta: [],
-          link: [{ rel: 'icon', href: 'https://cdn.example.com/sites/default/files/favicon.ico' }],
-        },
-      })
+    vi.mocked(stirDrupalApiRequest).mockResolvedValueOnce({
+      metatags: {
+        meta: [],
+        link: [{ rel: 'icon', href: 'https://cdn.example.com/sites/default/files/favicon.ico' }],
+      },
+    })
 
     await expect(fetchSiteIconHref({} as never))
       .resolves.toBe('https://cdn.example.com/sites/default/files/favicon.ico')
-    expect(vi.mocked(stirDrupalApiRequest).mock.calls[1]?.[1]).toBe('/ce-api/')
+    expect(vi.mocked(stirDrupalApiRequest)).toHaveBeenCalledWith({}, '/ce-api/', { method: 'GET' })
   })
 
-  it('finds no icon when neither source names one', async () => {
+  it('finds no icon when the homepage names none, and lets CMS failures throw', async () => {
     vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }))
     vi.mocked(stirDrupalApiRequest)
-      .mockResolvedValueOnce({ lang: 'en', meta: [], link: [] })
       .mockResolvedValueOnce({ content: {} })
+      .mockRejectedValueOnce(new Error('timeout'))
 
     await expect(fetchSiteIconHref({} as never)).resolves.toBeNull()
+    await expect(fetchSiteIconHref({} as never)).rejects.toThrow('timeout')
   })
 })

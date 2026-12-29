@@ -13,10 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
-- **`/favicon.ico` works without `stir_seo`.** When `/api/seo/global` is
-  missing or names no icon, the route reads the icon from the homepage's
-  Custom Elements metatags (Metatag's favicon tags). A site's own
-  `public/favicon.ico` still wins.
+- **`/favicon.ico` works without `stir_seo`.** The route now reads the icon
+  from the homepage's Custom Elements metatags (Metatag's favicon tags), the
+  same icons the page head shows, instead of `/api/seo/global`. A CMS failure
+  answers 503 and is not cached. A site's own `public/favicon.ico` still wins.
 - **`/favicon.ico` serves the site's Drupal icon.** Before, Nitro answered
   with a 1x1 GIF placeholder sent as text and cached for 30 days. The new
   server route redirects (302, cached for an hour) to the first `.ico` icon in

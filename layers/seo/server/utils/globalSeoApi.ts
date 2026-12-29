@@ -84,28 +84,17 @@ function linkList(value: unknown): GlobalSeoAttributes[] {
 }
 
 /**
- * The site's icon for /favicon.ico. Drupal's global head links come first
- * (stir_seo); sites without that module still send their Metatag icons with
- * every page, so the homepage's metatags are the fallback.
+ * The site's icon for /favicon.ico, from the homepage's Metatag links: the
+ * same icons the page head shows, with or without stir_seo. Sent without the
+ * visitor's cookies, as the answer is cached publicly. A CMS failure throws,
+ * so it is never cached as "no icon".
  */
 export async function fetchSiteIconHref(
   event: Parameters<typeof stirDrupalApiRequest>[0],
 ): Promise<string | null> {
-  const fromGlobal = globalSeoIconHref((await fetchGlobalSeo(event)).link)
-
-  if (fromGlobal) return fromGlobal
-
   const { ceApiEndpoint } = resolveDrupalCeConfig(useRuntimeConfig(event).public)
+  const page = await stirDrupalApiRequest<unknown>(event, `${ceApiEndpoint}/`, { method: 'GET' })
+  const metatags = isRecord(page) ? page.metatags : undefined
 
-  try {
-    const page = await stirDrupalApiRequest<unknown>(event, `${ceApiEndpoint}/`, { method: 'GET' })
-    const metatags = isRecord(page) ? page.metatags : undefined
-
-    return globalSeoIconHref(linkList(isRecord(metatags) ? metatags.link : undefined))
-  }
-  catch (error) {
-    captureStirDrupalApiError(event, error)
-
-    return null
-  }
+  return globalSeoIconHref(linkList(isRecord(metatags) ? metatags.link : undefined))
 }
