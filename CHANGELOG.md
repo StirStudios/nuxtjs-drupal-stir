@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **`/favicon.ico` serves the site's Drupal icon.** Before, Nitro answered
+  with a 1x1 GIF placeholder sent as text and cached for 30 days. The new
+  server route redirects (302, cached for an hour) to the first `.ico` icon in
+  Drupal's global head links, or to the first icon of any type. When Drupal
+  sets no icon it answers 404, cached for five minutes. Nothing goes in `public/`.
 - **`pnpm audit:compliance` has a free level.** A site with only the free
   privacy page sets `"level": "free"` in `compliance/site.json`. The audit then
   checks that page alone, and reports an error when the site gains something

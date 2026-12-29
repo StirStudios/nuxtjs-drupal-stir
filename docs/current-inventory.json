@@ -522,6 +522,7 @@
       "/api/webform/submit",
       "/api/workspace-preview",
       "/api/workspace-preview/exit",
+      "/favicon.ico",
       "/llms.txt",
       "/sites/default/files/**",
       "/workspace-preview/:id"
@@ -892,7 +893,7 @@
     "utils": 84,
     "plugins": 11,
     "middleware": 5,
-    "serverRoutes": 37,
+    "serverRoutes": 38,
     "productionDependencies": 37,
     "developmentDependencies": 24,
     "tests": 292,
