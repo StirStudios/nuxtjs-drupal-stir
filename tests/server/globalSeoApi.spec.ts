@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captureStirDrupalApiError, stirDrupalApiRequest } from '../../layers/foundation/server/utils/stirDrupalApi'
 import {
   fetchGlobalSeo,
+  fetchSiteIconHref,
   globalSeoIconHref,
   parseGlobalSeoResponse,
 } from '../../layers/seo/server/utils/globalSeoApi'
@@ -78,5 +79,30 @@ describe('globalSeoApi', () => {
       { rel: 'icon', href: '//evil.example.net/x.ico' },
       { rel: 'icon', href: 'javascript:alert(1)' },
     ])).toBeNull()
+  })
+
+  it('falls back to the homepage metatags when stir_seo is off', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }))
+    vi.mocked(stirDrupalApiRequest)
+      .mockRejectedValueOnce(Object.assign(new Error('Not Found'), { statusCode: 404 }))
+      .mockResolvedValueOnce({
+        metatags: {
+          meta: [],
+          link: [{ rel: 'icon', href: 'https://cdn.example.com/sites/default/files/favicon.ico' }],
+        },
+      })
+
+    await expect(fetchSiteIconHref({} as never))
+      .resolves.toBe('https://cdn.example.com/sites/default/files/favicon.ico')
+    expect(vi.mocked(stirDrupalApiRequest).mock.calls[1]?.[1]).toBe('/ce-api/')
+  })
+
+  it('finds no icon when neither source names one', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ public: {} }))
+    vi.mocked(stirDrupalApiRequest)
+      .mockResolvedValueOnce({ lang: 'en', meta: [], link: [] })
+      .mockResolvedValueOnce({ content: {} })
+
+    await expect(fetchSiteIconHref({} as never)).resolves.toBeNull()
   })
 })

@@ -3,6 +3,7 @@ import type {
   GlobalSeoProducerPayload,
   GlobalSeoResponse,
 } from '../../shared/types/globalSeo'
+import { resolveDrupalCeConfig } from '../../../foundation/shared/utils/drupalCeConfig'
 import { captureStirDrupalApiError, stirDrupalApiRequest } from '../../../foundation/server/utils/stirDrupalApi'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -74,4 +75,37 @@ export function globalSeoIconHref(link: GlobalSeoAttributes[]): string | null {
     .filter(href => /^(?:\/(?!\/)|https?:\/\/)/i.test(href))
 
   return icons.find(href => /\.ico(?:[?#]|$)/i.test(href)) ?? icons[0] ?? null
+}
+
+function linkList(value: unknown): GlobalSeoAttributes[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is GlobalSeoAttributes => isRecord(item))
+    : []
+}
+
+/**
+ * The site's icon for /favicon.ico. Drupal's global head links come first
+ * (stir_seo); sites without that module still send their Metatag icons with
+ * every page, so the homepage's metatags are the fallback.
+ */
+export async function fetchSiteIconHref(
+  event: Parameters<typeof stirDrupalApiRequest>[0],
+): Promise<string | null> {
+  const fromGlobal = globalSeoIconHref((await fetchGlobalSeo(event)).link)
+
+  if (fromGlobal) return fromGlobal
+
+  const { ceApiEndpoint } = resolveDrupalCeConfig(useRuntimeConfig(event).public)
+
+  try {
+    const page = await stirDrupalApiRequest<unknown>(event, `${ceApiEndpoint}/`, { method: 'GET' })
+    const metatags = isRecord(page) ? page.metatags : undefined
+
+    return globalSeoIconHref(linkList(isRecord(metatags) ? metatags.link : undefined))
+  }
+  catch (error) {
+    captureStirDrupalApiError(event, error)
+
+    return null
+  }
 }
