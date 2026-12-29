@@ -13,9 +13,6 @@ untouched do not need one.
 
 ## Unreleased
 
-- **`/sitemap.xml` is styled in the browser again.** Newer `@nuxtjs/sitemap`
-  versions turn the XSL view off by default; the layer turns it back on
-  (`/__sitemap__/style.xsl`). Crawlers read the same XML as before.
 - **`/favicon.ico` serves the site's Drupal icon.** Before, Nitro answered
   with a 1x1 GIF placeholder sent as text and cached for 30 days. The new
   server route redirects (302, cached for an hour) to the first `.ico` icon in
