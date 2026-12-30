@@ -49,7 +49,8 @@
 }
 
 .admin-ui-outline {
-  @apply pointer-events-none fixed z-90 rounded-md;
+  /* Above the page, below the panels a tab opens. */
+  @apply pointer-events-none fixed z-45 rounded-md;
   border: 2px dashed var(--admin-amber-500);
   /* A faint tint and a thin dark edge keep it visible on light and dark
      sections alike. */

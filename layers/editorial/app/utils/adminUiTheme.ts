@@ -66,6 +66,9 @@ export function withUnpublishedTask(
   )
 }
 
+// Panels render at the end of the body and take their stacking order from
+// their content's z-index: z-70 puts them over the edit outline (z-45) and
+// the dock (z-60), below a block's edit tab (z-100).
 export const adminUiTheme = {
   navigationMenu: {
     root: 'admin-ui admin-ui-scope admin-ui-nav-root h-9 rounded-full',
@@ -107,25 +110,25 @@ export const adminUiTheme = {
     base: 'admin-ui-field-group',
   },
   tooltip: {
-    content: 'admin-ui admin-ui-scope admin-ui-tooltip-content',
+    content: 'admin-ui admin-ui-scope admin-ui-tooltip-content z-70',
     arrow: 'admin-ui-tooltip-arrow',
     text: 'admin-ui-tooltip-text',
   },
   popover: {
-    content: 'admin-ui admin-ui-scope admin-ui-popover',
+    content: 'admin-ui admin-ui-scope admin-ui-popover z-70',
     arrow: 'admin-ui-tooltip-arrow',
   },
   select: {
     base: 'admin-ui-popover-control ring-default',
     value: 'admin-ui-control-value',
     placeholder: 'admin-ui-control-value',
-    content: 'admin-ui admin-ui-scope admin-ui-popover',
+    content: 'admin-ui admin-ui-scope admin-ui-popover z-70',
   },
   selectMenu: {
     base: 'admin-ui-popover-control ring-default',
     value: 'admin-ui-control-value',
     placeholder: 'admin-ui-control-value',
-    content: 'admin-ui admin-ui-scope admin-ui-popover',
+    content: 'admin-ui admin-ui-scope admin-ui-popover z-70',
   },
   switch: {
     base: 'admin-ui-switch-track',
