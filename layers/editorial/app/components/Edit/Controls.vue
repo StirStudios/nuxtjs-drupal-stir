@@ -150,12 +150,13 @@ const handleActionClick = (action: EditAction) => {
         </UTooltip>
       </template>
     </UFieldGroup>
-    <Teleport v-if="outline" to="body">
-      <div
-        aria-hidden="true"
-        :class="['admin-ui-scope admin-ui-outline', hover?.editing.value && 'admin-ui-outline-editing']"
-        :style="outline"
-      />
-    </Teleport>
+    <!-- Beside the tab rather than at the end of the body, so it stacks with
+         the page and the dock inside the app root. -->
+    <div
+      v-if="outline"
+      aria-hidden="true"
+      :class="['admin-ui-scope admin-ui-outline', hover?.editing.value && 'admin-ui-outline-editing']"
+      :style="outline"
+    />
   </UTheme>
 </template>
