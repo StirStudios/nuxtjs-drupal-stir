@@ -36,10 +36,10 @@ const mountBar = async (pageKey: string, capabilities: Record<string, boolean>) 
 }
 
 const drupalCms = (bar: Awaited<ReturnType<typeof mountBar>>) =>
-  bar.findAll('a, button').find(item => item.text().includes('Drupal CMS'))
+  bar.findAll('a, button').find(item => item.text().includes('Drupal'))
 
 describe('Drupal/Tabs administration menu', () => {
-  it('keeps Drupal CMS a dashboard link for editors without the menu', async () => {
+  it('keeps Drupal a dashboard link for editors without the menu', async () => {
     const requests = vi.fn(() => ({ sections }))
 
     registerEndpoint('/api/admin-menu', requests)
@@ -53,7 +53,7 @@ describe('Drupal/Tabs administration menu', () => {
     bar.unmount()
   })
 
-  it('opens Drupal\'s sections from Drupal CMS', async () => {
+  it('opens Drupal\'s sections from Drupal', async () => {
     const requests = vi.fn(() => ({ sections }))
 
     registerEndpoint('/api/admin-menu', requests)
@@ -73,8 +73,8 @@ describe('Drupal/Tabs administration menu', () => {
       const titleText = title?.textContent?.replace(/\s+/g, ' ').trim()
 
       // Outside production the title names the environment beside a red icon.
-      expect(titleText).toMatch(/^Drupal CMS( \(\w+\))?$/)
-      expect(!!title?.querySelector('.admin-ui-env-icon')).toBe(titleText !== 'Drupal CMS')
+      expect(titleText).toMatch(/^Drupal( \(\w+\))?$/)
+      expect(!!title?.querySelector('.admin-ui-env-icon')).toBe(titleText !== 'Drupal')
       expect(panel?.textContent).toContain('Dashboard')
       expect(panel?.textContent).toContain('Content')
     })

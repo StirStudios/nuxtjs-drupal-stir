@@ -78,7 +78,7 @@
     line-height: 1.5rem;
   }
 
-  /* The admin menu's title repeats the bar's Drupal CMS item. */
+  /* The admin menu's title repeats the bar's Drupal item. */
   .admin-ui-menu-title {
     font-size: inherit;
     font-weight: inherit;

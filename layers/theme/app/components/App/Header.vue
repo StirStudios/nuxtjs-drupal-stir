@@ -144,11 +144,7 @@ const headerPositionClasses = computed(() => {
 
   return [
     isFixed.value ? 'fixed' : 'sticky',
-    'z-50 w-full',
-    // The editorial tabs bar publishes its height; without it the var is 0.
-    // Written out in full: Tailwind finds classes by reading source text, so
-    // a class built from the constant would never be compiled.
-    shouldHide.value ? 'top-0' : 'top-[var(--stir-editorial-offset,0px)]',
+    'z-50 w-full top-0',
   ].join(' ')
 })
 const shouldHide = computed(() =>

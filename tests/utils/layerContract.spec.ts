@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { loadNuxtConfig } from '@nuxt/kit'
-import { STIR_EDITORIAL_OFFSET_VAR } from '../../layers/theme/app/utils/editorialOffset'
 
 const rootDir = resolve(__dirname, '../..')
 
@@ -487,27 +486,6 @@ describe('layer contract', () => {
     // Pages never write the layout: a late write lands on whichever route is
     // current by then.
     expect(read('layers/theme/app/components/Drupal/PageRoute.vue')).not.toMatch(/setDrupalPageLayout|setPageLayout|meta\.layout =/)
-  })
-
-  it('keeps the editorial offset in one place, published by the tabs bar', () => {
-    const tabs = readFileSync(
-      resolve(rootDir, 'layers/editorial/app/components/Drupal/Tabs.vue'),
-      'utf8',
-    )
-    const header = readFileSync(
-      resolve(rootDir, 'layers/theme/app/components/App/Header.vue'),
-      'utf8',
-    )
-    const scrollNav = readFileSync(
-      resolve(rootDir, 'layers/theme/app/composables/useScrollNav.ts'),
-      'utf8',
-    )
-
-    expect(tabs).toContain('STIR_EDITORIAL_OFFSET_VAR')
-    // Tailwind only compiles classes written out in source, so the header
-    // spells the variable out; it must match the one the tabs bar publishes.
-    expect(header).toContain(`top-[var(${STIR_EDITORIAL_OFFSET_VAR},0px)]`)
-    expect(scrollNav).toContain('STIR_EDITORIAL_SCROLL_ALLOWANCE')
   })
 
   it('keeps paragraph layout separate from reusable rich-text editing', () => {

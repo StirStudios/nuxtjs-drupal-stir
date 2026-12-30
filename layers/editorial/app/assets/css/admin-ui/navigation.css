@@ -40,9 +40,42 @@
   background-color: var(--admin-bg-muted);
 }
 
-.admin-ui-edit-shell {
-  @apply relative;
+/* Edit controls and outline float above the page (Edit/Controls.vue); the
+   block itself is left untouched. */
+.admin-ui-controls.admin-ui-controls-active,
+.admin-ui-controls:is(:hover, :focus-within),
+.admin-ui-controls:has([aria-expanded='true']) {
+  @apply pointer-events-auto opacity-100;
+}
 
+.admin-ui-outline {
+  @apply pointer-events-none fixed z-90 rounded-md;
+  border: 2px dashed var(--admin-amber-500);
+  /* A faint tint and a thin dark edge keep it visible on light and dark
+     sections alike. */
+  background-color: color-mix(in srgb, var(--admin-amber-500) 6%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.admin-ui-outline-editing {
+  border-style: solid;
+}
+
+/* Fades in only: it leaves at once, so no faded outline lingers on a block
+   the mouse has left. */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-ui-outline {
+    animation: admin-ui-outline-in 100ms ease-out;
+  }
+}
+
+@keyframes admin-ui-outline-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.admin-ui-edit-shell {
   > :first-child,
   > :first-child > :first-child {
     @apply mt-0;
@@ -52,13 +85,6 @@
   > :has(+ [data-admin-ui-controls]) > :last-child {
     @apply mb-0;
   }
-}
-
-.admin-ui-nav-root {
-  @apply border-b shadow-sm;
-  border-color: var(--admin-border);
-  background-color: var(--admin-bg);
-  color: var(--admin-text);
 }
 
 .admin-ui-nav-surface {
@@ -106,7 +132,7 @@
 }
 
 .admin-ui-scope .admin-ui-nav-child-link {
-  @apply p-2 text-sm;
+  @apply px-2 py-1.5 text-sm;
   color: var(--admin-text-muted);
 
   &:hover {
@@ -139,4 +165,11 @@
   .admin-ui-env-avatar {
     box-shadow: 0 0 0 2px var(--admin-env);
   }
+}
+
+.admin-ui-dock {
+  @apply border;
+  border-color: var(--admin-border);
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
 }

@@ -38,7 +38,7 @@ const src = computed(() => {
   <PdfViewer
     v-if="src"
     v-bind="attrs"
-    class="[--lpv-toolbar-offset:var(--stir-pdf-toolbar-offset,calc(var(--ui-header-height)+var(--stir-editorial-offset,0px)))]"
+    class="[--lpv-toolbar-offset:var(--stir-pdf-toolbar-offset,var(--ui-header-height))]"
     :src="src"
     :title="props.title"
   />

@@ -13,6 +13,18 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Admin tools float instead of pushing the page down.** The editorial tabs
+  bar is now a dock at the bottom of the screen that folds to one button
+  (Cmd/Ctrl + `.`), remembered in a `stir-admin-dock-open` cookie. Block edit actions float in a tab above the block, with a
+  dashed outline, instead of sitting inside its top-right corner over the
+  text; only the innermost hovered block shows them. **Removed:** the
+  `--stir-editorial-offset` CSS variable is no longer published, and
+  `layers/theme/app/utils/editorialOffset.ts` (`STIR_EDITORIAL_OFFSET`,
+  `STIR_EDITORIAL_OFFSET_VAR`, `STIR_EDITORIAL_SCROLL_ALLOWANCE`) is gone.
+  Site CSS that reads the variable with a `0px` fallback keeps working and can
+  drop it. Editable blocks are no longer forced to `position: relative`. The
+  **Drupal CMS** item and panel are now called **Drupal**, and the dock shows
+  icons only below 1024px.
 - **`/favicon.ico` works without `stir_seo`.** The route now reads the icon
   from the homepage's Custom Elements metatags (Metatag's favicon tags), the
   same icons the page head shows, instead of `/api/seo/global`. A CMS failure

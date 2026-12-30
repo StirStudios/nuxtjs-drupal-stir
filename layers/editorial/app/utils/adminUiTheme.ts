@@ -20,10 +20,11 @@ const ADMIN_LINK_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\/edit$/, 'i-lucide-square-pen'],
   [/\/delete$/, 'i-lucide-trash'],
   [/\/revisions$/, 'i-lucide-history'],
+  [/(?:^|\/)(?:entity_clone|clone)\/|\/quick_clone$/, 'i-lucide-copy'],
   [/\/export$/, 'i-lucide-file-up'],
   [/\/settings$/, 'i-lucide-settings'],
-  [/\/user\/logout$/, 'i-lucide-log-out'],
-  [/\/user\/login$/, 'i-lucide-log-in'],
+  [/\/(?:user|auth)\/logout$/, 'i-lucide-log-out'],
+  [/\/(?:user|auth)\/login$/, 'i-lucide-log-in'],
   [/\/user(?:\/\d+)?$/, 'i-lucide-circle-user'],
 ]
 
@@ -67,23 +68,24 @@ export function withUnpublishedTask(
 
 export const adminUiTheme = {
   navigationMenu: {
-    root: 'admin-ui admin-ui-scope admin-ui-nav-root sticky top-0 z-60 h-(--stir-editorial-offset) w-full px-4',
+    root: 'admin-ui admin-ui-scope admin-ui-nav-root h-9 rounded-full',
+    viewportWrapper: 'absolute bottom-full top-auto mb-2 left-0 flex w-full',
     list: 'isolate',
     item: 'relative',
     link: 'admin-ui-nav-link before:bg-transparent text-sm font-normal',
-    linkLabel: 'sr-only md:not-sr-only md:block',
+    linkLabel: 'sr-only lg:not-sr-only lg:block whitespace-nowrap',
     linkLeadingIcon:
       'size-4 text-current group-hover:text-current group-data-[state=open]:text-current',
     linkTrailingIcon:
       'size-4 text-current group-hover:text-current group-data-[state=open]:text-current transition-transform duration-200',
     viewport:
       'relative overflow-hidden rounded-md admin-ui-nav-surface shadow-md',
-    content: 'rounded-md admin-ui-nav-surface p-1',
+    content: 'w-max min-w-36 max-w-72 rounded-md admin-ui-nav-surface p-1',
     childList: 'space-y-0.5 ms-0 border-0',
     childItem: '',
-    childLink: 'admin-ui-nav-child-link',
+    childLink: 'admin-ui-nav-child-link items-center',
     childLinkIcon:
-      'text-current group-hover:text-current group-aria-[current=page]:text-current',
+      'size-4 text-current group-hover:text-current group-aria-[current=page]:text-current',
     childLinkLabel: 'truncate',
   },
   button: {

@@ -44,7 +44,7 @@ export function pageCoverClipPath(
 export function pageCrossfadeCss(durationMs: number): string {
   return [
     '.stir-header{view-transition-name:site-header}',
-    '.admin-ui-nav-root{view-transition-name:admin-bar}',
+    '.admin-ui-dock{view-transition-name:admin-bar}',
     `::view-transition-old(root),::view-transition-new(root){animation-duration:${durationMs}ms;animation-timing-function:ease-out}`,
     '::view-transition-group(site-header),::view-transition-group(admin-bar){animation:none}',
   ].join('')
