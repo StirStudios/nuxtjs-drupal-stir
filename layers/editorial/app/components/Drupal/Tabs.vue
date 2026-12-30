@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import type {
   StirDrupalLocalTask,
   StirDrupalLocalTasks,
 } from '#stir/types'
 import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
 import { withEditorDestination } from '#stir/utils/layoutEditLinks'
-import {
-  STIR_EDITORIAL_OFFSET,
-  STIR_EDITORIAL_OFFSET_VAR,
-} from '#stir/utils/editorialOffset'
 import {
   adminUiProps,
   adminUiTheme,
@@ -20,21 +16,33 @@ import {
 
 const { getPage, useMenu } = useStirDrupalCe()
 
+// The admin tools float as a dock at the bottom and fold to one button,
+// so the page never makes room for them. A cookie remembers the choice, so
+// the server renders each page with the dock already open or folded.
+const dockOpen = useCookie<boolean>('stir-admin-dock-open', {
+  default: () => true,
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+})
+// The menu clips while it slides, then lets its dropdowns out once open.
+const dockSettled = ref(dockOpen.value)
+
+watch(dockOpen, () => {
+  dockSettled.value = false
+})
+
+useEventListener('keydown', (event: KeyboardEvent) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === '.') {
+    event.preventDefault()
+    dockOpen.value = !dockOpen.value
+  }
+})
+
 useAdminUiStyles()
 const page = getPage()
 const route = useRoute()
 const requestUrl = useRequestURL()
 const config = useRuntimeConfig()
-
-// Publish the space this bar occupies so the theme can offset itself without
-// knowing the editorial layer exists. Nuxt renders it during SSR, so the
-// header is never offset a frame late, and removes it when the bar unmounts.
-useHead({
-  style: [{
-    id: 'stir-editorial-offset',
-    innerHTML: `:root{${STIR_EDITORIAL_OFFSET_VAR}:${STIR_EDITORIAL_OFFSET};}`,
-  }],
-})
 
 // A page the site builds in Nuxt has no Drupal page user, so the signed-in
 // session names the account there.
@@ -69,7 +77,7 @@ const getValidTo = (value: unknown): string | null => {
   return trimmed.length ? trimmed : null
 }
 
-const isCompactTabs = useMediaQuery('(max-width: 767px)')
+const isCompactTabs = useMediaQuery('(max-width: 1023px)')
 const frontendReturnUrl = computed(() =>
   new URL(route.fullPath, requestUrl.origin).toString(),
 )
@@ -305,10 +313,10 @@ const links = computed(() => {
       }
     : {}
   const drupalCms = {
-    label: 'Drupal CMS',
+    label: 'Drupal',
     icon: 'i-lucide-layout-dashboard',
     tooltip: isCompactTabs.value,
-    ...markEnvironment('Drupal CMS'),
+    ...markEnvironment('Drupal'),
   }
   // Accounts Drupal serves its administration menu get the menu, which leads
   // with the dashboard; others get the dashboard Drupal allows, or no item.
@@ -354,13 +362,40 @@ const links = computed(() => {
 
 <template>
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
-    <UNavigationMenu
-      aria-label="Drupal administration"
-      color="neutral"
-      content-orientation="vertical"
-      :items="links"
-      variant="link"
-    />
+    <div class="admin-ui admin-ui-scope admin-ui-dock fixed inset-x-0 bottom-4 z-60 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center rounded-full p-1 shadow-xl">
+      <UTooltip :kbds="['meta', '.']" :text="dockOpen ? 'Hide admin tools' : 'Show admin tools'">
+        <UButton
+          aria-controls="stir-admin-dock-tools"
+          :aria-expanded="dockOpen"
+          aria-label="Admin tools"
+          class="size-9 justify-center rounded-full"
+          color="neutral"
+          icon="i-lucide-pencil"
+          :ui="{ leadingIcon: 'size-4' }"
+          variant="ghost"
+          @click="dockOpen = !dockOpen"
+        />
+      </UTooltip>
+      <!-- Grid columns animate from 0 to the menu's width; inert keeps the
+           folded menu out of the tab order. -->
+      <div
+        id="stir-admin-dock-tools"
+        :class="['grid transition-[grid-template-columns,opacity] duration-200 ease-out motion-reduce:transition-none', dockOpen ? 'grid-cols-[1fr] opacity-100' : 'grid-cols-[0fr] opacity-0']"
+        :inert="!dockOpen"
+        @transitionend.self="dockSettled = dockOpen"
+      >
+        <div :class="['min-w-0', dockOpen && dockSettled ? 'overflow-visible' : 'overflow-hidden']">
+          <UNavigationMenu
+            aria-label="Drupal administration"
+            class="ps-1"
+            color="neutral"
+            content-orientation="vertical"
+            :items="links"
+            variant="link"
+          />
+        </div>
+      </div>
+    </div>
   </UTheme>
   <!-- Outside the bar's theme, whose navigation styles are for a top bar. -->
   <DrupalAdminMenu

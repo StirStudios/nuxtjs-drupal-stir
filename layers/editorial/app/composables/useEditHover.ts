@@ -1,0 +1,92 @@
+import { effectScope, shallowRef, watch, type ShallowRef } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+
+const EDITABLE = '[data-stir-editable]'
+const CONTROLS = '[data-admin-ui-controls]'
+// A short pause before showing avoids flicker as the mouse crosses the page;
+// a longer one before hiding lets it travel from a block to its tab.
+const SHOW_DELAY_MS = 120
+const HIDE_DELAY_MS = 300
+
+type EditHover = {
+  /** The innermost editable block under the mouse or holding focus. */
+  active: ShallowRef<HTMLElement | null>
+  /** Whether text inside the active block is being edited. */
+  editing: ShallowRef<boolean>
+  /** The active block's box on screen, kept current while it moves. */
+  rect: ShallowRef<DOMRect | null>
+}
+
+let state: EditHover | undefined
+
+function ownerOf(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? target.closest<HTMLElement>(EDITABLE) : null
+}
+
+function create(): EditHover {
+  const active = shallowRef<HTMLElement | null>(null)
+  const editing = shallowRef(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const setActive = (owner: HTMLElement | null) => {
+    clearTimeout(timer)
+    if (owner === active.value) return
+    timer = setTimeout(() => {
+      active.value = owner
+    }, owner ? SHOW_DELAY_MS : HIDE_DELAY_MS)
+  }
+
+  const refreshEditing = () => {
+    const focused = document.activeElement
+
+    editing.value = focused instanceof HTMLElement
+      && focused.isContentEditable
+      && Boolean(active.value?.contains(focused))
+  }
+
+  // One listener pair for the whole page, however many blocks are editable.
+  useEventListener(document, 'pointerover', (event: PointerEvent) => {
+    if (event.target instanceof Element && event.target.closest(CONTROLS)) {
+      clearTimeout(timer)
+      return
+    }
+    setActive(ownerOf(event.target))
+  }, { passive: true })
+  useEventListener(document, 'focusin', (event: FocusEvent) => {
+    const owner = event.target instanceof Element && event.target.closest(CONTROLS)
+      ? ownerOf(event.target.closest(CONTROLS)?.parentElement ?? null)
+      : ownerOf(event.target)
+
+    clearTimeout(timer)
+    active.value = owner
+    refreshEditing()
+  })
+  useEventListener(document, 'focusout', () => queueMicrotask(refreshEditing))
+
+  const rect = shallowRef<DOMRect | null>(null)
+  let frame = 0
+  const measure = () => {
+    if (!active.value && !rect.value) return
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      rect.value = active.value?.getBoundingClientRect() ?? null
+    })
+  }
+
+  watch(active, measure)
+  useResizeObserver(active, measure)
+  useEventListener(window, 'scroll', measure, { capture: true, passive: true })
+  useEventListener(window, 'resize', measure, { passive: true })
+
+  return { active, editing, rect }
+}
+
+/**
+ * Tracks which editable block the editor is pointing at or working in, so
+ * its outline and tab float above the page instead of inside the block.
+ */
+export function useEditHover(): EditHover {
+  state ??= effectScope(true).run(create)!
+
+  return state
+}

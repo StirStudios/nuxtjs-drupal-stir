@@ -137,7 +137,7 @@ const items = computed(() => createItem.value
     :content="content"
     description="Drupal's administration sections. Each link opens in Drupal."
     side="left"
-    title="Drupal CMS"
+    title="Drupal"
     :ui="panelUi"
   >
     <template #title>
@@ -147,7 +147,7 @@ const items = computed(() => createItem.value
           :class="['size-4', environment && 'admin-ui-env-icon']"
           name="i-lucide-layout-dashboard"
         />
-        Drupal CMS
+        Drupal
         <span v-if="environment" class="sr-only">({{ environment }})</span>
       </span>
     </template>

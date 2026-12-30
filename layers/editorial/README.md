@@ -7,8 +7,23 @@ consumers that omit this layer do not ship those mutation endpoints. Drupal
 remains authoritative for authentication, access checks, and the links or
 tasks exposed to Nuxt.
 
+Editors get the local tasks (View, Edit, Delete, Revisions and the rest), the
+account menu and **Drupal** in a dock that floats at the bottom of the
+screen. It takes no space in the page, so the site's header stays where
+visitors see it; the pencil button, or Cmd/Ctrl + `.`, folds it away. A
+`stir-admin-dock-open` cookie remembers the choice, so each page arrives
+with the dock already open or folded.
+
+A block's edit actions float in a small tab above its top-right corner, with a
+dashed outline around the block, while the mouse is over it or focus is inside
+it. Only the innermost block shows them, and the outline turns solid while its
+text is being edited. Both are drawn above the page (`Edit/Controls.vue`,
+`useEditHover`), so they never cover the block's text and a section that
+clips overflow cannot hide them. The block's own markup and classes are left
+as visitors get them.
+
 Accounts whose Drupal snapshot carries the `adminMenu` capability (core's
-`access administration pages`, Stir Tools contract 1.34.0) get **Drupal CMS**
+`access administration pages`, Stir Tools contract 1.34.0) get **Drupal**
 as a panel of Drupal's administration sections instead of a dashboard link.
 The panel loads the sections from the layer's `GET /api/admin-menu` route, which
 forwards the editor's session to Stir Tools' `/api/auth/admin-menu`; each link opens the Drupal page with a return destination. Like the tabs, the panel uses the admin UI

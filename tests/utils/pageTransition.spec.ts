@@ -30,7 +30,7 @@ describe('page transitions', () => {
     const css = pageCrossfadeCss(400)
 
     expect(css).toContain('.stir-header{view-transition-name:site-header}')
-    expect(css).toContain('.admin-ui-nav-root{view-transition-name:admin-bar}')
+    expect(css).toContain('.admin-ui-dock{view-transition-name:admin-bar}')
     expect(css).toContain('::view-transition-group(site-header),::view-transition-group(admin-bar){animation:none}')
     expect(css).toContain('animation-duration:400ms')
   })

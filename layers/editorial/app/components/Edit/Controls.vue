@@ -12,6 +12,66 @@ const props = defineProps<{
 
 const router = useRouter()
 
+// The controls stay in the block's markup, for keyboard order, but float
+// above the page: they never cover the block's text, and a section that
+// clips overflow cannot hide them. The block itself gets no wrapper or class.
+const root = useTemplateRef<{ $el: HTMLElement }>('root')
+const anchor = shallowRef<HTMLElement | null>(null)
+const hover = shallowRef<ReturnType<typeof useEditHover> | null>(null)
+const size = shallowRef({ width: 0, height: 0 })
+const GAP = 6
+const EDGE = 8
+
+onMounted(() => {
+  const el = root.value?.$el
+
+  anchor.value = el?.parentElement ?? null
+  if (anchor.value) anchor.value.dataset.stirEditable = ''
+  hover.value = useEditHover()
+  if (el) size.value = { width: el.offsetWidth, height: el.offsetHeight }
+})
+
+onBeforeUnmount(() => {
+  if (anchor.value) delete anchor.value.dataset.stirEditable
+})
+
+const isActive = computed(() =>
+  Boolean(anchor.value) && hover.value?.active.value === anchor.value,
+)
+const activeRect = computed(() =>
+  isActive.value ? hover.value?.rect.value ?? null : null,
+)
+
+// Above the block's top-right corner, or just inside it when there is no
+// room above; kept on screen sideways.
+const position = computed(() => {
+  const rect = activeRect.value
+
+  if (!rect) return undefined
+
+  const above = rect.top - size.value.height - GAP
+  const top = above >= EDGE ? above : rect.top + GAP
+  const left = Math.min(
+    Math.max(rect.right - size.value.width, EDGE),
+    window.innerWidth - size.value.width - EDGE,
+  )
+
+  return { top: `${top}px`, left: `${left}px` }
+})
+
+const outline = computed(() => {
+  const rect = activeRect.value
+
+  if (!rect) return undefined
+
+  return {
+    top: `${rect.top - 4}px`,
+    left: `${rect.left - 4}px`,
+    width: `${rect.width + 8}px`,
+    height: `${rect.height + 8}px`,
+  }
+})
+
 const emit = defineEmits<{
   (e: 'select', key: EditActionKey): void
 }>()
@@ -47,12 +107,15 @@ const handleActionClick = (action: EditAction) => {
 <template>
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
     <UFieldGroup
+      ref="root"
       :class="[
-        'admin-ui admin-ui-scope admin-ui-controls absolute top-2 right-2 z-100 rounded-md shadow-lg transition-opacity',
+        'admin-ui admin-ui-scope admin-ui-controls fixed z-100 rounded-md shadow-lg transition-opacity',
+        isActive && 'admin-ui-controls-active',
         props.containerClass,
       ]"
       data-admin-ui-controls
       size="xs"
+      :style="position"
       @click.stop
       @keydown.stop
       @pointerdown.stop
@@ -83,5 +146,12 @@ const handleActionClick = (action: EditAction) => {
         </UTooltip>
       </template>
     </UFieldGroup>
+    <Teleport v-if="outline" to="body">
+      <div
+        aria-hidden="true"
+        :class="['admin-ui-scope admin-ui-outline', hover?.editing.value && 'admin-ui-outline-editing']"
+        :style="outline"
+      />
+    </Teleport>
   </UTheme>
 </template>
