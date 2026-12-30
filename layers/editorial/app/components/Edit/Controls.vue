@@ -43,11 +43,13 @@ const activeRect = computed(() =>
 )
 
 // Above the block's top-right corner, or just inside it when there is no
-// room above; kept on screen sideways.
+// room above; kept on screen sideways. Once the block lets go the tab keeps
+// its last place, so it and any closing panel fade out where they were.
+let lastPosition: { top: string, left: string } | undefined
 const position = computed(() => {
   const rect = activeRect.value
 
-  if (!rect) return undefined
+  if (!rect) return lastPosition
 
   const above = rect.top - size.value.height - GAP
   const top = above >= EDGE ? above : rect.top + GAP
@@ -56,7 +58,9 @@ const position = computed(() => {
     window.innerWidth - size.value.width - EDGE,
   )
 
-  return { top: `${top}px`, left: `${left}px` }
+  lastPosition = { top: `${top}px`, left: `${left}px` }
+
+  return lastPosition
 })
 
 const outline = computed(() => {
