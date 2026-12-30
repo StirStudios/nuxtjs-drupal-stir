@@ -3,6 +3,9 @@ import { useEventListener, useResizeObserver } from '@vueuse/core'
 
 const EDITABLE = '[data-stir-editable]'
 const CONTROLS = '[data-admin-ui-controls]'
+// Panels a tab opens (quick settings, menus) render outside the block, in
+// their own layer; working in one must not count as leaving the block.
+const PANELS = '[data-reka-popper-content-wrapper], [role="dialog"], [role="listbox"], [role="menu"]'
 // A short pause before showing avoids flicker as the mouse crosses the page;
 // a longer one before hiding lets it travel from a block to its tab.
 const SHOW_DELAY_MS = 120
@@ -18,6 +21,13 @@ type EditHover = {
 }
 
 let state: EditHover | undefined
+
+function keepsActive(target: EventTarget | null, active: HTMLElement | null) {
+  if (!(target instanceof Element)) return false
+  if (target.closest(CONTROLS) || target.closest(PANELS)) return true
+
+  return Boolean(active?.querySelector(`:scope > ${CONTROLS} [aria-expanded="true"]`))
+}
 
 function ownerOf(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(EDITABLE) : null
@@ -46,13 +56,17 @@ function create(): EditHover {
 
   // One listener pair for the whole page, however many blocks are editable.
   useEventListener(document, 'pointerover', (event: PointerEvent) => {
-    if (event.target instanceof Element && event.target.closest(CONTROLS)) {
+    if (keepsActive(event.target, active.value)) {
       clearTimeout(timer)
       return
     }
     setActive(ownerOf(event.target))
   }, { passive: true })
   useEventListener(document, 'focusin', (event: FocusEvent) => {
+    if (event.target instanceof Element && event.target.closest(PANELS)) {
+      clearTimeout(timer)
+      return
+    }
     const owner = event.target instanceof Element && event.target.closest(CONTROLS)
       ? ownerOf(event.target.closest(CONTROLS)?.parentElement ?? null)
       : ownerOf(event.target)

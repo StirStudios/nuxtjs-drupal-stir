@@ -49,7 +49,8 @@
 }
 
 .admin-ui-outline {
-  @apply pointer-events-none fixed z-90 rounded-md;
+  /* Above the page, below the panels a tab opens. */
+  @apply pointer-events-none fixed z-45 rounded-md;
   border: 2px dashed var(--admin-amber-500);
   /* A faint tint and a thin dark edge keep it visible on light and dark
      sections alike. */
@@ -67,6 +68,13 @@
   .admin-ui-outline {
     animation: admin-ui-outline-in 100ms ease-out;
   }
+}
+
+/* Panels and dropdowns render at the end of the body with no stacking order
+   of their own; lift them over the outline and the dock. This stylesheet
+   loads only for editors. */
+body > [data-reka-popper-content-wrapper] {
+  z-index: 70 !important;
 }
 
 @keyframes admin-ui-outline-in {
