@@ -10,7 +10,7 @@ import {
   shouldPersistDrupalViewScroll,
   useDrupalViewScrollRestore,
 } from '#stir/composables/useDrupalViewScrollRestore'
-import { drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
+import { drupalViewItemOrderKey, drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
 import {
   imageSlotKey,
   wrapGridSlot,
@@ -42,6 +42,16 @@ const viewRoot = useTemplateRef<HTMLElement>('viewRoot')
 const inheritedQueryNamespace = inject(drupalViewQueryNamespaceKey, undefined)
 const parentImageSlot = inject(imageSlotKey, undefined)
 const themeContainer = useAppConfig().stirTheme.media.image.container
+
+// Drupal marks a View it lets the current user reorder; each card's edit tab
+// then offers to.
+provide(drupalViewItemOrderKey, computed(() => {
+  const paragraphId = Number(props.paragraphId)
+
+  return props.itemOrder === true && Number.isInteger(paragraphId) && paragraphId > 0
+    ? paragraphId
+    : null
+}))
 
 provide(imageSlotKey, computed(() => wrapGridSlot(parentImageSlot?.value, themeContainer, {
   container: props.container,

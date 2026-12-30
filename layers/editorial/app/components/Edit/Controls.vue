@@ -129,6 +129,10 @@ const handleActionClick = (action: EditAction) => {
           v-if="action.key === 'presentation' || action.key === 'layout'"
           :action="action"
         />
+        <LazyEditItemOrder
+          v-else-if="action.key === 'order'"
+          :action="action"
+        />
         <UTooltip
           v-else
           :text="action.tooltip"

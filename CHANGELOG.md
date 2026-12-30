@@ -13,6 +13,18 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Editors can reorder a View's items from the page.** When Drupal marks a
+  View element `item_order: true` (Stir Tools sends it only to users who may
+  edit the View paragraph, and only for a list that can be ordered), every
+  card's edit tab gains **Reorder items**. It opens a list with drag handles
+  and move buttons, where new items can be set to appear first or last and a
+  saved order can be reset. **New server routes:**
+  `GET` and `POST /api/paragraph/{id}/item-order`, which proxy Stir Tools'
+  `/stir-layout-builder/paragraph/{id}/item-order`. **New exports:** the
+  `ViewItemOrderItem` and `ViewItemOrderResponse` types, the `itemOrder` prop
+  on `DrupalViewProps`, `drupalViewItemOrderKey`, the `order` edit action key
+  and the `EditItemOrder` and `EditSortableItem` components. Needs the
+  matching Stir Tools release; without it nothing changes.
 - **Admin tools float instead of pushing the page down.** The editorial tabs
   bar is now a dock at the bottom of the screen that folds to one button
   (Cmd/Ctrl + `.`), remembered in a `stir-admin-dock-open` cookie. Block edit actions float in a tab above the block, with a

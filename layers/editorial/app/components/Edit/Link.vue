@@ -7,6 +7,7 @@ import {
   presentationEditTargetsKey,
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
+import { drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
 
 defineOptions({
   inheritAttrs: false,
@@ -36,6 +37,7 @@ const route = useRoute()
 const requestUrl = useRequestURL()
 const providedLayoutEditLinks = inject(layoutEditLinksKey, null)
 const providedPresentationEditTargets = inject(presentationEditTargetsKey, null)
+const itemOrderParagraphId = inject(drupalViewItemOrderKey, null)
 const fallbackLayoutEditLinks = providedLayoutEditLinks
   ? null
   : computed(() => buildLayoutEditLinkIndex(page.value))
@@ -184,6 +186,22 @@ const actions = computed<EditAction[]>(() => {
       buttonClass: actionButtonClass,
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,
+    })
+  }
+
+  // A card in a View the user may reorder: the order belongs to the list,
+  // but each card's tab is where an editor looks for it.
+  const orderParagraphId = itemOrderParagraphId?.value ?? null
+
+  if (orderParagraphId !== null && result.length) {
+    result.push({
+      key: 'order',
+      tooltip: 'Reorder items',
+      ariaLabel: 'Reorder the items in this list',
+      icon: 'i-lucide-arrow-down-up',
+      variant: 'soft',
+      buttonClass: actionButtonClass,
+      paragraphId: orderParagraphId,
     })
   }
 

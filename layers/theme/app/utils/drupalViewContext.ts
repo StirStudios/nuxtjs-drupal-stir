@@ -16,3 +16,9 @@ export type DrupalViewRowReveal = {
 
 export const drupalViewRowRevealKey: InjectionKey<DrupalViewRowReveal> =
   Symbol('stirDrupalViewRowReveal')
+
+/**
+ * The View paragraph whose items the current user may reorder, so the edit
+ * tab of each card inside it can offer to.
+ */
+export const drupalViewItemOrderKey: InjectionKey<ComputedRef<number | null>> = Symbol('stirDrupalViewItemOrder')

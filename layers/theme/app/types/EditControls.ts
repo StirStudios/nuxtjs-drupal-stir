@@ -1,4 +1,4 @@
-export type EditActionKey = 'quick' | 'full' | 'presentation' | 'layout'
+export type EditActionKey = 'quick' | 'full' | 'presentation' | 'layout' | 'order'
 
 export interface EditAction {
   key: EditActionKey

@@ -241,42 +241,19 @@ watch(() => props.open, (value) => {
                 tag="ul"
                 @update:model-value="(children: ParagraphLayoutChild[]) => updateRegion(region.value, children)"
               >
-                <li
+                <EditSortableItem
                   v-for="(child, index) in childrenFor(region.value)"
                   :key="child.uuid"
-                  class="rounded-md border border-muted bg-default p-2 shadow-sm"
+                  :first="index === 0"
+                  :label="child.label"
+                  :last="index === childrenFor(region.value).length - 1"
+                  @move="direction => moveWithin(child, direction)"
                 >
-                  <div class="flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      class="layout-drag-handle inline-flex size-8 shrink-0 cursor-grab touch-none items-center justify-center text-muted active:cursor-grabbing"
-                    >
-                      <UIcon class="size-4" name="i-lucide-grip-vertical" />
-                    </span>
-                    <div class="min-w-0 flex-1">
-                      <p class="truncate text-sm font-medium text-highlighted">
-                        {{ child.label }}
-                        <span class="font-normal text-muted">· #{{ child.paragraphId }}</span>
-                      </p>
-                    </div>
-                    <UButton
-                      :aria-label="`Move ${child.label} up`"
-                      color="neutral"
-                      :disabled="index === 0"
-                      icon="i-lucide-arrow-up"
-                      size="xs"
-                      variant="ghost"
-                      @click="moveWithin(child, -1)"
-                    />
-                    <UButton
-                      :aria-label="`Move ${child.label} down`"
-                      color="neutral"
-                      :disabled="index === childrenFor(region.value).length - 1"
-                      icon="i-lucide-arrow-down"
-                      size="xs"
-                      variant="ghost"
-                      @click="moveWithin(child, 1)"
-                    />
+                  <p class="truncate text-sm font-medium text-highlighted">
+                    {{ child.label }}
+                    <span class="font-normal text-muted">· #{{ child.paragraphId }}</span>
+                  </p>
+                  <template #actions>
                     <UTooltip arrow text="Remove from layout">
                       <UButton
                         :aria-label="`Remove ${child.label} from layout`"
@@ -287,19 +264,20 @@ watch(() => props.open, (value) => {
                         @click="removeChild(child)"
                       />
                     </UTooltip>
-                  </div>
-                  <USelect
-                    v-if="selectedOption.regions.length > 1"
-                    :aria-label="`Move ${child.label} to region`"
-                    class="mt-2 w-full"
-                    :items="selectedOption.regions"
-                    label-key="label"
-                    :model-value="region.value"
-                    size="xs"
-                    value-key="value"
-                    @update:model-value="value => moveToRegion(child, value)"
-                  />
-                </li>
+                  </template>
+                  <template v-if="selectedOption.regions.length > 1" #footer>
+                    <USelect
+                      :aria-label="`Move ${child.label} to region`"
+                      class="mt-2 w-full"
+                      :items="selectedOption.regions"
+                      label-key="label"
+                      :model-value="region.value"
+                      size="xs"
+                      value-key="value"
+                      @update:model-value="value => moveToRegion(child, value)"
+                    />
+                  </template>
+                </EditSortableItem>
               </VueDraggable>
             </section>
           </div>
