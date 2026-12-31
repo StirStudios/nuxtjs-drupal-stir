@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Added:** a View's wrapper carries `data-view` and `data-display` (the
+  Drupal view and display ids), so a site can style one listing, such as
+  `[data-view='press'] .item + .item`, without overriding
+  `drupal-view--*`. Additive; existing sites need no update.
 - **Changed:** an edit tab outlines only what its own component renders. A
   component without an element of its own (a fragment, such as
   `BlockContentParagraph`, or an `EditLink` wrapping content beside other

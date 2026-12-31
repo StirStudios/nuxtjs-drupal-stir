@@ -94,6 +94,14 @@ describe('DrupalViewDisplay controls slot (Nuxt runtime)', () => {
     await useRouter().replace({ path: '/' })
   })
 
+  it('names its view and display on its wrapper for site styling', async () => {
+    const view = await mountSuspended(DrupalViewDisplay, { route: '/work', props: viewProps })
+    const section = view.find('section')
+
+    expect(section.attributes('data-view')).toBe('testimonials')
+    expect(section.attributes('data-display')).toBe('block_1')
+  })
+
   it('keeps Drupal spacing on a View whose site renders its own grid', async () => {
     const withGrid = await mountSuspended(DrupalViewDisplay, {
       route: '/work',
