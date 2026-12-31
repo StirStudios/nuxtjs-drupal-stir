@@ -7,6 +7,7 @@ import {
 } from '../../utils/layoutEditLinks'
 import { readStirDrupalMaintenanceMessage } from '../../../../foundation/shared/utils/drupalMaintenance'
 import { drupalPageKey } from '../../utils/drupalPage'
+import { appContextKey } from '#stir/composables/useAppContext'
 import { pageRefreshKey } from '../../utils/pageRefresh'
 import { resolveBooleanProp } from '#stir/utils/nuxtUiProps'
 import { pageFetchOptions, withoutLegacyDrupalViewPage } from '../../utils/pageRequest'
@@ -69,7 +70,9 @@ const renderablePageContent = computed(() =>
 provide(
   pageRefreshKey,
   async () => {
-    if (pageDataKey) await refreshNuxtData(pageDataKey)
+    // Region blocks and the footer menu come from app context, not the page,
+    // so an edit saved in a block shows too.
+    await refreshNuxtData([...(pageDataKey ? [pageDataKey] : []), appContextKey(route.path)])
     pageRenderRevision.value += 1
   },
 )

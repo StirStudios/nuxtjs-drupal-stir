@@ -20,6 +20,9 @@ export type AppFooterContextPayload = Pick<
   'footer_menu' | 'site_info'
 >
 
+/** The cache key of a path's app context: its region blocks, footer menu and site info. */
+export const appContextKey = (path: string) => `app-context:${path || '/'}`
+
 export function useAppContext(options: AppContextOptions = {}) {
   const route = useRoute()
   const nuxtApp = useNuxtApp()
@@ -28,7 +31,7 @@ export function useAppContext(options: AppContextOptions = {}) {
   const context = useFetch<AppContextPayload>('/api/app-context', {
     dedupe: 'defer',
     immediate: options.immediate ?? true,
-    key: computed(() => `app-context:${path.value}`),
+    key: computed(() => appContextKey(path.value)),
     query: computed(() => ({ path: path.value })),
   })
 

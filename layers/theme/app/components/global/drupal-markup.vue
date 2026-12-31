@@ -11,6 +11,8 @@ const props = defineProps<{
   type?: string
   hide?: boolean
   isArticle?: boolean | string
+  /** A placed block's edit form, sent only to people who may update it. */
+  editLink?: string
   /** Set by the renderer when Drupal lets the current user edit this text. */
   editTarget?: unknown
 }>()
@@ -32,6 +34,8 @@ defineSlots<{
 </script>
 
 <template>
+  <!-- A block Drupal sends as finished HTML still gets its edit tab. -->
+  <EditLink v-if="editLink" :link="editLink" />
   <slot />
   <EditableRichText
     v-if="editable && html"
