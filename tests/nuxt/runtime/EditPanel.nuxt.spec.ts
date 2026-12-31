@@ -87,12 +87,18 @@ describe('the edit panel', () => {
     wrapper.unmount()
   })
 
-  it('offers the full page when the form is slow, and still shows it if it arrives', async () => {
+  it('offers the full page soon after a frame loads without ready, and still shows it if it arrives', async () => {
     vi.useFakeTimers()
     try {
       const { wrapper, panel, post } = await mountPanel()
 
-      vi.advanceTimersByTime(4100)
+      vi.advanceTimersByTime(3000)
+      await nextTick()
+      expect(document.body.textContent).not.toContain('Open the full page')
+
+      // Loaded without ready (refused, signed out): the offer follows soon.
+      document.querySelector('iframe')!.dispatchEvent(new Event('load'))
+      vi.advanceTimersByTime(1100)
       await nextTick()
       const offer = [...document.querySelectorAll('a')].find(a => a.textContent?.includes('Open the full page'))
 
@@ -102,6 +108,21 @@ describe('the edit panel', () => {
       post(ready)
       await nextTick()
       expect(document.body.textContent).not.toContain('Open the full page')
+      wrapper.unmount()
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('offers the full page at the upper limit when the frame never loads', async () => {
+    vi.useFakeTimers()
+    try {
+      const { wrapper } = await mountPanel()
+
+      vi.advanceTimersByTime(15100)
+      await nextTick()
+      expect(document.body.textContent).toContain('Open the full page')
       wrapper.unmount()
     }
     finally {

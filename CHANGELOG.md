@@ -41,8 +41,9 @@ untouched do not need one.
   panel over the page (`?stir_embed=1`). After a save the panel closes and the
   page refreshes, or follows the item's new URL (blocks and menus send none). Closing with unsaved changes
   asks first. It needs Stir Tools' embedded display, which posts `stir:ready`,
-  `stir:dirty` and `stir:saved`. Without `stir:ready` within 4 seconds (another
-  domain, a lost session, a slow form) the panel offers the full page, and
+  `stir:dirty` and `stir:saved`. Without `stir:ready` a second after the frame
+  loads, or within 15 seconds (another domain, a lost session, a slow form),
+  the panel offers the full page, and
   still shows the form if it arrives. Stir Tools contract 1.57.0. New:
   `useEditPanel()` and `EditPanel`.
 - **Edit tabs on menus and blocks.** The header and footer menus show an

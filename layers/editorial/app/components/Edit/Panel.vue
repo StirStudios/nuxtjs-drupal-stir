@@ -3,7 +3,7 @@ import { editPanelFrameUrl } from '../../composables/useEditPanel'
 
 // Drupal's edit form in a frame over the page. The embedded page talks back
 // with postMessage (Stir Tools' embed contract):
-// - `stir:ready` once the form has loaded; without it in a few seconds (another
+// - `stir:ready` once the form has loaded; without it soon after the frame loads (another
 //   domain, a signed-out session, a refused frame, or just a slow form) the
 //   panel offers the full page, and still shows the form if it arrives;
 // - `stir:dirty {dirty}` so closing asks before losing changes;
@@ -13,7 +13,11 @@ import { editPanelFrameUrl } from '../../composables/useEditPanel'
 //   the panel in Drupal (target=_top), so a save never means "page gone".
 // Escape inside the frame never reaches the page: the panel's own close
 // button is the way out.
-const READY_TIMEOUT_MS = 4000
+// Drupal's ready message arrives with or just before the frame's load; a
+// frame that loaded without it (refused, signed out, another domain) gets the
+// offer soon after. A frame that never loads gets it at the upper limit.
+const AFTER_LOAD_MS = 1000
+const READY_LIMIT_MS = 15000
 
 const { url, close } = useEditPanel()
 const refreshPage = usePageRefresh()
@@ -88,8 +92,16 @@ watch(url, (link) => {
   slow.value = false
   readyTimer = setTimeout(() => {
     slow.value = !ready.value
-  }, READY_TIMEOUT_MS)
+  }, READY_LIMIT_MS)
 })
+
+function onFrameLoad() {
+  if (ready.value) return
+  clearTimeout(readyTimer)
+  readyTimer = setTimeout(() => {
+    slow.value = !ready.value
+  }, AFTER_LOAD_MS)
+}
 
 onMounted(() => window.addEventListener('message', onMessage))
 onBeforeUnmount(() => {
@@ -144,6 +156,7 @@ onBeforeUnmount(() => {
           :class="ready ? 'opacity-100' : 'opacity-0'"
           :src="frameUrl"
           title="Drupal edit form"
+          @load="onFrameLoad"
         />
       </div>
     </template>
