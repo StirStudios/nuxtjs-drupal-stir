@@ -49,6 +49,7 @@ async function close(saved: boolean): Promise<void> {
       controls-placement="isolated"
       :link="fullFormLink"
       :quick-edit-label="`Edit ${label}`"
+      :click-to-edit="editable && !editing"
       :show-quick-edit="editable && !editing"
       @quick-edit="editing = true"
     >

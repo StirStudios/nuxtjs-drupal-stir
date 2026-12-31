@@ -126,6 +126,21 @@ const actions = computed<EditAction[]>(() => {
       Number(hasLayoutSettings.value) ===
     1
 
+  // Changing the images is the quickest edit, so its tab comes first.
+  if (props.mediaEdit) {
+    const single = mediaFieldLimit(props.mediaEdit) === 1
+
+    result.push({
+      key: 'media',
+      tooltip: single ? 'Change image' : 'Change images',
+      ariaLabel: single ? 'Change this image' : 'Change the images in this block',
+      icon: 'i-lucide-images',
+      variant: 'soft',
+      buttonClass: actionButtonClass,
+      mediaEdit: props.mediaEdit,
+    })
+  }
+
   if (hasQuickEdit.value) {
     const tooltip = hasSingleAction
       ? singleActionLabel.value
@@ -192,20 +207,6 @@ const actions = computed<EditAction[]>(() => {
       buttonClass: actionButtonClass,
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,
-    })
-  }
-
-  if (props.mediaEdit) {
-    const single = mediaFieldLimit(props.mediaEdit) === 1
-
-    result.push({
-      key: 'media',
-      tooltip: single ? 'Change image' : 'Change images',
-      ariaLabel: single ? 'Change this image' : 'Change the images in this block',
-      icon: 'i-lucide-images',
-      variant: 'soft',
-      buttonClass: actionButtonClass,
-      mediaEdit: props.mediaEdit,
     })
   }
 

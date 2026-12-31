@@ -98,9 +98,9 @@ describe('one-line editing', () => {
         sourceText: '$85',
       },
     })
-    const input = wrapper.get('input[aria-label="Edit price"]')
+    const input = wrapper.get('textarea[aria-label="Edit price"]')
 
-    expect(wrapper.find('textarea').exists()).toBe(false)
+    expect(input.attributes('rows')).toBe('1')
     await input.setValue('$90')
     await input.trigger('keydown', { key: 'Enter' })
     await new Promise(resolve => setTimeout(resolve, 50))
@@ -162,7 +162,7 @@ describe('heading editing', () => {
         sourceText: 'h4|Founded',
       },
     })
-    const input = wrapper.get('input[aria-label="Edit heading"]')
+    const input = wrapper.get('textarea[aria-label="Edit heading"]')
 
     expect((input.element as HTMLInputElement).value).toBe('Founded')
     await input.setValue('Opened')

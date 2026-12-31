@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
 import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 import { pageRefreshKey } from '#stir/utils/pageRefresh'
@@ -158,7 +159,9 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
             <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
           </div>
 
-          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[min(30dvh,14rem)] shrink-0 space-y-3 overflow-y-auto rounded-lg border border-default bg-elevated/50 p-3">
+          <!-- No scroll box of its own: with many images the window body
+               scrolls, so no chosen image hides under the upload area. -->
+          <section v-else aria-labelledby="media-edit-chosen" class="shrink-0 space-y-3 rounded-lg border border-default bg-elevated/50 p-3">
             <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
             <UAlert
@@ -168,53 +171,59 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
               icon="i-lucide-eye-off"
               variant="subtle"
             />
-            <ol class="divide-y divide-default">
-              <li v-for="(item, index) in items" :key="item.mid" class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-md object-cover" decoding="async" :src="item.thumb">
-                <span v-else class="bg-elevated flex size-16 shrink-0 items-center justify-center rounded-md">
+            <VueDraggable
+              v-model="items"
+              :animation="180"
+              aria-label="Images in page order"
+              class="flex flex-col gap-2"
+              ghost-class="layout-drag-ghost"
+              handle=".layout-drag-handle"
+              tag="ol"
+              @end="announcement = 'Order changed.'"
+            >
+              <EditSortableItem
+                v-for="(item, index) in items"
+                :key="item.mid"
+                :first="index === 0"
+                :label="item.name"
+                :last="index === items.length - 1"
+                @move="by => move(index, by)"
+              >
+                <img v-if="item.thumb" alt="" class="size-14 shrink-0 self-start rounded-md object-cover" decoding="async" :src="item.thumb">
+                <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center self-start rounded-md">
                   <UIcon class="text-muted size-6" name="i-lucide-file" />
                 </span>
-                <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="min-w-0 flex-1 space-y-1">
                   <p class="truncate text-sm font-medium text-highlighted">{{ item.name }}</p>
                   <UFormField
                     v-if="isImage(item)"
-                    :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : 'Used everywhere this image appears.'"
+                    :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : undefined"
                     label="Alt text"
                     :required="bundle.altRequired && sendsAlt(item)"
+                    size="sm"
                   >
-                    <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
+                    <UInput
+                      v-model="item.alt"
+                      class="w-full"
+                      :maxlength="512"
+                      placeholder="Describe the image; used everywhere it appears"
+                      size="sm"
+                      @update:model-value="item.altSuggested = false"
+                    />
                   </UFormField>
                 </div>
-                <div v-if="items.length > 1" class="flex flex-col">
+                <template #actions>
                   <UButton
-                    :aria-label="`Move ${item.name} up`"
+                    v-if="!replaces"
+                    :aria-label="`Remove ${item.name}`"
                     color="neutral"
-                    :disabled="index === 0"
-                    icon="i-lucide-chevron-up"
-                    size="xs"
+                    icon="i-lucide-x"
                     variant="ghost"
-                    @click="move(index, -1)"
+                    @click="remove(item.mid)"
                   />
-                  <UButton
-                    :aria-label="`Move ${item.name} down`"
-                    color="neutral"
-                    :disabled="index === items.length - 1"
-                    icon="i-lucide-chevron-down"
-                    size="xs"
-                    variant="ghost"
-                    @click="move(index, 1)"
-                  />
-                </div>
-                <UButton
-                  v-if="!replaces"
-                  :aria-label="`Remove ${item.name}`"
-                  color="neutral"
-                  icon="i-lucide-x"
-                  variant="ghost"
-                  @click="remove(item.mid)"
-                />
-              </li>
-            </ol>
+                </template>
+              </EditSortableItem>
+            </VueDraggable>
             <p aria-live="polite" class="sr-only">{{ announcement }}</p>
           </section>
 

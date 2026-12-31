@@ -35,6 +35,11 @@ const isLine = computed(() => isHeading.value || props.editTarget.editorMode ===
 const isPlainText = computed(() => isHeading.value || isLine.value || props.editTarget.editorMode === 'plain')
 const fieldLabel = computed(() => `Edit ${props.label || (isHeading.value ? 'heading' : 'text')}`)
 const plainTextValue = ref(isHeading.value ? headingTextForEditing(props.sourceText) : props.sourceText)
+
+// A one-line value stays one line, even when a paste brings line breaks.
+watch(plainTextValue, (value) => {
+  if (isLine.value && /[\r\n]/.test(value)) plainTextValue.value = value.replace(/\s*[\r\n]+\s*/g, ' ')
+})
 const toolbarClass = 'admin-ui-toolbar sticky top-0 z-10 mb-2 px-2 py-2'
 const shouldShowBubbleToolbar = (payload: {
   view: { hasFocus: () => boolean }
@@ -182,12 +187,18 @@ onMounted(async () => {
       ref="editPanelRef"
       class="admin-ui admin-ui-scope admin-ui-panel rounded-lg"
     >
-      <div v-if="isLine" class="flex flex-wrap items-center gap-2 p-2">
-        <UInput
+      <!-- One line of meaning, shown whole: the field wraps and grows instead
+           of scrolling sideways, never narrower than a comfortable width, and
+           Enter still saves. -->
+      <div v-if="isLine" class="flex min-w-[min(28rem,calc(100vw-2rem))] items-start gap-2 p-2">
+        <UTextarea
           v-model="plainTextValue"
           :aria-label="fieldLabel"
           autofocus
-          class="min-w-40 flex-1"
+          autoresize
+          class="min-w-0 flex-1"
+          :maxrows="6"
+          :rows="1"
           @keydown.enter.prevent="saveFromKeyboard"
         />
         <UButton
@@ -207,8 +218,8 @@ onMounted(async () => {
           variant="solid"
           @click="saveInline"
         />
-        <p v-if="saveError" class="admin-ui-status-error w-full text-sm" role="alert">{{ saveError }}</p>
       </div>
+      <p v-if="isLine && saveError" class="admin-ui-status-error px-2 pb-2 text-sm" role="alert">{{ saveError }}</p>
 
       <UTextarea
         v-else-if="isPlainText"

@@ -30,35 +30,41 @@ async function move(direction: -1 | 1): Promise<void> {
 <template>
   <li class="rounded-md border border-muted bg-default p-2 shadow-sm">
     <div class="flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        class="layout-drag-handle inline-flex size-8 shrink-0 cursor-grab touch-none items-center justify-center text-muted active:cursor-grabbing"
-      >
-        <UIcon class="size-4" name="i-lucide-grip-vertical" />
-      </span>
+      <!-- Drag for pointers, arrows for the keyboard and touch (WCAG 2.5.7),
+           both on the left where the eye starts. A lone row has nothing to move. -->
+      <div v-if="!(first && last)" class="flex shrink-0 items-center">
+        <span
+          aria-hidden="true"
+          class="layout-drag-handle inline-flex size-8 cursor-grab touch-none items-center justify-center text-muted active:cursor-grabbing"
+        >
+          <UIcon class="size-4" name="i-lucide-grip-vertical" />
+        </span>
+        <div class="flex flex-col">
+          <UButton
+            ref="up"
+            :aria-label="`Move ${label} up`"
+            color="neutral"
+            :disabled="first"
+            icon="i-lucide-chevron-up"
+            size="xs"
+            variant="ghost"
+            @click="move(-1)"
+          />
+          <UButton
+            ref="down"
+            :aria-label="`Move ${label} down`"
+            color="neutral"
+            :disabled="last"
+            icon="i-lucide-chevron-down"
+            size="xs"
+            variant="ghost"
+            @click="move(1)"
+          />
+        </div>
+      </div>
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <slot />
       </div>
-      <UButton
-        ref="up"
-        :aria-label="`Move ${label} up`"
-        color="neutral"
-        :disabled="first"
-        icon="i-lucide-arrow-up"
-        size="xs"
-        variant="ghost"
-        @click="move(-1)"
-      />
-      <UButton
-        ref="down"
-        :aria-label="`Move ${label} down`"
-        color="neutral"
-        :disabled="last"
-        icon="i-lucide-arrow-down"
-        size="xs"
-        variant="ghost"
-        @click="move(1)"
-      />
       <slot name="actions" />
     </div>
     <slot name="footer" />
