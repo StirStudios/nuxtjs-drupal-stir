@@ -517,9 +517,11 @@ watch(menuOpen, (val) => {
         <LazyIconsColorMode v-if="showColorModeToggle" />
 
         <ReuseMenuToggle v-if="!isCenteredToggleLayout && menuToggleSide === 'right'" />
-        <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
       </div>
     </UContainer>
+    <!-- After the bar itself, so the tab marks the whole header and shows at
+         every width, whichever slots a layout uses. -->
+    <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
   </header>
 
   <LazyUSlideover

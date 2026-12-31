@@ -8,7 +8,7 @@ import {
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
 import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
-import { mediaFieldLimit } from '#stir/utils/mediaEditTarget'
+import { mediaEditScopeKey, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -27,7 +27,10 @@ const props = defineProps<{
   quickEditLabel?: string
   fullEditLabel?: string
   controlsPlacement?: 'sibling' | 'slot' | 'isolated'
-  /** Drupal's media edit target for this block's media field. */
+  /**
+   * Drupal's media edit target for this block's images. Left out, the tab
+   * takes the one the renderer provides for this element; null opts out.
+   */
   mediaEdit?: MediaEditTarget | null
 }>()
 
@@ -36,6 +39,11 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
+const scopedMediaEdit = inject(mediaEditScopeKey, null)
+// Text editors inside a block (isolated controls) keep to their text.
+const mediaEdit = computed(() => props.mediaEdit !== undefined
+  ? props.mediaEdit
+  : props.controlsPlacement === 'isolated' ? null : scopedMediaEdit)
 const { getPage } = useStirDrupalCe()
 const page = getPage()
 const route = useRoute()
@@ -127,8 +135,8 @@ const actions = computed<EditAction[]>(() => {
     1
 
   // Changing the images is the quickest edit, so its tab comes first.
-  if (props.mediaEdit) {
-    const single = mediaFieldLimit(props.mediaEdit) === 1
+  if (mediaEdit.value) {
+    const single = mediaFieldLimit(mediaEdit.value) === 1
 
     result.push({
       key: 'media',
@@ -137,7 +145,7 @@ const actions = computed<EditAction[]>(() => {
       icon: 'i-lucide-images',
       variant: 'soft',
       buttonClass: actionButtonClass,
-      mediaEdit: props.mediaEdit,
+      mediaEdit: mediaEdit.value,
     })
   }
 
@@ -160,10 +168,9 @@ const actions = computed<EditAction[]>(() => {
   }
 
   if (hasLink.value) {
-    const tooltip = hasSingleAction
-      ? singleActionLabel.value
-      : fullEditLabel.value
-    const ariaLabel = `${tooltip} this section`
+    // A named target ("Edit menu") keeps its name, alone or not.
+    const tooltip = props.fullEditLabel || (hasSingleAction ? singleActionLabel.value : fullEditLabel.value)
+    const ariaLabel = props.fullEditLabel || `${tooltip} this section`
 
     result.push({
       key: 'full',

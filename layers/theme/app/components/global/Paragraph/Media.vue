@@ -160,7 +160,6 @@ const mediaItemProps = (node: VNode, i: number) => ({
     v-slot="{ actions, selectAction }"
     :controls-placement="slotMedia.length ? 'slot' : 'sibling'"
     :link="editLink"
-    :media-edit="mediaEditTarget"
     :parent-uuid="parentUuid"
   >
     <!-- An empty field shows editors where to add the first image. -->

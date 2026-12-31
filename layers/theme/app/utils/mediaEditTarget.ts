@@ -1,4 +1,12 @@
+import type { InjectionKey } from 'vue'
 import type { MediaEditBundle, MediaEditTarget } from '#stir/types'
+
+/**
+ * The images field Drupal lets the current user change for the element being
+ * rendered. The renderer provides it from any `<slot>MediaEdit` prop, so the
+ * element's own edit tab offers "Change images" whatever the component.
+ */
+export const mediaEditScopeKey: InjectionKey<MediaEditTarget | null> = Symbol('stir-media-edit')
 
 const text = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
