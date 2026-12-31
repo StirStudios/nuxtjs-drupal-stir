@@ -267,21 +267,15 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
         </div>
       </li>
       <li v-for="item in items" :key="item.mid">
-        <button
+        <EditMediaTile
           :aria-pressed="chosen.includes(item.mid)"
-          class="group block w-full text-start focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="full && !chosen.includes(item.mid)"
-          type="button"
+          :item="item"
+          :missing-alt="item.bundle === bundle.id && !item.alt"
+          :selected="chosen.includes(item.mid)"
           @click="pick(item)"
         >
-          <span
-            :class="[
-              'bg-elevated relative flex aspect-square items-center justify-center overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-default transition group-hover:ring-accented group-focus-visible:ring-primary',
-              chosen.includes(item.mid) ? 'ring-primary' : 'ring-transparent',
-            ]"
-          >
-            <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" decoding="async" loading="lazy" :src="item.thumb">
-            <UIcon v-else class="text-muted size-8" name="i-lucide-file" />
+          <template #badge>
             <!-- An icon is a mask, so the badge's background is its own span. -->
             <span
               v-if="chosen.includes(item.mid)"
@@ -289,23 +283,12 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
             >
               <UIcon class="text-inverted size-4" name="i-lucide-check" />
             </span>
-            <!-- Only a warning sits on the photo; the orientation is a quiet
-                 caption under it, so the grid stays about the images. -->
-            <UBadge
-              v-if="item.bundle === bundle.id && !item.alt"
-              class="absolute start-1.5 top-1.5 shadow"
-              color="warning"
-              icon="i-lucide-triangle-alert"
-              label="No alt text"
-              size="sm"
-              variant="solid"
-            />
-          </span>
+          </template>
           <span class="mt-1.5 block truncate text-xs text-highlighted" :title="item.name">{{ item.name }}</span>
           <span v-if="item.orientation" class="text-muted flex items-center gap-1 text-[0.6875rem]">
             <UIcon class="size-3" :name="orientationIcon[item.orientation]" />{{ orientationLabel[item.orientation] }}
           </span>
-        </button>
+        </EditMediaTile>
       </li>
     </ul>
 

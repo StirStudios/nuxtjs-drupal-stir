@@ -27,9 +27,6 @@ const uid = useId().replace(/[^\w-]/g, '_')
 // The block's first and last elements; a block of one element is both.
 const first = `--stir-edit-${uid}-a`
 const last = `--stir-edit-${uid}-z`
-// A block that asks (`data-stir-edit-below`, such as the header bar, whose
-// own buttons fill its corners) gets its tab just below it.
-const below = shallowRef(false)
 let release: (() => void) | undefined
 
 function addAnchor(element: HTMLElement, name: string): () => void {
@@ -87,7 +84,6 @@ onMounted(() => {
 
     if (elements.length) {
       block.value = { elements, controls: el }
-      below.value = elements[0]!.hasAttribute('data-stir-edit-below')
       const unregister = registerEditBlock(block.value)
       const unanchor = [addAnchor(elements[0]!, first), addAnchor(elements.at(-1)!, last)]
 
@@ -151,7 +147,6 @@ const handleActionClick = (action: EditAction) => {
       :class="[
         'admin-ui admin-ui-scope admin-ui-controls fixed z-100 rounded-md shadow-lg transition-opacity',
         isActive && 'admin-ui-controls-active',
-        below && 'admin-ui-controls-below',
         props.containerClass,
       ]"
       data-admin-ui-controls

@@ -74,7 +74,7 @@
 
 @supports (anchor-name: --a) {
   /* Each anchor() has a fallback for a block that is itself the box the tab
-     is placed in (a transformed block, such as the site header): the browser
+     is placed in (a transformed block): the browser
      cannot anchor to it then, and its own edges (0 and 100%) are the same
      place. */
   .admin-ui-controls {
@@ -90,10 +90,6 @@
     );
     right: max(var(--stir-edit-edge), anchor(var(--stir-edit-first) right, 0px));
     height: var(--stir-edit-tab-height);
-  }
-
-  .admin-ui-controls-below {
-    top: anchor(var(--stir-edit-last) bottom, 100%);
   }
 }
 

@@ -78,20 +78,6 @@ describe('floating edit controls', () => {
     expect(anchorsOf(block)).toEqual([])
   })
 
-  it('puts the tab below a block that asks', async () => {
-    const wrapper = await mountSuspended(defineComponent({
-      setup: () => () => h('header', { 'id': 'bar', 'data-stir-edit-below': '' }, [
-        h('button', 'Menu'),
-        h(EditControls, {
-          actions: [{ key: 'full', ariaLabel: 'Edit menu', icon: 'i-lucide-square-pen', to: '/menu/edit', tooltip: 'Edit menu', variant: 'soft', buttonClass: '' } satisfies EditAction],
-        }),
-      ]),
-    }), { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
-
-    expect(document.querySelector('#bar [data-admin-ui-controls]')!.classList.contains('admin-ui-controls-below')).toBe(true)
-    wrapper.unmount()
-  })
-
   // A component with no element of its own: its tab anchors to only the
   // elements it renders, never the element it sits in, and adds no wrapper.
   const fullAction = { key: 'full', ariaLabel: 'Edit', icon: 'i-lucide-square-pen', to: '/node/1/edit', tooltip: 'Edit', variant: 'soft', buttonClass: '' } satisfies EditAction

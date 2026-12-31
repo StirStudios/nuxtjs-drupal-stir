@@ -2,6 +2,7 @@
 import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
+import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
 import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
@@ -22,6 +23,9 @@ interface ChosenItem extends MediaLibraryItem {
 }
 
 const refreshRenderedPage = usePageRefresh()
+const drupalOrigin = getDrupalOrigin(useRuntimeConfig().public)
+// Drupal's own form for the rest of a media item: its name, file and fields.
+const drupalEditUrl = (item: MediaLibraryItem) => toDrupalUrl(`/media/${item.mid}/edit`, drupalOrigin)
 const toast = useToast()
 const open = ref(false)
 const loading = ref(false)
@@ -35,7 +39,7 @@ const modalUi = {
   // Header and footer stay on screen. The library grid scrolls by itself;
   // on a short screen, where the grid would get too little room, the body does.
   body: 'flex min-h-0 flex-col gap-4 overflow-y-auto',
-  footer: 'justify-end gap-2',
+  footer: 'flex-col items-stretch gap-3',
 }
 
 // Phase 1 offers images; Drupal sends only the types this person may add.
@@ -87,6 +91,8 @@ async function load(): Promise<void> {
 function pick(item: MediaLibraryItem, altSuggested: boolean): void {
   const chosen: ChosenItem = { ...item, alt: item.alt ?? '', savedAlt: item.alt ?? '', added: true, altSuggested }
 
+  selectedMid.value = item.mid
+
   if (replaces.value) {
     items.value = [chosen]
   }
@@ -99,6 +105,21 @@ function pick(item: MediaLibraryItem, altSuggested: boolean): void {
 }
 
 const announcement = ref('')
+
+// The grid edits one image's alt text at a time, below it: the one picked, or
+// first the one Save is waiting on.
+const selectedMid = ref<number | null>(null)
+const selected = computed(() =>
+  items.value.find(item => item.mid === selectedMid.value) ?? missingAlt.value ?? items.value[0],
+)
+const altInput = useTemplateRef<{ inputRef?: HTMLInputElement }>('altInput')
+const needsAlt = (item: ChosenItem) => isImage(item) && !item.alt?.trim()
+
+async function select(item: ChosenItem): Promise<void> {
+  selectedMid.value = item.mid
+  await nextTick()
+  altInput.value?.inputRef?.focus()
+}
 
 // The order here is the order on the page; Save sends it as it stands.
 function move(index: number, by: -1 | 1): void {
@@ -143,7 +164,7 @@ function handleOpen(value: boolean): void {
   open.value = value
   if (value) void load()
 }
-defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, remove, save })
+defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, remove, save, select, selected })
 </script>
 
 <template>
@@ -182,11 +203,16 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
               icon="i-lucide-info"
               variant="subtle"
             />
+            <!-- A one-image field shows just its image and alt text; a longer
+                 one is a grid of tiles like the library, dragged into order. -->
             <VueDraggable
+              v-if="!replaces"
               v-model="items"
               :animation="180"
               aria-label="Images in page order"
-              class="flex flex-col gap-2"
+              class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6"
+              :delay="150"
+              :delay-on-touch-only="true"
               ghost-class="layout-drag-ghost"
               handle=".layout-drag-handle"
               tag="ol"
@@ -198,42 +224,44 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                 :first="index === 0"
                 :label="item.name"
                 :last="index === items.length - 1"
+                tile
                 @move="by => move(index, by)"
               >
-                <img v-if="item.thumb" alt="" class="size-14 shrink-0 self-start rounded-md object-cover" decoding="async" :src="item.thumb">
-                <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center self-start rounded-md">
-                  <UIcon class="text-muted size-6" name="i-lucide-file" />
-                </span>
-                <div class="min-w-0 flex-1 space-y-1">
-                  <p class="truncate text-sm font-medium text-highlighted">{{ item.name }}</p>
-                  <UFormField
-                    v-if="isImage(item)"
-                    :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : undefined"
-                    label="Alt text"
-                    :required="bundle.altRequired && sendsAlt(item)"
-                    size="sm"
-                  >
-                    <UInput
-                      v-model="item.alt"
-                      class="w-full"
-                      :maxlength="512"
-                      placeholder="Describe the image; used everywhere it appears"
-                      size="sm"
-                      @update:model-value="item.altSuggested = false"
-                    />
-                  </UFormField>
-                </div>
+                <EditMediaTile
+                  :aria-label="`Alt text for ${item.name}`"
+                  :aria-pressed="selected?.mid === item.mid"
+                  :item="item"
+                  :missing-alt="needsAlt(item)"
+                  :selected="selected?.mid === item.mid"
+                  @click="select(item)"
+                />
                 <template #actions>
-                  <UButton
-                    v-if="!replaces"
-                    :aria-label="`Remove ${item.name}`"
-                    color="neutral"
-                    :disabled="atMinimum"
-                    icon="i-lucide-x"
-                    :title="atMinimum ? `Needs at least ${minimum} ${minimum === 1 ? 'image' : 'images'}` : undefined"
-                    variant="ghost"
-                    @click="remove(item.mid)"
-                  />
+                  <div class="absolute end-1.5 top-1.5 flex gap-1">
+                    <UButton
+                      :aria-label="`Edit ${item.name} in Drupal (opens in a new tab)`"
+                      class="shadow"
+                      color="neutral"
+                      icon="i-lucide-pencil"
+                      size="xs"
+                      target="_blank"
+                      :to="drupalEditUrl(item)"
+                      variant="solid"
+                    />
+                    <UButton
+                      :aria-label="`Remove ${item.name}`"
+                      class="shadow"
+                      color="neutral"
+                      :disabled="atMinimum"
+                      icon="i-lucide-x"
+                      size="xs"
+                      :title="atMinimum ? `Needs at least ${minimum} ${minimum === 1 ? 'image' : 'images'}` : undefined"
+                      variant="solid"
+                      @click="remove(item.mid)"
+                    />
+                  </div>
+                </template>
+                <template #footer>
+                  <span class="mt-1.5 block truncate text-xs text-highlighted" :title="item.name">{{ item.name }}</span>
                 </template>
               </EditSortableItem>
             </VueDraggable>
@@ -252,17 +280,59 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
         </template>
 
         <template #footer>
-          <p v-if="missingAlt" class="text-muted me-auto text-sm">Add alt text for {{ missingAlt.name }}.</p>
-          <UButton color="neutral" label="Cancel" variant="outline" @click="handleOpen(false)" />
-          <UButton
-            color="neutral"
-            :disabled="!dirty || Boolean(missingAlt)"
-            icon="i-lucide-save"
-            label="Save"
-            :loading="saving"
-            variant="solid"
-            @click="save"
-          />
+          <!-- The image being described sits by Save, wherever the body is
+               scrolled: the grid or the library. -->
+          <div v-if="selected" class="flex w-full items-start gap-3">
+            <img v-if="selected.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" decoding="async" :src="selected.thumb">
+            <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center rounded-md">
+              <UIcon class="text-muted size-6" name="i-lucide-file" />
+            </span>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-1">
+                <p class="truncate text-sm font-medium text-highlighted">{{ selected.name }}</p>
+                <UButton
+                  v-if="replaces"
+                  :aria-label="`Edit ${selected.name} in Drupal (opens in a new tab)`"
+                  color="neutral"
+                  icon="i-lucide-pencil"
+                  size="xs"
+                  target="_blank"
+                  :to="drupalEditUrl(selected)"
+                  variant="ghost"
+                />
+              </div>
+              <UFormField
+                v-if="isImage(selected)"
+                :help="selected.altSuggested ? 'Suggested automatically. Check it describes the image.' : undefined"
+                label="Alt text"
+                :required="bundle.altRequired && sendsAlt(selected)"
+                size="sm"
+              >
+                <UInput
+                  ref="altInput"
+                  v-model="selected.alt"
+                  class="w-full"
+                  :maxlength="512"
+                  placeholder="Describe the image; used everywhere it appears"
+                  size="sm"
+                  @update:model-value="selected.altSuggested = false"
+                />
+              </UFormField>
+            </div>
+          </div>
+          <div class="flex w-full items-center justify-end gap-2">
+            <p v-if="missingAlt" class="text-muted me-auto text-sm">Add alt text for {{ missingAlt.name }}.</p>
+            <UButton color="neutral" label="Cancel" variant="outline" @click="handleOpen(false)" />
+            <UButton
+              color="neutral"
+              :disabled="!dirty || Boolean(missingAlt)"
+              icon="i-lucide-save"
+              label="Save"
+              :loading="saving"
+              variant="solid"
+              @click="save"
+            />
+          </div>
         </template>
       </UModal>
     </ClientOnly>
