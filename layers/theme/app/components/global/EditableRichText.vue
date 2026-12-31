@@ -98,8 +98,9 @@ function stopEditing() {
   editSourceText.value = null
 }
 
-// Back to the tab that opened the editor, so keyboard work carries on there.
-async function cancelEditing() {
+// Closes the editor and returns focus to the tab that opened it, so
+// keyboard work carries on there, whether the edit was saved or cancelled.
+async function closeAndRefocus() {
   stopEditing()
   await nextTick()
   shell.value?.$el
@@ -115,7 +116,7 @@ async function handleSaved(value: string) {
   try {
     await refreshNuxtData()
   } finally {
-    stopEditing()
+    await closeAndRefocus()
   }
 }
 
@@ -150,7 +151,7 @@ watch(
           :edit-target="editTarget!"
           :label="label"
           :source-text="editSourceText ?? sourceText"
-          @cancel="cancelEditing"
+          @cancel="closeAndRefocus"
           @saved="handleSaved"
         />
 
