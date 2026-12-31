@@ -28,14 +28,15 @@ const instance = getCurrentInstance()
 let release: (() => void) | undefined
 
 // The elements a fragment renders between its start and end markers, less
-// the tab and its outline.
-function elementsBetween(start: Node | null, end: Node | null, controls: HTMLElement): HTMLElement[] {
+// the tab and its outline; null when one of them holds the tab, which then
+// belongs to the element it sits in.
+function elementsBetween(start: Node | null, end: Node | null, controls: HTMLElement): HTMLElement[] | null {
   const elements: HTMLElement[] = []
 
   for (let node = start?.nextSibling ?? null; node && node !== end; node = node.nextSibling) {
-    if (node instanceof HTMLElement && !node.contains(controls) && !node.classList.contains('admin-ui-outline')) {
-      elements.push(node)
-    }
+    if (node === controls || !(node instanceof HTMLElement) || node.classList.contains('admin-ui-outline')) continue
+    if (node.contains(controls)) return null
+    elements.push(node)
   }
   return elements
 }
@@ -55,6 +56,7 @@ function blockElementsOf(start: ComponentInternalInstance | null, controls: HTML
     }
     const elements = elementsBetween(tree.el as Node | null, tree.anchor as Node | null, controls)
 
+    if (!elements) break
     if (elements.length) return elements
   }
   return controls.parentElement ? [controls.parentElement] : []

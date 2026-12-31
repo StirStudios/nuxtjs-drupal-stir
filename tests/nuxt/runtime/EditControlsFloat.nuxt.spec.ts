@@ -179,4 +179,23 @@ describe('floating edit controls', () => {
     expect(document.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(true)
     wrapper.unmount()
   })
+  it('keeps a tab that sits inside an element on that element, beside the component\'s other parts', async () => {
+    const Header = defineComponent({
+      setup: () => () => [
+        h('header', { id: 'site-header' }, [h('nav', 'Menu'), h(EditControls, { actions: [fullAction] })]),
+        h('div', { id: 'admin-bar' }, 'Drupal'),
+      ],
+    })
+    const wrapper = await mountSuspended(Header, { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
+    const header = document.getElementById('site-header')!
+
+    expect(header.hasAttribute('data-stir-editable')).toBe(true)
+    expect(document.getElementById('admin-bar')!.hasAttribute('data-stir-editable')).toBe(false)
+
+    header.querySelector('nav')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    expect(header.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(true)
+    wrapper.unmount()
+  })
 })
