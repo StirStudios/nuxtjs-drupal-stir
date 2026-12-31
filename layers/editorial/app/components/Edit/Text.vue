@@ -190,7 +190,7 @@ onMounted(async () => {
       <!-- One line of meaning, shown whole: the field wraps and grows instead
            of scrolling sideways, never narrower than a comfortable width, and
            Enter still saves. -->
-      <div v-if="isLine" class="flex min-w-[min(28rem,calc(100vw-2rem))] items-start gap-2 p-2">
+      <div v-if="isLine" class="flex min-w-[min(28rem,calc(100vw-2rem))] flex-wrap items-start gap-2 p-2">
         <UTextarea
           v-model="plainTextValue"
           :aria-label="fieldLabel"
@@ -218,8 +218,8 @@ onMounted(async () => {
           variant="solid"
           @click="saveInline"
         />
+        <p v-if="saveError" class="admin-ui-status-error w-full text-sm" role="alert">{{ saveError }}</p>
       </div>
-      <p v-if="isLine && saveError" class="admin-ui-status-error px-2 pb-2 text-sm" role="alert">{{ saveError }}</p>
 
       <UTextarea
         v-else-if="isPlainText"
@@ -233,10 +233,13 @@ onMounted(async () => {
         }"
       />
 
+      <!-- Opens with the cursor at the end, so typing goes in at once, as it
+           does in the one-line field. -->
       <UEditor
         v-else
         v-slot="{ editor }"
         v-model="editorValue"
+        autofocus="end"
         class="max-h-[60vh] min-h-32 w-full overflow-y-auto rounded-lg"
         content-type="html"
         :extensions="extensions"
