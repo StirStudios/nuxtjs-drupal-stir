@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import fixture from '../../contracts/stir-tools/v1/fixtures/editable-link-target.json'
 import { linkEditApiPath, normalizeLinkEditTarget } from '../../layers/theme/app/utils/linkEditTarget'
 
 describe('link edit targets', () => {
@@ -7,6 +8,10 @@ describe('link edit targets', () => {
 
     expect(target).toEqual({ entityType: 'paragraph', entityId: '12', fieldName: 'field_link', editorMode: 'link', titleMode: 'required', linkType: 'internal' })
     expect(linkEditApiPath(target!)).toBe('/api/entity-links/paragraph/12/field_link')
+  })
+
+  it('reads the target in the Stir Tools contract', () => {
+    expect(normalizeLinkEditTarget(fixture)).toEqual(fixture)
   })
 
   it('falls back to optional text and any address for unknown settings', () => {

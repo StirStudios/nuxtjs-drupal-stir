@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-link-target.schema.json",
+  "title": "Stir inline link editing target",
+  "description": "The <name>Edit prop of a link field shown with stir_editable_link, sent when the visitor may edit it. An empty field sends it without its value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entityType",
+    "entityId",
+    "fieldName",
+    "editorMode",
+    "titleMode",
+    "linkType"
+  ],
+  "properties": {
+    "entityType": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "editorMode": {
+      "const": "link"
+    },
+    "titleMode": {
+      "enum": [
+        "disabled",
+        "optional",
+        "required"
+      ],
+      "description": "Whether a link has its own text."
+    },
+    "linkType": {
+      "enum": [
+        "internal",
+        "external",
+        "both"
+      ]
+    }
+  }
+}

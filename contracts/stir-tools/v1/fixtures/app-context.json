@@ -53,5 +53,9 @@
     "name": "Fixture site",
     "slogan": "",
     "mail": "hello@example.com"
+  },
+  "menu_edit_links": {
+    "main": "https://cms.example.com/admin/structure/menu/manage/main?destination=/node/1",
+    "footer": "https://cms.example.com/admin/structure/menu/manage/footer?destination=/node/1"
   }
 }

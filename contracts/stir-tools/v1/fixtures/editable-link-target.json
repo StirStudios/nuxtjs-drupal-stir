@@ -1,0 +1,8 @@
+{
+  "entityType": "paragraph",
+  "entityId": "42",
+  "fieldName": "field_link",
+  "editorMode": "link",
+  "titleMode": "optional",
+  "linkType": "both"
+}
