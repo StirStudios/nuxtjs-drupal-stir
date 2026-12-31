@@ -13,6 +13,17 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Added:** accordion item titles edit in place. When Stir Tools sends
+  `headerEdit` for an `accordion_item`, an editor clicks the title to edit it
+  (heading mode, so its level is kept), and the toggle beside it still opens
+  and closes the item by mouse or keyboard. Item text already edited in place;
+  buttons keep their own link editing. `Paragraph/Accordion.vue` now builds the
+  accordion from Reka UI's parts with UAccordion's theme (a site's
+  `ui.accordion` still applies) instead of `UAccordion`: the item header is the
+  `role="heading"` element around the trigger button, not a span inside it.
+  The layer now depends on `reka-ui` directly, at the version `@nuxt/ui` pins.
+  A site that overrides `ParagraphAccordion` is unaffected.
+
 - **Fixed:** a site's button theme no longer restyles the admin UI. A site's
   `app.config` `ui.button` (for example `!text-white uppercase`) left the
   inline editor's Save button white on white; admin buttons now keep the
