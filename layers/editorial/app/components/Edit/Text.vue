@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEventListener, useWindowScroll } from '@vueuse/core'
-import { paragraphTextStarterKit, useParagraphTextEditor } from '../../composables/useParagraphTextEditor'
+import { linkAttributes, paragraphTextStarterKit, useParagraphTextEditor } from '../../composables/useParagraphTextEditor'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editorNestedDragHandleOptions } from '../../utils/editorDragHandle'
 import { normalizeEditorHtmlForSave } from '../../utils/normalizeEditorHtmlForSave'
@@ -281,7 +281,7 @@ onMounted(async () => {
         <EditRichTextLink
           v-if="linkRequest"
           :href="linkRequest.href"
-          @apply="href => { editor.chain().focus().extendMarkRange('link').setLink({ href }).run(); linkRequest = null }"
+          @apply="href => { editor.chain().focus().extendMarkRange('link').setLink(linkAttributes(href, linkRequest?.href)).run(); linkRequest = null }"
           @close="() => { editor.commands.focus(); linkRequest = null }"
           @remove="() => { editor.chain().focus().extendMarkRange('link').unsetLink().run(); linkRequest = null }"
         />

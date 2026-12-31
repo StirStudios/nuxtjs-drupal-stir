@@ -5,22 +5,49 @@ import Heading from '@tiptap/extension-heading'
 import BulletList from '@tiptap/extension-bullet-list'
 import OrderedList from '@tiptap/extension-ordered-list'
 import ListItem from '@tiptap/extension-list-item'
-import type {} from '@tiptap/extension-link'
+import Link from '@tiptap/extension-link'
 import { DrupalMedia } from '../extensions/DrupalMedia'
 import { StirCta } from '../extensions/StirCta'
 
+/** Drupal's entity-link attributes, kept while a link's target is unchanged. */
+export const DRUPAL_LINK_ATTRIBUTES = ['data-entity-type', 'data-entity-uuid', 'data-entity-substitution', 'data-entity-metadata'] as const
+
 /**
- * The editor's StarterKit options. Links keep exactly the attributes they
- * were stored with: TipTap's Link otherwise adds target="_blank" and a rel to
- * every link, untouched ones included, and they would be saved.
+ * Links keep exactly the attributes they were stored with: TipTap's Link
+ * otherwise adds target="_blank" and a rel to every link, untouched ones
+ * included, and drops Drupal's data-entity-* attributes, and both would be
+ * saved.
  */
+export const ParagraphTextLink = Link.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      ...Object.fromEntries(DRUPAL_LINK_ATTRIBUTES.map(name => [name, {
+        default: null,
+        parseHTML: (element: Element) => element.getAttribute(name),
+      }])),
+    }
+  },
+}).configure({ openOnClick: false, HTMLAttributes: { target: null, rel: null, class: null } })
+
+/**
+ * The attributes for an applied link: Drupal's entity-link attributes stay
+ * while the target is unchanged and are cleared when it changes.
+ */
+export function linkAttributes(href: string, previous: string | undefined): { href: string } {
+  if (href === previous) return { href }
+
+  return { href, ...Object.fromEntries(DRUPAL_LINK_ATTRIBUTES.map(name => [name, null])) } as { href: string }
+}
+
+/** The editor's StarterKit options; its own Link is replaced by the one above. */
 export const paragraphTextStarterKit = {
   trailingNode: false,
   heading: false,
   bulletList: false,
   orderedList: false,
   listItem: false,
-  link: { openOnClick: false, HTMLAttributes: { target: null, rel: null, class: null } },
+  link: false,
 } as const
 
 export function useParagraphTextEditor(sourceText: Ref<string>) {
@@ -155,6 +182,7 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
     SectionNode,
     DrupalMedia,
     StirCta,
+    ParagraphTextLink,
   ]
 
   const headingToolbarItems = [

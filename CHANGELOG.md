@@ -32,8 +32,10 @@ untouched do not need one.
   layout. Restyle it with `appConfig.ui.stirCard` or its `ui` prop.
 - **Changed:** the rich text editor's link button opens the same Link box
   as a block's link (search pages by title, or type an address) instead of
-  the browser's prompt. A picked page is stored as its `/node/ID` path, so
-  it survives an alias change; script and data addresses are refused.
+  the browser's prompt. A picked page is stored as the path Stir Tools'
+  search returns (its alias, or `/node/ID`); only http(s), mailto, tel,
+  root-relative paths and #anchors are accepted. Drupal's `data-entity-*`
+  link attributes are kept, and cleared when a link's target changes.
 - **Full edit in a side panel (off by default).** With
   `stirTheme.editPanel: true` in app config, Full edit opens Drupal's form in a
   panel over the page (`?stir_embed=1`). After a save the panel closes and the
