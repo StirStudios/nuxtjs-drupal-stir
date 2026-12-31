@@ -94,4 +94,30 @@ describe('floating edit controls', () => {
     document.documentElement.style.removeProperty('--ui-header-height')
     wrapper.unmount()
   })
+
+  it('places the tab and outline inside a transformed modal, where fixed is measured from the modal', async () => {
+    const Modal = defineComponent({
+      setup: () => () => h('div', { id: 'modal', style: { transform: 'translateY(0)' } }, [h(Block)]),
+    })
+    const wrapper = await mountSuspended(Modal, {
+      attachTo: document.body,
+      global: { stubs: { UTooltip: { template: '<slot />' } } },
+    })
+    const modal = document.getElementById('modal')!
+    const block = document.getElementById('block')!
+
+    modal.getBoundingClientRect = () => ({ top: 200, bottom: 700, left: 300, right: 800, width: 500, height: 500, x: 300, y: 200, toJSON: () => ({}) })
+    block.getBoundingClientRect = () => ({ top: 250, bottom: 400, left: 320, right: 780, width: 460, height: 150, x: 320, y: 250, toJSON: () => ({}) })
+    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
+    const controls = block.querySelector<HTMLElement>('[data-admin-ui-controls]')!
+
+    expect(outline.style.left).toBe('16px')
+    expect(outline.style.top).toBe('46px')
+    expect(Number.parseFloat(controls.style.left)).toBeLessThanOrEqual(500)
+    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(0)
+    wrapper.unmount()
+  })
 })

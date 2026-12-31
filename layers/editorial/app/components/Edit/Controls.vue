@@ -70,12 +70,31 @@ function headerCeiling(): number {
   return Number.isFinite(height) ? height + EDGE : 0
 }
 
+// A transformed ancestor, such as an opening modal, becomes the box `fixed`
+// is measured from, so screen coordinates are shifted by its corner there.
+function fixedContainerOf(element: HTMLElement | null): DOMRect | null {
+  for (let node = element?.parentElement; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node)
+    const set = (value: string) => Boolean(value) && value !== 'none'
+
+    if (set(style.transform) || set(style.translate) || set(style.scale)
+      || set(style.filter) || set(style.perspective)
+      || /paint|layout|strict|content/.test(style.contain)
+      || /transform|translate|scale|filter|perspective/.test(style.willChange)) {
+      return node.getBoundingClientRect()
+    }
+  }
+  return null
+}
+const fixedContainer = computed(() => activeRect.value ? fixedContainerOf(anchor.value ?? null) : null)
+
 const position = computed(() => {
   const rect = activeRect.value
 
   if (!rect) return lastPosition
 
-  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE, headerCeiling())
+  const box = fixedContainer.value
+  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE, (box?.top ?? 0) + EDGE, box ? 0 : headerCeiling())
   const above = rect.top - size.value.height - GAP
   // A block that asks for it (`data-stir-edit-below`, such as the header
   // bar, whose own buttons fill its corners) gets the tab just below. A block
@@ -88,11 +107,11 @@ const position = computed(() => {
       ? rect.bottom + GAP
       : Math.min(Math.max(rect.top + GAP, ceiling), rect.bottom - size.value.height - GAP)
   const left = Math.min(
-    Math.max(rect.right - size.value.width, EDGE),
-    window.innerWidth - size.value.width - EDGE,
+    Math.max(rect.right - size.value.width, (box?.left ?? 0) + EDGE),
+    Math.min(window.innerWidth, box?.right ?? Infinity) - size.value.width - EDGE,
   )
 
-  lastPosition = { top: `${top}px`, left: `${left}px` }
+  lastPosition = { top: `${top - (box?.top ?? 0)}px`, left: `${left - (box?.left ?? 0)}px` }
 
   return lastPosition
 })
@@ -102,9 +121,11 @@ const outline = computed(() => {
 
   if (!rect) return undefined
 
+  const box = fixedContainer.value
+
   return {
-    top: `${rect.top - 4}px`,
-    left: `${rect.left - 4}px`,
+    top: `${rect.top - (box?.top ?? 0) - 4}px`,
+    left: `${rect.left - (box?.left ?? 0) - 4}px`,
     width: `${rect.width + 8}px`,
     height: `${rect.height + 8}px`,
   }
