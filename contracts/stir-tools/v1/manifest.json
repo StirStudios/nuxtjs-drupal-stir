@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.60.0",
+  "contractVersion": "1.61.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -139,6 +139,11 @@
       "capability": "component.tree",
       "schema": "schemas/component-tree.schema.json",
       "fixtures": ["fixtures/component-tree.json"]
+    },
+    "component.entity.identity": {
+      "capability": "component.tree",
+      "schema": "schemas/entity-identity.schema.json",
+      "fixtures": ["fixtures/node-identity.json"]
     },
     "listing.response": {
       "capability": "listing.response",
