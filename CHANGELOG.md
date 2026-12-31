@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** paging a Drupal View no longer flickers. The cards on screen
+  stay until the next page arrives and are then replaced once; cards the new
+  page shares with the old one stay mounted. The skeleton (or a site's
+  `#skeleton` slot) now shows only while a View with no rows loads, and the
+  View's `<section>` carries `aria-busy` while it loads. A pager click asks
+  Drupal for the View once: the link's own navigation no longer starts a
+  second request. The same holds for filter and sort changes.
 - **Changed:** an edit tab rests on its outline's top-right corner, with no
   gap. Inside a carousel, the tabs of slides beside the one in view stay on
   their own slides.
