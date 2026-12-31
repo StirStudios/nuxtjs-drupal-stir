@@ -13,6 +13,16 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Headings and dates of paragraphs edit in place** where Stir Tools sends
+  their targets (contract 1.50.0): Feature, Layout and Timeline headings and
+  timeline dates; Hero uses Drupal's `headerEdit` when sent. Tab titles and
+  carousel labels sit inside buttons and links, so they stay in the full form;
+  their targets are declared so they no longer fall through as attributes.
+- Edit tabs inside a drawer or dialog stay below its top edge, so they no
+  longer cover its Close button, and focus returns to the tab after saving
+  even when a drawer re-renders its content a moment later.
+- Fixed a dev-only "Slot rows invoked outside of the render function" warning
+  on Views with a `#grid` slot.
 - **Child items of Timeline and Accordion edit in place.** Each item's text
   (and Accordion's own text) edits inline when Drupal sends `textEdit` for it,
   as other text does; the date and title edit too once Drupal sends

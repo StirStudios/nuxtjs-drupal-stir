@@ -17,6 +17,7 @@ const props = defineProps<{
   iconName?: string
   header?: string
   headerTag?: string
+  headerEdit?: unknown
   text?: string
   link?: DrupalLink
   cardVariant?: string
@@ -48,9 +49,9 @@ const cardEffects = useAppConfig().stirTheme.feature
         :variant="cardVariant"
         v-bind="cardEffects"
       >
-        <template v-if="header?.trim()" #title>
+        <template v-if="header?.trim() || headerEdit" #title>
           <component :is="headingTag">
-            {{ header }}
+            <EditableText :edit-target="headerEdit" label="heading" :value="header" />
           </component>
         </template>
 

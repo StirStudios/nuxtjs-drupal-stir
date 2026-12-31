@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://stirstudios.dev/contracts/v1/editable-text-target.schema.json",
   "title": "Stir inline text editing target",
-  "description": "The textEdit prop, sent beside a text prop when the visitor may edit that field. Without it Nuxt offers no inline editing.",
+  "description": "The <name>Edit prop, such as textEdit, headerEdit or dateEdit, sent beside a text prop when the visitor may edit that field. Without it Nuxt offers no inline editing.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,8 +27,10 @@
     "editorMode": {
       "enum": [
         "formatted",
-        "plain"
-      ]
+        "plain",
+        "heading"
+      ],
+      "description": "A heading is stored as tag|text, such as h3|Welcome. Edit the text and save it with its tag."
     }
   }
 }

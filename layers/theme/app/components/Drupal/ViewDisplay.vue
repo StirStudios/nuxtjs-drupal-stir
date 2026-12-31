@@ -178,9 +178,14 @@ provide(drupalViewRowRevealKey, {
   register: () => { rowRevealCount += 1 },
 })
 
+// Slots may only be called while rendering, so the render records whether the
+// grid had rows and the dev check reads that afterwards.
+let gridHadRows = false
+const gridHasRows = () => (gridHadRows = Boolean(vueSlots.grid) && hasRows())
+
 if (import.meta.dev) {
   onMounted(() => {
-    if (vueSlots.grid && hasRows() && 'whileInView' in getRowMotionProps(0) && !rowRevealCount) {
+    if (gridHadRows && 'whileInView' in getRowMotionProps(0) && !rowRevealCount) {
       console.warn('[stir] This View\'s #grid slot renders no DrupalViewRowReveal, so its rows do not reveal with the page animation.')
     }
   })
@@ -266,7 +271,7 @@ if (import.meta.dev) {
   </WrapGrid>
 
     <slot
-    v-else-if="hasRows() && vueSlots.grid"
+    v-else-if="gridHasRows()"
     :get-row-motion-props="getRowMotionProps"
     :handle-view-click="handleViewClick"
     name="grid"

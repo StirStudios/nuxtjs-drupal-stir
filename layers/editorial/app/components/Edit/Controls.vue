@@ -46,17 +46,30 @@ const activeRect = computed(() =>
 // room above; kept on screen sideways. Once the block lets go the tab keeps
 // its last place, so it and any closing panel fade out where they were.
 let lastPosition: { top: string, left: string } | undefined
+
+// The top edge the tab must stay below: the screen, or the scrolling panel
+// (a drawer or dialog) the block sits in, so the tab never covers the panel's
+// own header and Close button.
+function scrollerOf(element: HTMLElement | null): HTMLElement | null {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight) return node
+  }
+  return null
+}
+const scroller = computed(() => isActive.value ? scrollerOf(anchor.value ?? null) : null)
+
 const position = computed(() => {
   const rect = activeRect.value
 
   if (!rect) return lastPosition
 
+  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE)
   const above = rect.top - size.value.height - GAP
   // A block taller than the screen keeps its tab at the top of the screen
   // while any of it shows, never past its own bottom edge.
-  const top = above >= EDGE
+  const top = above >= ceiling
     ? above
-    : Math.min(Math.max(rect.top + GAP, EDGE), rect.bottom - size.value.height - GAP)
+    : Math.min(Math.max(rect.top + GAP, ceiling), rect.bottom - size.value.height - GAP)
   const left = Math.min(
     Math.max(rect.right - size.value.width, EDGE),
     window.innerWidth - size.value.width - EDGE,

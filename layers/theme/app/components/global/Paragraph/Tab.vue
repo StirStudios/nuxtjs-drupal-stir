@@ -14,6 +14,9 @@ const props = defineProps<{
   title?: string
   header?: string
   headerTag?: string
+  // Sent for editors; the tab's title sits in a tab button, so it is edited
+  // in the full form.
+  titleEdit?: unknown
 
   editLink?: string
 }>()

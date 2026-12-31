@@ -4,6 +4,9 @@ import { resolveDrupalLink, type DrupalLink } from '#stir/utils/drupalLink'
 
 const props = defineProps<{
   label?: string
+  // Sent for editors; the label sits inside the slide's link, so it is
+  // edited in the full form.
+  labelEdit?: unknown
   link?: DrupalLink
 }>()
 
