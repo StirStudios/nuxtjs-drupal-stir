@@ -14,7 +14,7 @@ describe('useNodeTeaser', () => {
     })
     const hero = h(
       TestComponent,
-      { element: 'paragraph-hero' },
+      { element: 'paragraph-hero', mediaMediaEdit: { entityType: 'paragraph', entityId: '218' } },
       { media: () => [image] },
     )
     const text = h(TestComponent, {
@@ -39,6 +39,7 @@ describe('useNodeTeaser', () => {
       src: '/card.jpg',
       alt: 'Card image',
     })
+    expect(teaser.value.mediaEdit).toEqual({ entityType: 'paragraph', entityId: '218' })
     expect(teaser.value.props.editLink).toBe(
       'https://cms.local/stir_layout_builder/node/1/paragraphs/2/edit',
     )

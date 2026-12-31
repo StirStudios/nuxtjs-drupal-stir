@@ -262,7 +262,7 @@ onMounted(async () => {
       >
         <div :class="toolbarClass">
           <UEditorToolbar
-            class="border-0 bg-transparent p-0"
+            class="flex-wrap border-0 bg-transparent p-0"
             :editor="editor"
             :items="fixedToolbarItems"
           />

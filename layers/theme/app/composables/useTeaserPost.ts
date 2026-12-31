@@ -1,6 +1,7 @@
 import { computed, unref } from 'vue'
 import type { ImgHTMLAttributes } from 'vue'
 import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
+import { normalizeMediaEditTarget } from '#stir/utils/mediaEditTarget'
 
 type TeaserImage = Partial<ImgHTMLAttributes>
 
@@ -66,6 +67,8 @@ export function useTeaserPost(
       props,
       media,
       text,
+      // The hero image's own edit target, so the card's tab can change it.
+      mediaEdit: normalizeMediaEditTarget(raw.mediaEdit ?? props.mediaMediaEdit),
     }
   })
 
@@ -135,6 +138,7 @@ export function useTeaserPost(
     date: formatCreatedDate(extra.created),
     to: extra.url ?? '',
     editLink: backendEditLink.value,
+    mediaEdit: teaserSource.value.mediaEdit,
   }))
 
   return { teaser: teaserSource, image, post, orientation }

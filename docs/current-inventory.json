@@ -56,6 +56,7 @@
       "nuxt",
       "nuxt-vitalizer",
       "rate-limiter-flexible",
+      "reka-ui",
       "sharp",
       "tailwindcss",
       "ultrahtml",
@@ -951,16 +952,16 @@
     "plugins": 11,
     "middleware": 5,
     "serverRoutes": 45,
-    "productionDependencies": 37,
+    "productionDependencies": 38,
     "developmentDependencies": 24,
-    "tests": 314,
+    "tests": 316,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
-      "nuxt": 145,
+      "nuxt": 146,
       "scripts": 11,
       "server": 44,
-      "unit": 17,
+      "unit": 18,
       "utils": 79
     }
   },
@@ -1060,6 +1061,7 @@
     "tests/nuxt/runtime/PageCover.nuxt.spec.ts",
     "tests/nuxt/runtime/PageRoute.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphAccordion.nuxt.spec.ts",
+    "tests/nuxt/runtime/ParagraphAccordionEdit.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphButton.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphCalculator.nuxt.spec.ts",
     "tests/nuxt/runtime/ParagraphCalculatorInit.nuxt.spec.ts",
@@ -1190,6 +1192,7 @@
     "tests/unit/editorialAccess.spec.ts",
     "tests/unit/editorialTaskLinks.spec.ts",
     "tests/unit/formattedTextEditTarget.spec.ts",
+    "tests/unit/interactiveCardTransform.spec.ts",
     "tests/unit/layoutEditLinks.spec.ts",
     "tests/unit/linkEditTarget.spec.ts",
     "tests/unit/mediaEditTarget.spec.ts",
@@ -1378,22 +1381,22 @@
   "performanceBaseline": {
     "schemaVersion": 4,
     "initialClient": {
-      "sizeKb": 740.5,
-      "gzipKb": 196.41,
+      "sizeKb": 740.16,
+      "gzipKb": 196.38,
       "assets": [
         {
           "label": "app-entry",
           "role": "initial",
-          "file": "_nuxt/DSFFS8Nt.js",
-          "sizeKb": 448.533,
-          "gzipKb": 155.562
+          "file": "_nuxt/C2HBSYLk.js",
+          "sizeKb": 448.513,
+          "gzipKb": 155.569
         },
         {
-          "label": "entry.BEm_0Ubt.css",
+          "label": "entry.bjQmqFFY.css",
           "role": "initial",
-          "file": "_nuxt/entry.BEm_0Ubt.css",
-          "sizeKb": 291.634,
-          "gzipKb": 40.586
+          "file": "_nuxt/entry.bjQmqFFY.css",
+          "sizeKb": 291.321,
+          "gzipKb": 40.549
         },
         {
           "label": "_9lYkMKzo",
@@ -1409,107 +1412,107 @@
       {
         "label": "app-entry",
         "role": "initial",
-        "file": "_nuxt/DSFFS8Nt.js",
-        "sizeKb": 448.533,
-        "gzipKb": 155.562
+        "file": "_nuxt/C2HBSYLk.js",
+        "sizeKb": 448.513,
+        "gzipKb": 155.569
       },
       {
-        "label": "_DuOXUCxc",
+        "label": "_DkIkwpLv",
         "role": "admin-deferred",
-        "file": "_nuxt/DuOXUCxc.js",
+        "file": "_nuxt/DkIkwpLv.js",
         "sizeKb": 325.136,
-        "gzipKb": 98.848
+        "gzipKb": 98.847
       },
       {
-        "label": "_D6stgvuK",
+        "label": "_JsTNIheD",
         "role": "admin-deferred",
-        "file": "_nuxt/D6stgvuK.js",
+        "file": "_nuxt/JsTNIheD.js",
         "sizeKb": 173.108,
-        "gzipKb": 57.405
+        "gzipKb": 57.406
       },
       {
         "label": "editorial:app/components/Edit/Text",
         "role": "admin-deferred",
-        "file": "_nuxt/C-i9p5NE.js",
-        "sizeKb": 165.446,
+        "file": "_nuxt/B9VmSlED.js",
+        "sizeKb": 165.456,
         "gzipKb": 52.288
       },
       {
-        "label": "entry.BEm_0Ubt.css",
+        "label": "entry.bjQmqFFY.css",
         "role": "initial",
-        "file": "_nuxt/entry.BEm_0Ubt.css",
-        "sizeKb": 291.634,
-        "gzipKb": 40.586
+        "file": "_nuxt/entry.bjQmqFFY.css",
+        "sizeKb": 291.321,
+        "gzipKb": 40.549
       },
       {
         "label": "theme:app/components/RevealMotion",
         "role": "async",
-        "file": "_nuxt/DmUMA2el.js",
+        "file": "_nuxt/DGzBkbT8.js",
         "sizeKb": 97.985,
-        "gzipKb": 34.993
+        "gzipKb": 34.991
       },
       {
-        "label": "_Bzr81wgq",
+        "label": "_XX4IBX3z",
         "role": "async",
-        "file": "_nuxt/Bzr81wgq.js",
+        "file": "_nuxt/XX4IBX3z.js",
         "sizeKb": 130.444,
-        "gzipKb": 23.151
+        "gzipKb": 23.149
       },
       {
-        "label": "_DTTiyYoH",
+        "label": "_8uhb6pGI",
         "role": "admin-deferred",
-        "file": "_nuxt/DTTiyYoH.js",
+        "file": "_nuxt/8uhb6pGI.js",
         "sizeKb": 78.967,
-        "gzipKb": 22.718
+        "gzipKb": 22.715
       },
       {
         "label": "webform:app/components/WebformForm",
         "role": "async",
-        "file": "_nuxt/DLu-0NnV.js",
+        "file": "_nuxt/C_j8fFCr.js",
         "sizeKb": 48.364,
-        "gzipKb": 15.386
+        "gzipKb": 15.397
       },
       {
         "label": "editorial:app/components/Edit/SortableItem",
         "role": "async",
-        "file": "_nuxt/B5H_alVu.js",
+        "file": "_nuxt/DD9Qh6Qu.js",
         "sizeKb": 42.143,
-        "gzipKb": 14.809
+        "gzipKb": 14.81
       },
       {
-        "label": "_CXfwirKi",
+        "label": "_D7b6dmzC",
         "role": "async",
-        "file": "_nuxt/CXfwirKi.js",
+        "file": "_nuxt/D7b6dmzC.js",
         "sizeKb": 42.668,
-        "gzipKb": 11.649
+        "gzipKb": 11.646
       },
       {
         "label": "editorial:app/components/Edit/LinkSearchInput",
         "role": "admin-deferred",
-        "file": "_nuxt/BRn6dzY-.js",
+        "file": "_nuxt/DsBaGvtr.js",
         "sizeKb": 41.383,
-        "gzipKb": 11.378
+        "gzipKb": 11.383
       },
       {
-        "label": "_aFF7IJ9M",
+        "label": "_DgGv0vWI",
         "role": "admin-deferred",
-        "file": "_nuxt/aFF7IJ9M.js",
+        "file": "_nuxt/DgGv0vWI.js",
         "sizeKb": 30.255,
-        "gzipKb": 11.222
+        "gzipKb": 11.223
       },
       {
         "label": "theme:app/components/global/drupal-view--default",
         "role": "async",
-        "file": "_nuxt/CJYQnLi8.js",
-        "sizeKb": 32.722,
-        "gzipKb": 11.036
+        "file": "_nuxt/BFOlhoHL.js",
+        "sizeKb": 32.822,
+        "gzipKb": 11.074
       },
       {
-        "label": "_DGT_bRVF",
+        "label": "_CTCQ2Woj",
         "role": "admin-deferred",
-        "file": "_nuxt/DGT_bRVF.js",
+        "file": "_nuxt/CTCQ2Woj.js",
         "sizeKb": 49.544,
-        "gzipKb": 10.603
+        "gzipKb": 10.604
       }
     ]
   }

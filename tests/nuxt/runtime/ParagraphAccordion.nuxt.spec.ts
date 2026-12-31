@@ -37,9 +37,8 @@ describe('ParagraphAccordion', () => {
   })
 
   it('exposes each item label at its authored heading level', async () => {
-    // The trigger label renders inside UAccordion's native <button>, where a
-    // real heading element is invalid HTML — role="heading" + aria-level
-    // exposes the same level to heading navigation without that nesting.
+    // A real heading element can't sit inside the trigger <button>, so the
+    // header around the button carries role="heading" + aria-level.
     const wrapper = await mountSuspended(ParagraphAccordion, {
       slots: {
         items: () => [
@@ -53,10 +52,10 @@ describe('ParagraphAccordion', () => {
       },
     })
 
-    const label = wrapper.get('button [role="heading"]')
+    const heading = wrapper.get('[role="heading"]')
 
-    expect(label.text()).toBe('Can I change my booking?')
-    expect(label.attributes('aria-level')).toBe('3')
+    expect(heading.get('button').text()).toBe('Can I change my booking?')
+    expect(heading.attributes('aria-level')).toBe('3')
     expect(wrapper.find('button h3').exists()).toBe(false)
   })
 
@@ -75,5 +74,21 @@ describe('ParagraphAccordion', () => {
     })
 
     expect(wrapper.find('[role="heading"]').exists()).toBe(false)
+  })
+
+  it('keeps the title inside the toggle button for visitors, even with headerEdit', async () => {
+    const wrapper = await mountSuspended(ParagraphAccordion, {
+      slots: {
+        items: () => [h('paragraph-accordion-item', {
+          header: 'Question',
+          headerEdit: { entityType: 'paragraph', entityId: 42, fieldName: 'field_header', editorMode: 'heading' },
+          id: 42,
+          text: '<p>Answer</p>',
+        })],
+      },
+    })
+
+    expect(wrapper.get('button').text()).toBe('Question')
+    expect(wrapper.html()).not.toContain('admin-ui')
   })
 })

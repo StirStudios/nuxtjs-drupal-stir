@@ -13,6 +13,45 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** in an orderable list (a View or a paragraph's items), each
+  card's or item's edit tab now offers Reorder too, as well as the list's own
+  tab, which is hard to reach past the cards. Blocks inside a card do not
+  repeat it. No site update needed.
+- **Added:** accordion item titles edit in place. When Stir Tools sends
+  `headerEdit` for an `accordion_item`, an editor clicks the title to edit it
+  (heading mode, so its level is kept), and the toggle beside it still opens
+  and closes the item by mouse or keyboard. Item text already edited in place;
+  buttons keep their own link editing. `Paragraph/Accordion.vue` now builds the
+  accordion from Reka UI's parts with UAccordion's theme (a site's
+  `ui.accordion` still applies) instead of `UAccordion`: the item header is the
+  `role="heading"` element around the trigger button, not a span inside it.
+  The layer now depends on `reka-ui` directly, at the version `@nuxt/ui` pins.
+  A site that overrides `ParagraphAccordion` is unaffected.
+
+- **Fixed:** a site's button theme no longer restyles the admin UI. A site's
+  `app.config` `ui.button` (for example `!text-white uppercase`) left the
+  inline editor's Save button white on white; admin buttons now keep the
+  layer's colours and letter case, whatever the site sets.
+- **Fixed:** the inline rich-text editor in a carousel slide is no longer cut
+  off: the slide grows to the editor while it is open, and the toolbar wraps
+  instead of running off the panel.
+- **Changed:** the Quick edit button shows in the tab again where a click on
+  the text or date also opens its editor, so editors can see it is editable.
+- **Fixed:** `ContentInteractiveCard` no longer lifts on hover (shadow and
+  ring stay). The transform made the card the containing block for the fixed
+  edit controls, so an editable card's tab was drawn off the card.
+- **Added:** a View's wrapper carries `data-view` and `data-display` (the
+  Drupal view and display ids), so a site can style one listing, such as
+  `[data-view='press'] .item + .item`, without overriding
+  `drupal-view--*`. Additive; existing sites need no update.
+- **Changed:** an edit tab outlines only what its own component renders. A
+  component without an element of its own (a fragment, such as
+  `BlockContentParagraph`, or an `EditLink` wrapping content beside other
+  markup) is outlined as the elements it renders, not the element it sits in,
+  so a custom block no longer outlines the whole region (often all of `<main>`).
+  No wrapper element is added. A component whose root is an element is
+  outlined as before. `useEditHover().active` is now an `EditBlock`
+  (`{ elements, controls }`) rather than an element.
 - **Removed:** a full page no longer draws its own edit tab and outline
   around the whole page from `DrupalNodeDisplay`; the admin bar's Edit opens
   the page. Teasers, sections and fields keep their tabs. Sites that compose

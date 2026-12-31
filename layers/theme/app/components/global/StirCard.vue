@@ -2,6 +2,7 @@
 import { useMediaQuery } from '@vueuse/core'
 import { Comment, Fragment, type VNode } from 'vue'
 import { tv } from '@nuxt/ui/utils/tv'
+import type { MediaEditTarget } from '#stir/types'
 
 /**
  * One card for listings: a photo (or placeholder), a title that links the
@@ -33,6 +34,11 @@ const props = withDefaults(defineProps<{
   dimmed?: boolean
   highlighted?: boolean
   editLink?: string
+  /**
+   * The card's image field, when Drupal lets this user change it: the tab
+   * then offers Change image. Left out, the tab looks one up as before.
+   */
+  mediaEdit?: MediaEditTarget | null
   ui?: Partial<Record<keyof typeof theme.slots, string>>
 }>(), {
   headingLevel: 3,
@@ -44,6 +50,7 @@ const props = withDefaults(defineProps<{
   note: undefined,
   cta: undefined,
   editLink: undefined,
+  mediaEdit: undefined,
   ui: undefined,
 })
 
@@ -179,7 +186,7 @@ function onClick(event: MouseEvent): void {
       <slot v-if="slots.compact" name="compact" />
       <p v-for="line in lines" v-else :key="line" class="text-muted">{{ line }}</p>
       <p v-if="cancelled" class="mt-1 font-semibold text-error uppercase">Cancelled</p>
-      <EditLink :link="editLink" />
+      <EditLink :link="editLink" :media-edit="mediaEdit" />
     </article>
 
     <template #content>
@@ -231,6 +238,6 @@ function onClick(event: MouseEvent): void {
         <p v-if="cta" :class="cls('cta')">{{ cta }}</p>
       </slot>
     </div>
-    <EditLink :link="editLink" />
+    <EditLink :link="editLink" :media-edit="mediaEdit" />
   </article>
 </template>

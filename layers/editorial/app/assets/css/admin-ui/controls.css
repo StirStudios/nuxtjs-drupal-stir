@@ -161,3 +161,34 @@
   fill: var(--admin-bg-muted);
   stroke: var(--admin-border);
 }
+
+/* A site's button theme (app.config ui.button) must never restyle the admin
+   UI, even with !important (such as !text-white or uppercase). Tailwind puts
+   those in @layer utilities; an !important declaration in an earlier layer
+   wins over one in a later layer, so these sit in @layer base. Each colour
+   Nuxt UI's button variants set is restored first, then the admin variants. */
+@layer base {
+  .admin-ui-scope .admin-ui-btn-base {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+
+    &:where(.text-default) { color: var(--ui-text) !important; }
+    &:where(.text-inverted) { color: var(--ui-text-inverted) !important; }
+    &:where(.text-muted) { color: var(--ui-text-muted) !important; }
+    &:where(.text-primary) { color: var(--ui-primary) !important; }
+    &:where(.text-error) { color: var(--ui-error) !important; }
+    &:where(.text-warning) { color: var(--ui-warning) !important; }
+    &:where(.text-success) { color: var(--ui-success) !important; }
+  }
+
+  .admin-ui-scope :is(.admin-ui-btn-neutral, .admin-ui-btn-soft) {
+    color: var(--admin-text-muted) !important;
+
+    &:hover { color: var(--admin-text-strong) !important; }
+  }
+
+  .admin-ui-scope .admin-ui-btn-solid {
+    &, &:hover { color: var(--admin-bg) !important; }
+  }
+}
+

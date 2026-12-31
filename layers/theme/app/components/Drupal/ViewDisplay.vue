@@ -195,7 +195,12 @@ if (import.meta.dev) {
 
 <template>
   <!-- A site's own grid slot skips WrapGrid, so Drupal's spacing goes on the View itself. -->
-  <section ref="viewRoot" :class="['scroll-mt-24', vueSlots.grid && spacing]">
+  <section
+    ref="viewRoot"
+    :class="['scroll-mt-24', vueSlots.grid && spacing]"
+    :data-display="displayId || undefined"
+    :data-view="viewId || undefined"
+  >
     <template v-if="hasControls && !carousel && vueSlots.controls">
       <slot name="controls" v-bind="controlsSlotProps" />
       <p class="sr-only" role="status">{{ controlsStatus }}</p>

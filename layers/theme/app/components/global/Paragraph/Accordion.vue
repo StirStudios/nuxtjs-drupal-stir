@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useItemOrder } from '#stir/composables/useItemOrder'
-import type { AccordionItem } from '@nuxt/ui'
+import { tv } from '@nuxt/ui/utils/tv'
+import theme from '#build/ui/accordion'
+import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
 import type { Slots, VNode } from 'vue'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
 import { resolveHeadingTag } from '#stir/utils/headingTag'
@@ -36,13 +38,17 @@ type AccordionItemProps = {
   parentUuid?: string
   header?: string
   headerTag?: string
+  headerEdit?: unknown
   text?: string
   textEdit?: unknown
   editLink?: string
 }
 
-type AccordionEntry = AccordionItem & {
+type AccordionEntry = {
   id?: number | string
+  label: string
+  value: string
+  headerEdit?: unknown
   headingLevel: number | null
   buttonNodes: VNode[]
   contentHtml: string
@@ -52,10 +58,9 @@ type AccordionEntry = AccordionItem & {
   parentUuid?: string
 }
 
-// UAccordion's #default slot renders inside the trigger <button>, where a
-// real heading element (h2-h6) is invalid — headings aren't phrasing
-// content. role="heading" + aria-level exposes the same level to
-// heading-navigation without nesting an element the button can't contain.
+// The header wraps the trigger <button> as role="heading" + aria-level (the
+// ARIA accordion pattern): a real h2-h6 can't sit inside the button, and the
+// header is a div so the editable title can sit beside the button.
 function headingLevelOf(tag: string): number | null {
   const match = /^h([2-6])$/.exec(tag)
 
@@ -63,6 +68,23 @@ function headingLevelOf(tag: string): number | null {
 }
 
 const slots = useSlots()
+const appConfig = useAppConfig()
+const { canEditInline } = usePageContext()
+// UAccordion's own theme and the site's ui.accordion overrides. The layer
+// builds the accordion from the same Reka parts so an editor's title can sit
+// outside the toggle button: a click on it edits rather than toggles.
+const ui = computed(() => tv({
+  extend: tv(theme),
+  ...(appConfig.ui as { accordion?: Record<string, unknown> } | undefined)?.accordion,
+  slots: {
+    root: 'rounded-2xl border border-default bg-default',
+    trigger: 'px-5 py-5 hover:bg-muted/40 data-[state=open]:bg-muted/40 md:px-6 md:py-6',
+    label: 'text-highlighted text-lg font-semibold',
+    trailingIcon: 'text-muted group-data-[state=open]:rotate-45',
+    body: 'p-5 md:p-6',
+  },
+})())
+const editsHeader = (item: AccordionEntry) => Boolean(item.headerEdit) && canEditInline()
 const trustedTextHtml = computed(() => trustedDrupalHtml(props.text))
 const sectionClasses = computed(() =>
   [
@@ -91,6 +113,7 @@ const items = computed<AccordionEntry[]>(() =>
       id: itemProps.id,
       label,
       value,
+      headerEdit: itemProps.headerEdit,
       headingLevel: headingLevelOf(resolveHeadingTag(itemProps.headerTag)),
       buttonNodes: itemSlots?.buttons?.() ?? [],
       contentHtml: trustedDrupalHtml(itemProps.text),
@@ -121,48 +144,58 @@ const items = computed<AccordionEntry[]>(() =>
       v-html="trustedTextHtml"
     />
 
-    <UAccordion
+    <AccordionRoot
       v-if="items.length"
-      :items="items"
-      trailing-icon="i-lucide-plus"
-      :ui="{
-        root: 'rounded-2xl border border-default bg-default',
-        trigger:
-          'px-5 py-5 hover:bg-muted/40 data-[state=open]:bg-muted/40 md:px-6 md:py-6',
-        label: 'text-highlighted text-lg font-semibold',
-        trailingIcon: 'text-muted group-data-[state=open]:rotate-45',
-        body: 'p-5 md:p-6',
-      }"
+      :class="ui.root()"
+      collapsible
+      type="single"
       :unmount-on-hide="false"
     >
-      <template #default="{ item }">
-        <span
+      <AccordionItem
+        v-for="item in items"
+        :key="item.value"
+        v-slot="{ open }"
+        :class="ui.item()"
+        :value="item.value"
+      >
+        <AccordionHeader
           :aria-level="item.headingLevel ?? undefined"
-          class="text-highlighted text-lg font-semibold"
+          as="div"
+          :class="ui.header()"
           :role="item.headingLevel ? 'heading' : undefined"
         >
-          {{ item.label }}
-        </span>
-      </template>
+          <!-- An editor's title edits on click; the button beside it,
+               named by the title, still opens and closes the item. -->
+          <div v-if="editsHeader(item)" :class="[ui.trigger(), ui.label(), 'flex-none hover:bg-transparent']" :data-state="open ? 'open' : 'closed'">
+            <EditableText :edit-target="item.headerEdit" label="title" :value="item.label" />
+          </div>
+          <AccordionTrigger :aria-label="editsHeader(item) ? item.label : undefined" :class="ui.trigger()">
+            <span v-if="!editsHeader(item)" :class="ui.label()">{{ item.label }}</span>
+            <UIcon :class="ui.trailingIcon()" name="i-lucide-plus" />
+          </AccordionTrigger>
+        </AccordionHeader>
 
-      <template #body="{ item }">
-        <div v-if="item.textEdit" class="prose text-muted max-w-none">
-          <DrupalMarkup :content="item.text" :edit-target="item.textEdit" />
-        </div>
-        <div
-          v-else-if="item.contentHtml"
-          class="prose text-muted max-w-none"
-          v-html="item.contentHtml"
-        />
+        <AccordionContent :class="ui.content()">
+          <div :class="ui.body()">
+            <div v-if="item.textEdit" class="prose text-muted max-w-none">
+              <DrupalMarkup :content="item.text" :edit-target="item.textEdit" />
+            </div>
+            <div
+              v-else-if="item.contentHtml"
+              class="prose text-muted max-w-none"
+              v-html="item.contentHtml"
+            />
 
-        <component
-          :is="node"
-          v-for="(node, index) in item.buttonNodes"
-          :key="node.key ?? index"
-        />
+            <component
+              :is="node"
+              v-for="(node, index) in item.buttonNodes"
+              :key="node.key ?? index"
+            />
 
-        <EditLink :id="item.id" :link="item.editLink" :parent-uuid="item.parentUuid" />
-      </template>
-    </UAccordion>
+            <EditLink :id="item.id" :link="item.editLink" :parent-uuid="item.parentUuid" />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </AccordionRoot>
   </ParagraphReveal>
 </template>
