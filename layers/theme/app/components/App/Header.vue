@@ -406,7 +406,6 @@ watch(menuOpen, (val) => {
     aria-label="Site header"
     :class="headerClasses"
     data-slot="root"
-    :data-stir-edit-below="mainMenuEditLink ? '' : undefined"
     data-stir-site-header
   >
     <UContainer
@@ -481,6 +480,10 @@ watch(menuOpen, (val) => {
           class="app-nav app-nav-desktop"
           :items="headerActions.items"
         />
+
+        <!-- The tab edits the menu, so it sits on the menu, not the header.
+             Where the menu is behind the toggle, it sits in the open menu. -->
+        <EditLink v-if="mainMenuEditLink && !isCenteredToggleLayout" full-edit-label="Edit menu" :link="mainMenuEditLink" />
       </div>
 
       <div
@@ -521,9 +524,6 @@ watch(menuOpen, (val) => {
         <ReuseMenuToggle v-if="!isCenteredToggleLayout && menuToggleSide === 'right'" />
       </div>
     </UContainer>
-    <!-- After the bar itself, so the tab marks the whole header and shows at
-         every width, whichever slots a layout uses. -->
-    <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
   </header>
 
   <LazyUSlideover
@@ -573,6 +573,7 @@ watch(menuOpen, (val) => {
           :link-class="headerClassName(theme.navigation.slideover?.link)"
           :list-class="headerClassName(theme.navigation.slideover?.list)"
         />
+        <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
       </div>
     </template>
   </LazyUSlideover>

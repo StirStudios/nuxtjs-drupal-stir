@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** the main menu's edit tab sits on the menu, not under the whole
+  header bar, so it no longer lands at the screen's edge on top of a hero's
+  tab. Where the menu is behind the toggle (phones, toggle layouts) the tab
+  is on the open menu. The `data-stir-edit-below` attribute and the
+  `.admin-ui-controls-below` class, which only the header used, are gone.
+
 - **Changed:** the image editor shows a field's images as a grid of tiles,
   like the media library, instead of one row per image. Tiles are dragged
   into order or moved with their arrow buttons, and each has a remove button
