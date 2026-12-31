@@ -21,6 +21,7 @@ interface PanelVm {
   load: () => Promise<void>
   pick: (item: MediaLibraryItem, altSuggested: boolean) => void
   remove: (mid: number) => void
+  move: (index: number, by: -1 | 1) => void
   save: () => Promise<void>
   items: MediaLibraryItem[]
   dirty: boolean
@@ -80,6 +81,16 @@ describe('Media edit panel', () => {
     vm.remove(2)
     await vm.save()
     expect(posted).toEqual([{ items: [{ mid: 1 }, { mid: 3 }], revisionId: 40 }])
+  })
+
+  it('saves images in the order the editor sets', async () => {
+    const { vm, posted } = await mountPanel(-1, [image(1), image(2), image(3)])
+
+    vm.move(2, -1)
+    vm.move(0, 1)
+    await vm.save()
+
+    expect(posted).toEqual([{ items: [{ mid: 3 }, { mid: 1 }, { mid: 2 }], revisionId: 40 }])
   })
 
   it('swaps the image of a one-image Hero on each pick', async () => {

@@ -94,6 +94,18 @@ function pick(item: MediaLibraryItem, altSuggested: boolean): void {
   }
 }
 
+const announcement = ref('')
+
+// The order here is the order on the page; Save sends it as it stands.
+function move(index: number, by: -1 | 1): void {
+  const next = [...items.value]
+  const [item] = next.splice(index, 1)
+
+  next.splice(index + by, 0, item!)
+  items.value = next
+  announcement.value = `${item!.name} moved to position ${index + by + 1} of ${next.length}.`
+}
+
 function remove(mid: number): void {
   items.value = items.value.filter(item => item.mid !== mid)
 }
@@ -126,7 +138,7 @@ function handleOpen(value: boolean): void {
   open.value = value
   if (value) void load()
 }
-defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, save })
+defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, remove, save })
 </script>
 
 <template>
@@ -157,7 +169,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
               variant="subtle"
             />
             <ol class="divide-y divide-default">
-              <li v-for="item in items" :key="item.mid" class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+              <li v-for="(item, index) in items" :key="item.mid" class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-md object-cover" decoding="async" :src="item.thumb">
                 <span v-else class="bg-elevated flex size-16 shrink-0 items-center justify-center rounded-md">
                   <UIcon class="text-muted size-6" name="i-lucide-file" />
@@ -173,6 +185,26 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
                     <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
                   </UFormField>
                 </div>
+                <div v-if="items.length > 1" class="flex flex-col">
+                  <UButton
+                    :aria-label="`Move ${item.name} up`"
+                    color="neutral"
+                    :disabled="index === 0"
+                    icon="i-lucide-chevron-up"
+                    size="xs"
+                    variant="ghost"
+                    @click="move(index, -1)"
+                  />
+                  <UButton
+                    :aria-label="`Move ${item.name} down`"
+                    color="neutral"
+                    :disabled="index === items.length - 1"
+                    icon="i-lucide-chevron-down"
+                    size="xs"
+                    variant="ghost"
+                    @click="move(index, 1)"
+                  />
+                </div>
                 <UButton
                   v-if="!replaces"
                   :aria-label="`Remove ${item.name}`"
@@ -183,6 +215,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
                 />
               </li>
             </ol>
+            <p aria-live="polite" class="sr-only">{{ announcement }}</p>
           </section>
 
           <EditMediaLibrary
