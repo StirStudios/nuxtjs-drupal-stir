@@ -85,6 +85,22 @@ describe('Webform (Nuxt runtime)', () => {
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
   })
 
+  it('labels its edit link Submissions, the page it opens', async () => {
+    const wrapper = await mountSuspended(WebformContent, {
+      props: {
+        fields: {}, state: {}, isFormSubmitted: false, isLoading: false, isSchemaReady: true,
+        orderedFieldNames: [], themeWebform: {}, groupedFields: {},
+        shouldRenderGroupContainer: () => false, shouldRenderIndividualField: () => false,
+        getGroupFields: () => [], isContainerVisible: () => true,
+        submitButtonLabel: 'Submit', webformConfirmation: '', turnstileToken: '',
+        editLink: '/admin/structure/webform/manage/contact/results/submissions',
+      },
+      global: { stubs: { EditLink: true } },
+    })
+
+    expect(wrapper.findComponent({ name: 'EditLink' }).props('fullEditLabel')).toBe('Submissions')
+  })
+
   it('forwards Drupal props through the lazy hydration boundary', async () => {
     const wrapper = await mountSuspended(ParagraphWebform, {
       props: { webform },
