@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** a site's button theme no longer restyles the admin UI. A site's
+  `app.config` `ui.button` (for example `!text-white uppercase`) left the
+  inline editor's Save button white on white; admin buttons now keep the
+  layer's colours and letter case, whatever the site sets.
+- **Fixed:** the inline rich-text editor in a carousel slide is no longer cut
+  off: the slide grows to the editor while it is open, and the toolbar wraps
+  instead of running off the panel.
 - **Changed:** the Quick edit button shows in the tab again where a click on
   the text or date also opens its editor, so editors can see it is editable.
 - **Fixed:** `ContentInteractiveCard` no longer lifts on hover (shadow and

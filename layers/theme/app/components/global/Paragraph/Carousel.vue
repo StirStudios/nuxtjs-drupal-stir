@@ -389,6 +389,20 @@ function releasePointerArrowFocus(event: PointerEvent) {
 </template>
 
 <style>
+/* An inline editor open in a slide grows it, but auto-height only measures on
+   slide change and the viewport clips. While editing, let the slide set the
+   height and show what overflows below; the sides stay clipped. */
+.stir-carousel:has(.admin-ui-panel) {
+  [data-slot='viewport'] {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  [data-slot='container'] {
+    height: auto !important;
+  }
+}
+
 .stir-marquee-paused [data-slot='content'] {
   animation-play-state: paused !important;
 }
