@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** the rich text editor's link button opens the same Link box
+  as a block's link (search pages by title, or type an address) instead of
+  the browser's prompt. A picked page is stored as its `/node/ID` path, so
+  it survives an alias change; script and data addresses are refused.
 - **Full edit in a side panel (off by default).** With
   `stirTheme.editPanel: true` in app config, Full edit opens Drupal's form in a
   panel over the page (`?stir_embed=1`). After a save the panel closes and the

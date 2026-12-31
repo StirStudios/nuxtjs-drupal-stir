@@ -7,7 +7,6 @@ const target = { entityType: 'paragraph', entityId: '12', fieldName: 'field_link
 type Vm = {
   rows: { title: string, address?: { uri: string, label: string } }[]
   save: () => Promise<void>
-  useTyped: (row: Vm['rows'][number], typed: string) => void
 }
 
 function contract(items: { uri: string, title: string, label: string }[], titleMode = 'optional') {
@@ -53,7 +52,7 @@ describe('Edit/LinkField', () => {
   it('sends a typed address as it is, and leaves an empty row out to clear the link', async () => {
     const { posted, vm } = await mountWith(contract([]), 'field_b')
 
-    vm.useTyped(vm.rows[0]!, ' /contact ')
+    vm.rows[0]!.address = { uri: '/contact', label: '/contact' }
     await vm.save()
     vm.rows[0]!.address = undefined
     await vm.save()

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { LinkEditItem, LinkEditResponse, LinkEditTarget, LinkSearchResponse } from '#stir/types'
+import type { LinkEditItem, LinkEditResponse, LinkEditTarget } from '#stir/types'
+import type { LinkAddress } from './LinkSearchInput.vue'
 import { fieldEditId } from '#stir/utils/dateEditTarget'
 import { linkEditApiPath } from '#stir/utils/linkEditTarget'
-import { useDebounceFn } from '@vueuse/core'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 
 useAdminUiStyles()
@@ -21,8 +21,7 @@ const emit = defineEmits<{
 
 // The address box holds a page from search, a pasted address, or the stored
 // link, sent back unchanged when untouched.
-type Address = { uri: string, label: string }
-type Row = { title: string, address: Address | undefined }
+type Row = { title: string, address: LinkAddress | undefined }
 
 const endpoint = computed(() => linkEditApiPath(props.editTarget))
 const contract = ref<LinkEditResponse | null>(null)
@@ -30,9 +29,6 @@ const rows = ref<Row[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
-const searchTerm = ref('')
-const searching = ref(false)
-const results = ref<Address[]>([])
 const afterSave = useFieldSave(() => fieldEditId(props.editTarget))
 
 const titleMode = computed(() => contract.value?.titleMode ?? props.editTarget.titleMode)
@@ -54,50 +50,9 @@ function toRow(item: LinkEditItem): Row {
   return { title: item.title, address: { uri: item.uri, label: item.label || item.uri } }
 }
 
-const search = useDebounceFn(async (q: string) => {
-  if (!canSearch.value || q.trim().length < 2) {
-    results.value = []
-    return
-  }
-  searching.value = true
-  try {
-    const answer = await $fetch<LinkSearchResponse>('/api/link-search', { query: { q } })
-
-    // An exact title match comes first; Drupal's order is kept otherwise.
-    const exact = (label: string) => label.trim().toLowerCase() === q.trim().toLowerCase() ? 0 : 1
-
-    results.value = answer.items
-      .map(item => ({ uri: item.uri, label: item.label }))
-      .sort((a, b) => exact(a.label) - exact(b.label))
-  }
-  catch {
-    results.value = []
-  }
-  finally {
-    searching.value = false
-  }
-}, 250)
-
-watch(searchTerm, search)
-
-// While searching only the matches show; otherwise the current address.
-function itemsFor(row: Row): Address[] {
-  if (searchTerm.value.trim()) return results.value
-
-  return row.address ? [row.address] : []
-}
-
-const menuOpen = ref(false)
+const inputs = useTemplateRef<{ close: () => void }[]>('inputs')
 // Saving with no address removes the block's link, and with it the button.
 const clearsLink = computed(() => !props.textOnly && rows.value.every(row => !row.address?.uri))
-
-// A typed address goes to Drupal as it is; Drupal stores /about as internal
-// and words its refusal of anything it cannot use.
-function useTyped(row: Row, typed: string): void {
-  const uri = typed.trim()
-
-  if (uri) row.address = { uri, label: uri }
-}
 
 async function load(): Promise<void> {
   try {
@@ -132,7 +87,7 @@ async function save(): Promise<void> {
     await afterSave(() => emit('saved'))
   }
   catch (cause) {
-    menuOpen.value = false
+    inputs.value?.forEach(input => input.close())
     error.value = editErrorMessage(cause, 'Unable to save the link.')
   }
   finally {
@@ -141,7 +96,7 @@ async function save(): Promise<void> {
 }
 
 onMounted(load)
-defineExpose({ rows, save, load, useTyped })
+defineExpose({ rows, save, load })
 </script>
 
 <template>
@@ -171,22 +126,7 @@ defineExpose({ rows, save, load, useTyped })
         <UInput v-model="row.title" class="w-full" />
       </UFormField>
       <UFormField v-if="!textOnly" :help="addressHelp" label="Link">
-        <UInputMenu
-          v-model="row.address"
-          v-model:open="menuOpen"
-          v-model:search-term="searchTerm"
-          by="uri"
-          class="w-full"
-          create-item="always"
-          ignore-filter
-          :items="itemsFor(row)"
-          :loading="searching"
-          :trailing-icon="canSearch ? undefined : false"
-          @create="typed => useTyped(row, typed)"
-        >
-          <template #create-item-label="{ item }">Use “{{ item }}”</template>
-          <template #empty>{{ canSearch ? 'Type to search pages.' : 'Type an address.' }}</template>
-        </UInputMenu>
+        <EditLinkSearchInput ref="inputs" v-model="row.address" :can-search="canSearch" />
       </UFormField>
       <div v-if="canRemove" class="flex justify-end">
         <UButton

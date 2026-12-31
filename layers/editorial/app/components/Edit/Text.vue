@@ -48,6 +48,7 @@ const shouldShowBubbleToolbar = (payload: {
   return payload.view.hasFocus() && payload.state.selection.empty === false
 }
 const {
+  linkRequest,
   bubbleToolbarItems,
   customHandlers,
   editorUi,
@@ -155,6 +156,9 @@ onMounted(async () => {
 
   if (import.meta.client) {
     const handleKeydown = (event: KeyboardEvent) => {
+      // The link panel answers Escape itself, closing only the panel.
+      if ((event.target as HTMLElement | null)?.closest('[data-rich-text-link]')) return
+
       if (event.key === 'Escape') {
         // Cancel the edit only, not a drawer or dialog the text sits in.
         event.preventDefault()
@@ -278,6 +282,14 @@ onMounted(async () => {
         <UEditorDragHandle
           :editor="editor"
           :nested="editorNestedDragHandleOptions"
+        />
+
+        <EditRichTextLink
+          v-if="linkRequest"
+          :href="linkRequest.href"
+          @apply="href => { editor.chain().focus().extendMarkRange('link').setLink({ href }).run(); linkRequest = null }"
+          @close="() => { editor.commands.focus(); linkRequest = null }"
+          @remove="() => { editor.chain().focus().extendMarkRange('link').unsetLink().run(); linkRequest = null }"
         />
       </UEditor>
 

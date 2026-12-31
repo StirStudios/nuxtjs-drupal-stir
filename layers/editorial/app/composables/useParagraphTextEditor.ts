@@ -268,39 +268,17 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
     ],
   ]
 
-  function normalizeUrl(value: string): string {
-    const href = value.trim()
-
-    if (href === '') return ''
-
-    if (/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(href)) {
-      return href
-    }
-
-    return `https://${href}`
-  }
+  // The link the editor's link button is changing; the panel shows while set.
+  const linkRequest = ref<{ href: string } | null>(null)
 
   const customHandlers = {
     linkEdit: {
       canExecute: (editor: Editor) => editor.isEditable,
       execute: (editor: Editor) => {
-        if (import.meta.client === false) return editor.chain()
+        // Opens the link panel; the selection stays while it is open.
+        linkRequest.value = { href: String(editor.getAttributes('link')?.href || '') }
 
-        const currentHref = String(editor.getAttributes('link')?.href || '')
-        const input = window.prompt('Enter URL', currentHref)
-
-        if (input === null) {
-          return editor.chain()
-        }
-
-        const href = normalizeUrl(input)
-        const chain = editor.chain().focus().extendMarkRange('link')
-
-        if (href === '') {
-          return chain.unsetLink()
-        }
-
-        return chain.setLink({ href })
+        return editor.chain()
       },
       isActive: (editor: Editor) => editor.isActive('link'),
       isDisabled: undefined,
@@ -334,6 +312,7 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
     editorValue,
     extensions,
     fixedToolbarItems,
+    linkRequest,
     richTextClass,
     suggestionItems,
     syncEditorBuffers,
