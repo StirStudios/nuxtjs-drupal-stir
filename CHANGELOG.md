@@ -61,9 +61,11 @@ untouched do not need one.
   **New:** `EditMedia`, `EditMediaLibrary`, `#stir/utils/mediaEditTarget`,
   `MediaEdit*` types, an `'media'` edit action key, and `timeoutMs` and a
   `ReadableStream` body in `stirDrupalApiRequest()` options.
-- **The images window takes only as many images as the page shows.** An
-  optional `limit` in the media edit target (from Drupal's display settings)
-  caps it below the field's cardinality, and the window says how many it takes.
+- **The images window takes only as many images as the field allows.** An
+  optional `limit` in the media edit target (set per content type in Stir
+  Tools; Hero takes 1) caps it below the field's cardinality, and the window
+  says how many it takes. A field already holding more keeps its images:
+  editors can remove them but not add.
 
 - **Social links in rich text show their platform's icon.** Links to
   Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, Vimeo, X (and Twitter)

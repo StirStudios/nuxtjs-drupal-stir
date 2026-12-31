@@ -31,10 +31,11 @@ interface PanelVm {
 let field = 0
 
 // Each test gets its own field path, so endpoints never leak between tests.
-async function mountPanel(cardinality: number, items: MediaLibraryItem[], post?: (body: unknown) => unknown) {
+async function mountPanel(cardinality: number, items: MediaLibraryItem[], post?: (body: unknown) => unknown, limit?: number) {
   field += 1
   const target: MediaEditTarget = {
     entityType: 'paragraph', entityId: '7', fieldName: `field_media_${field}`, cardinality, bundles: [bundle],
+    ...(limit ? { limit } : {}),
   }
   const path = `/api/entity-media/paragraph/7/field_media_${field}`
   const posted: unknown[] = []
@@ -68,6 +69,25 @@ describe('Media edit panel', () => {
     await vm.save()
 
     expect(posted).toEqual([{ items: [{ mid: 2, alt: 'Alt 2' }], revisionId: 40 }])
+  })
+
+  it('never cuts a field that holds more than its limit, and only blocks adding', async () => {
+    const { vm, posted } = await mountPanel(-1, [image(1), image(2), image(3)], undefined, 1)
+
+    vm.pick(image(4), false)
+    expect(vm.items.map(item => item.mid)).toEqual([1, 2, 3])
+
+    vm.remove(2)
+    await vm.save()
+    expect(posted).toEqual([{ items: [{ mid: 1 }, { mid: 3 }], revisionId: 40 }])
+  })
+
+  it('swaps the image of a one-image Hero on each pick', async () => {
+    const { vm } = await mountPanel(-1, [image(1)], undefined, 1)
+
+    vm.pick(image(2), false)
+
+    expect(vm.items.map(item => item.mid)).toEqual([2])
   })
 
   it('adds no more images than the field takes', async () => {

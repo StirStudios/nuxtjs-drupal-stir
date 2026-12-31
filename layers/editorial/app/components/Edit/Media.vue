@@ -42,6 +42,11 @@ const modalUi = {
 const bundle = computed(() => props.target.bundles[0]!)
 const limit = computed(() => mediaFieldLimit(props.target))
 const single = computed(() => limit.value === 1)
+// A one-image field swaps its image on each pick. One that already holds more
+// than its limit (a Hero whose card shows the first and page the last) keeps
+// them all: editors may remove images there, never add, and nothing is cut.
+const replaces = computed(() => single.value && items.value.length <= 1)
+const full = computed(() => !replaces.value && items.value.length >= limit.value)
 const endpoint = computed(() => entityMediaApiPath(props.target))
 const isImage = (item: MediaLibraryItem) => item.bundle === bundle.value.id
 // Only a changed or new image sends alt: an old image without alt must not
@@ -78,7 +83,7 @@ async function load(): Promise<void> {
 function pick(item: MediaLibraryItem, altSuggested: boolean): void {
   const chosen: ChosenItem = { ...item, alt: item.alt ?? '', savedAlt: item.alt ?? '', added: true, altSuggested }
 
-  if (single.value) {
+  if (replaces.value) {
     items.value = [chosen]
   }
   else if (items.value.some(existing => existing.mid === item.mid)) {
@@ -147,7 +152,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             <UAlert
               v-else-if="items.length > limit"
               color="warning"
-              :description="`Only the first ${limit === 1 ? 'image shows' : `${limit} show`} on the page. Remove the others, or choose an image to replace them.`"
+              :description="`This field takes ${limit === 1 ? 'one image' : `${limit} images`} but holds ${items.length}. You can remove images, not add them.`"
               icon="i-lucide-eye-off"
               variant="subtle"
             />
@@ -169,7 +174,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
                   </UFormField>
                 </div>
                 <UButton
-                  v-if="!single"
+                  v-if="!replaces"
                   :aria-label="`Remove ${item.name}`"
                   color="neutral"
                   icon="i-lucide-x"
@@ -184,7 +189,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             v-if="!loading"
             :bundle="bundle"
             :chosen="items.map(item => item.mid)"
-            :full="!single && items.length >= limit"
+            :full="full"
             @pick="pick"
           />
 
