@@ -47,9 +47,14 @@ function normalizeBundle(value: unknown): MediaEditBundle | null {
 
   if (!/^[a-z0-9_]+$/.test(id)) return null
 
+  // Stir Tools before contract 1.62.0 sent images only, without a kind.
+  const kind = bundle.kind === 'video' ? 'video' : 'image'
+
   return {
     id,
     label: text(bundle.label) || id,
+    kind,
+    upload: kind === 'image' && bundle.upload !== false,
     extensions: text(bundle.extensions).toLowerCase(),
     maxBytes: Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : 0,
     altRequired: bundle.altRequired === true,
@@ -138,14 +143,38 @@ export function mediaFieldLimit(target: MediaEditTarget): number {
   return Math.min(stored, target.limit ?? Number.POSITIVE_INFINITY)
 }
 
-/** The window's description, saying how many images it takes. */
-export function mediaFieldDescription(limit: number, minimum = 0): string {
+/** What a field holds, for its labels: images, videos or both (media). */
+export interface MediaFieldNoun {
+  one: string
+  many: string
+}
+
+export function mediaFieldNoun(target: MediaEditTarget): MediaFieldNoun {
+  const kinds = new Set(target.bundles.map(bundle => bundle.kind))
+
+  if (kinds.size > 1) return { one: 'media item', many: 'media items' }
+
+  return kinds.has('video') ? { one: 'video', many: 'videos' } : { one: 'image', many: 'images' }
+}
+
+/**
+ * The window's description, saying how many items it takes and where they come
+ * from: uploaded or from the library, or the library alone for videos.
+ */
+export function mediaFieldDescription(
+  limit: number,
+  minimum = 0,
+  noun: MediaFieldNoun = { one: 'image', many: 'images' },
+  upload = true,
+): string {
+  const { one, many } = noun
   const atLeast = minimum > 1 ? ` Needs at least ${minimum}.` : ''
+  const source = upload ? 'Upload them or choose them from the library.' : 'Choose them from the library.'
 
-  if (limit === 1) return 'Shows one image. Upload one or choose it from the library.'
-  if (Number.isFinite(limit) && minimum > 1 && minimum === limit) return `Needs exactly ${limit} images. Upload them or choose them from the library.`
-  if (Number.isFinite(limit)) return `Shows up to ${limit} images.${atLeast} Upload them or choose them from the library.`
-  if (minimum > 1) return `Needs at least ${minimum} images. Upload them or choose them from the library.`
+  if (limit === 1) return `Shows one ${one}. ${upload ? 'Upload one or choose it from the library.' : 'Choose it from the library.'}`
+  if (Number.isFinite(limit) && minimum > 1 && minimum === limit) return `Needs exactly ${limit} ${many}. ${source}`
+  if (Number.isFinite(limit)) return `Shows up to ${limit} ${many}.${atLeast} ${source}`
+  if (minimum > 1) return `Needs at least ${minimum} ${many}. ${source}`
 
-  return 'Upload images or choose them from the library.'
+  return upload ? `Upload ${many} or choose them from the library.` : `Choose ${many} from the library.`
 }

@@ -3,7 +3,7 @@ import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
 import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
-import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
+import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit, mediaFieldNoun } from '#stir/utils/mediaEditTarget'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 import { focusEditAction } from '../../utils/editActionFocus'
@@ -42,8 +42,16 @@ const modalUi = {
   footer: 'flex-col items-stretch gap-3',
 }
 
-// Phase 1 offers images; Drupal sends only the types this person may add.
-const bundle = computed(() => props.target.bundles[0]!)
+// Drupal sends only the types this person may use: images, which can also be
+// uploaded, and videos, which are chosen from the library. A field that takes
+// several lists one type at a time.
+const bundleId = ref(props.target.bundles[0]!.id)
+const bundle = computed(() => props.target.bundles.find(type => type.id === bundleId.value) ?? props.target.bundles[0]!)
+const bundleOptions = computed(() => props.target.bundles.map(type => ({ label: type.label, value: type.id })))
+const bundleOf = (item: MediaLibraryItem) => props.target.bundles.find(type => type.id === item.bundle)
+const noun = computed(() => mediaFieldNoun(props.target))
+const nouns = computed(() => noun.value.many.charAt(0).toUpperCase() + noun.value.many.slice(1))
+const uploads = computed(() => props.target.bundles.some(type => type.upload))
 const limit = computed(() => mediaFieldLimit(props.target))
 // Below the minimum an image can be swapped or added but not removed; a field
 // that already holds fewer keeps them (the reverse of the limit rule).
@@ -56,7 +64,7 @@ const single = computed(() => limit.value === 1)
 const replaces = computed(() => single.value && items.value.length <= 1)
 const full = computed(() => !replaces.value && items.value.length >= limit.value)
 const endpoint = computed(() => entityMediaApiPath(props.target))
-const isImage = (item: MediaLibraryItem) => item.bundle === bundle.value.id
+const isImage = (item: MediaLibraryItem) => bundleOf(item)?.kind === 'image'
 // Only a changed or new image sends alt: an old image without alt must not
 // block the rest of the field (Drupal applies the same rule).
 const sendsAlt = (item: ChosenItem) => isImage(item) && (item.added || (item.alt ?? '') !== item.savedAlt)
@@ -64,7 +72,7 @@ const payload = () => items.value.map(item => sendsAlt(item) ? { mid: item.mid, 
 const snapshot = () => JSON.stringify(payload())
 const dirty = computed(() => snapshot() !== saved.value)
 const missingAlt = computed(() =>
-  bundle.value.altRequired ? items.value.find(item => sendsAlt(item) && !item.alt?.trim()) : undefined,
+  items.value.find(item => bundleOf(item)?.altRequired && sendsAlt(item) && !item.alt?.trim()),
 )
 
 function accept(response: MediaFieldResponse): void {
@@ -81,7 +89,7 @@ async function load(): Promise<void> {
     accept(await $fetch<MediaFieldResponse>(endpoint.value))
   }
   catch (cause) {
-    error.value = editErrorMessage(cause, 'Unable to load the images.')
+    error.value = editErrorMessage(cause, `Unable to load the ${noun.value.many}.`)
   }
   finally {
     loading.value = false
@@ -148,12 +156,12 @@ async function save(): Promise<void> {
       body: { items: payload(), revisionId: revisionId.value },
     }))
     await refreshRenderedPage()
-    toast.add({ title: 'Images saved', color: 'success', icon: 'i-lucide-circle-check' })
+    toast.add({ title: `${nouns.value} saved`, color: 'success', icon: 'i-lucide-circle-check' })
     open.value = false
     await focusEditAction(props.action)
   }
   catch (cause) {
-    error.value = editErrorMessage(cause, 'Unable to save the images.')
+    error.value = editErrorMessage(cause, `Unable to save the ${noun.value.many}.`)
   }
   finally {
     saving.value = false
@@ -173,14 +181,14 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
     <ClientOnly>
       <UModal
-        :description="mediaFieldDescription(limit, minimum)"
+        :description="mediaFieldDescription(limit, minimum, noun, uploads)"
         :open="open"
-        :title="single ? 'Change image' : 'Change images'"
+        :title="`Change ${single ? noun.one : noun.many}`"
         :ui="modalUi"
         @update:open="handleOpen"
       >
         <template #body>
-          <div v-if="loading" aria-label="Loading the images" class="space-y-2">
+          <div v-if="loading" :aria-label="`Loading the ${noun.many}`" class="space-y-2">
             <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
           </div>
 
@@ -188,18 +196,18 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                scrolls, so no chosen image hides under the upload area. -->
           <section v-else aria-labelledby="media-edit-chosen" class="shrink-0 space-y-3 rounded-lg border border-default bg-elevated/50 p-3">
             <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page<template v-if="items.length > 1"> ({{ items.length }})</template></h3>
-            <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
+            <p v-if="!items.length" class="text-muted text-sm">No {{ noun.many }} yet.</p>
             <UAlert
               v-else-if="items.length > limit"
               color="warning"
-              :description="`This field takes ${limit === 1 ? 'one image' : `${limit} images`} but holds ${items.length}. You can remove images, not add them.`"
+              :description="`This field takes ${limit === 1 ? `one ${noun.one}` : `${limit} ${noun.many}`} but holds ${items.length}. You can remove ${noun.many}, not add them.`"
               icon="i-lucide-eye-off"
               variant="subtle"
             />
             <UAlert
               v-else-if="items.length < minimum"
               color="info"
-              :description="`This field needs at least ${minimum} images. Add ${minimum - items.length} more.`"
+              :description="`This field needs at least ${minimum} ${noun.many}. Add ${minimum - items.length} more.`"
               icon="i-lucide-info"
               variant="subtle"
             />
@@ -209,7 +217,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
               v-if="!replaces"
               v-model="items"
               :animation="180"
-              aria-label="Images in page order"
+              :aria-label="`${nouns} in page order`"
               class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6"
               :delay="150"
               :delay-on-touch-only="true"
@@ -254,7 +262,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                       :disabled="atMinimum"
                       icon="i-lucide-x"
                       size="xs"
-                      :title="atMinimum ? `Needs at least ${minimum} ${minimum === 1 ? 'image' : 'images'}` : undefined"
+                      :title="atMinimum ? `Needs at least ${minimum} ${minimum === 1 ? noun.one : noun.many}` : undefined"
                       variant="solid"
                       @click="remove(item.mid)"
                     />
@@ -268,8 +276,16 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
             <p aria-live="polite" class="sr-only">{{ announcement }}</p>
           </section>
 
+          <USelect
+            v-if="!loading && bundleOptions.length > 1"
+            v-model="bundleId"
+            aria-label="Media type to choose from"
+            class="w-48 shrink-0"
+            :items="bundleOptions"
+          />
           <EditMediaLibrary
             v-if="!loading"
+            :key="bundle.id"
             :bundle="bundle"
             :chosen="items.map(item => item.mid)"
             :full="full"
@@ -305,7 +321,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                 v-if="isImage(selected)"
                 :help="selected.altSuggested ? 'Suggested automatically. Check it describes the image.' : undefined"
                 label="Alt text"
-                :required="bundle.altRequired && sendsAlt(selected)"
+                :required="Boolean(bundleOf(selected)?.altRequired) && sendsAlt(selected)"
                 size="sm"
               >
                 <UInput

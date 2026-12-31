@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.61.0",
+  "contractVersion": "1.62.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -259,7 +259,7 @@
     "layout.editing.media.target": {
       "capability": "layout.editing",
       "schema": "schemas/editable-media-target.schema.json",
-      "fixtures": ["fixtures/editable-media-target.json"]
+      "fixtures": ["fixtures/editable-media-target.json", "fixtures/editable-media-target-video.json"]
     },
     "layout.editing.media": {
       "capability": "layout.editing",

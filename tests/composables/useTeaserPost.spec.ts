@@ -141,7 +141,7 @@ describe('useTeaserPost', () => {
       entityId: '218',
       fieldName: 'field_media',
       cardinality: -1,
-      bundles: [{ id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 0, altRequired: true }],
+      bundles: [{ id: 'image', label: 'Image', kind: 'image', upload: true, extensions: 'jpg png', maxBytes: 0, altRequired: true }],
     }
     const { post } = useTeaserPost(
       { props: {}, media: { src: '/poster.jpg' }, mediaEdit: target },

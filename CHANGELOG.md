@@ -13,6 +13,16 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Added:** editors can change a video from the website. A media field that
+  takes videos shows Change video, and its window lists the videos already in
+  the media library to choose from; videos are never uploaded here, so it has
+  no upload area, orientation filter or alt text. A field that takes images
+  and videos lists one media type at a time. `MediaEditBundle` gains `kind`
+  (`image` or `video`) and `upload`, and `mediaFieldDescription()` takes the
+  field's noun and whether it uploads; both default to images, as before.
+  `mediaFieldNoun()` is new. Needs Stir Tools contract 1.62.0; an older Stir
+  Tools still offers images only.
+
 - **Changed:** the main menu's edit tab sits on the menu, not under the whole
   header bar, so it no longer lands at the screen's edge on top of a hero's
   tab. Where the menu is behind the toggle (phones, toggle layouts) the tab

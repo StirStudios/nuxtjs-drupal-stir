@@ -10,7 +10,7 @@ const target = {
   entityId: '7',
   fieldName: 'field_media',
   cardinality: -1,
-  bundles: [{ id: 'image', label: 'Image', extensions: 'jpg', maxBytes: 0, altRequired: true }],
+  bundles: [{ id: 'image', label: 'Image', kind: 'image', upload: true, extensions: 'jpg', maxBytes: 0, altRequired: true }],
 }
 
 async function render(content: unknown) {

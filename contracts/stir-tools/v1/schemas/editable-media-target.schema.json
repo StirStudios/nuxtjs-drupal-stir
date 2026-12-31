@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://stirstudios.dev/contracts/v1/editable-media-target.schema.json",
   "title": "Stir inline media editing target",
-  "description": "The <name>MediaEdit prop, sent for a media field when the visitor may edit it, browse the media library and add images. An empty field sends it without its value.",
+  "description": "The <name>MediaEdit prop, sent for a media field when the visitor may edit it and browse the media library. Images are listed only when the visitor may also add them; videos are chosen from the library, never uploaded. An empty field sends it without its value.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -62,13 +62,22 @@
             "type": "string",
             "minLength": 1
           },
+          "kind": {
+            "type": "string",
+            "enum": ["image", "video"],
+            "description": "What the type holds. Left out by producers before contract 1.62.0, which offered images only, so a missing kind means image."
+          },
+          "upload": {
+            "type": "boolean",
+            "description": "Whether files of this type can be uploaded from the website; missing means true. Videos cannot: they are chosen from the library, with no extensions, a maxBytes of 0 and no alt text."
+          },
           "extensions": {
             "type": "string",
             "description": "Accepted file extensions, separated by spaces."
           },
           "maxBytes": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 0
           },
           "altRequired": {
             "type": "boolean"
