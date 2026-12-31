@@ -1,27 +1,35 @@
 import type { ComponentInternalInstance } from 'vue'
 import type { MediaEditBundle, MediaEditTarget } from '#stir/types'
 
-/** The props of every element the Drupal renderer draws. */
-export const drupalElementProps = new WeakSet<object>()
-
 /**
  * The images field Drupal lets the current user change for the element an
- * edit tab belongs to: the nearest Drupal element above the tab, from its
- * `<slot>MediaEdit` prop. Nested elements are their own nearest element, so
- * they never take their parent's.
+ * edit tab belongs to: the nearest component above the tab whose props carry a
+ * `<slot>MediaEdit` target for that same element. `belongs` checks the
+ * element (its paragraph id or edit link), so a nested element never takes a
+ * parent's field; props survive cloned and re-mapped nodes (Views, carousels).
  */
-export function findElementMediaEdit(instance: ComponentInternalInstance | null): MediaEditTarget | null {
+export function findElementMediaEdit(
+  instance: ComponentInternalInstance | null,
+  belongs: (target: MediaEditTarget) => boolean,
+): MediaEditTarget | null {
   for (let current = instance?.parent; current; current = current.parent) {
-    const props = current.vnode.props
+    for (const [key, value] of Object.entries(current.vnode.props ?? {})) {
+      if (!key.endsWith('MediaEdit')) continue
 
-    if (props && drupalElementProps.has(props)) {
-      const value = Object.entries(props).find(([key]) => key.endsWith('MediaEdit'))?.[1]
+      const target = normalizeMediaEditTarget(value)
 
-      return normalizeMediaEditTarget(value)
+      if (target && belongs(target)) return target
     }
   }
 
   return null
+}
+
+/** Whether an edit tab's paragraph id or edit link names this target's entity. */
+export function mediaEditBelongsTo(target: MediaEditTarget, id?: number | string, link?: string): boolean {
+  if (id !== undefined && id !== null && id !== '') return String(id) === target.entityId
+
+  return Boolean(link && new RegExp(`/${target.entityType}/${target.entityId}(?:/|$|\\?)`).test(link))
 }
 
 const text = (value: unknown): string =>

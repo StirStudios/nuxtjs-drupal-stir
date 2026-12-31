@@ -8,7 +8,7 @@ import {
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
 import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
-import { findElementMediaEdit, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
+import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -39,12 +39,8 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-// A found target must belong to this tab's own paragraph: a cloned node
-// can hide a nested element, and then the walk reaches its parent.
-const foundMediaEdit = findElementMediaEdit(getCurrentInstance())
-const scopedMediaEdit = foundMediaEdit && (props.id === undefined || String(props.id) === foundMediaEdit.entityId)
-  ? foundMediaEdit
-  : null
+// Only a target for this tab's own element (its paragraph id or edit link).
+const scopedMediaEdit = findElementMediaEdit(getCurrentInstance(), target => mediaEditBelongsTo(target, props.id, props.link))
 // Text editors inside a block (isolated controls) keep to their text.
 const mediaEdit = computed(() => props.mediaEdit !== undefined
   ? props.mediaEdit

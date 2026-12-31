@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { defineComponent, h } from 'vue'
+import { cloneVNode, defineComponent, h } from 'vue'
 import { UApp } from '#components'
 import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 import { useDrupalElements } from '../../../layers/theme/app/composables/useDrupalElements'
@@ -37,7 +37,7 @@ describe('the images tab from the renderer', () => {
   it('does not hand it on to elements nested inside', async () => {
     const wrapper = await render({
       element: 'paragraph-hero',
-      props: { id: 7, mediaMediaEdit: target },
+      props: { id: 7, editLink: '/paragraph/7/edit', mediaMediaEdit: target },
       slots: {
         footer: [{ element: 'paragraph-text', props: { id: 8, editLink: '/paragraph/8/edit', text: '<p>Inside</p>' } }],
       },
@@ -116,5 +116,33 @@ describe('the images tab from the renderer', () => {
 
     expect(targets).not.toContain('19')
     expect(new Set(targets)).toEqual(new Set(['24', '25']))
+  })
+
+  it('finds a card\'s images field through rows a View re-maps, and only its own', async () => {
+    const nodeTarget = (id: string) => ({ ...target, entityType: 'node', entityId: id })
+    // Like a site's card: its own component, a tab with an edit link and no id.
+    const Card = defineComponent({
+      props: { editLink: String, imageMediaEdit: Object },
+      setup: props => () => h(EditLink, { link: props.editLink }, { default: () => h('p', 'Card') }),
+    })
+    // Like ViewDisplay: draws cloned row nodes with extra props.
+    const Rows = defineComponent({
+      setup: (_, { slots }) => () => h('div', (slots.default?.() ?? []).map((row, index) => cloneVNode(row, { key: index, class: 'row' }))),
+    })
+    const wrapper = await mountSuspended(defineComponent({
+      render: () => h(UApp, null, {
+        default: () => h(Rows, null, {
+          default: () => [
+            h(Card, { editLink: '/node/12/edit', imageMediaEdit: nodeTarget('12') }),
+            // A card inside something else's images field: never that field.
+            h(Card, { editLink: '/node/13/edit', imageMediaEdit: undefined }),
+          ],
+        }),
+      }),
+    }))
+    const targets = wrapper.findAllComponents(EditLink)
+      .map(link => (link.vm as unknown as { $: { setupState: { mediaEdit?: { entityId: string } | null } } }).$.setupState.mediaEdit?.entityId ?? null)
+
+    expect(targets).toEqual(['12', null])
   })
 })

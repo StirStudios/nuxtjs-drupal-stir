@@ -1,6 +1,5 @@
 import type { Component, HydrationStrategy, PropType, Ref, VNode } from 'vue'
 import { defineAsyncComponent, defineComponent, Fragment, hydrateOnInteraction, hydrateOnVisible } from 'vue'
-import { drupalElementProps } from '../utils/mediaEditTarget'
 import type { UseFetchOptions } from '#app'
 import type { DrupalMenuTreeItem } from '../utils/navigation'
 import { NuxtErrorBoundary } from '#components'
@@ -115,11 +114,6 @@ export function useDrupalElements() {
 
       return [name, () => renderCustomElementsToVNodes(slot, inBoundary, target, teaser)]
     }))
-
-    // Marks the element for its edit tab, which reads its `<slot>MediaEdit`
-    // from here (see findElementMediaEdit). No wrapper node: components read
-    // their slot nodes directly.
-    drupalElementProps.add(props)
 
     return h(component, props, slots)
   }
