@@ -134,4 +134,26 @@ describe('useTeaserPost', () => {
 
     expect(post.value.editLink).toBeUndefined()
   })
+
+  it('returns the hero media edit target so the card can offer Change image', () => {
+    const target = {
+      entityType: 'paragraph',
+      entityId: '218',
+      fieldName: 'field_media',
+      cardinality: -1,
+      bundles: [{ id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 0, altRequired: true }],
+    }
+    const { post } = useTeaserPost(
+      { props: {}, media: { src: '/poster.jpg' }, mediaEdit: target },
+      { editLink: 'https://cms.local/node/15/edit' },
+    )
+
+    expect(post.value.editLink).toBe('https://cms.local/node/15/edit')
+    expect(post.value.mediaEdit).toMatchObject({ entityType: 'paragraph', entityId: '218', fieldName: 'field_media' })
+  })
+
+  it('reads a mediaMediaEdit prop and drops a malformed target', () => {
+    expect(useTeaserPost({ props: { mediaMediaEdit: { entityType: 'paragraph' } } }).post.value.mediaEdit).toBeNull()
+    expect(useTeaserPost({}).post.value.mediaEdit).toBeNull()
+  })
 })

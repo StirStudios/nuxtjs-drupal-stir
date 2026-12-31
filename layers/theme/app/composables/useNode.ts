@@ -37,6 +37,10 @@ export function useNode(slots: unknown) {
       return tk.propsOf(mediaVNode) ?? {}
     })
 
+    // The images field Drupal lets this user change, sent on the paragraph
+    // that holds the media.
+    const mediaEdit = computed(() => tk.propsOf(mediaNode.value)?.mediaMediaEdit)
+
     const text = computed(() => {
       const value = tk.propsOf(textNode.value).text
 
@@ -52,6 +56,9 @@ export function useNode(slots: unknown) {
       },
       get media() {
         return mediaProps.value
+      },
+      get mediaEdit() {
+        return mediaEdit.value
       },
       get text() {
         return text.value
@@ -106,6 +113,7 @@ export function useNodeTeaser(slots: unknown) {
           ...(textSource?.props ?? {}),
         },
         media: mediaSource.media ?? {},
+        mediaEdit: mediaSource.mediaEdit,
         text: textSource?.text ?? '',
       }
     }
@@ -113,6 +121,7 @@ export function useNodeTeaser(slots: unknown) {
     return {
       props: {},
       media: {},
+      mediaEdit: undefined,
       text: '',
     }
   })

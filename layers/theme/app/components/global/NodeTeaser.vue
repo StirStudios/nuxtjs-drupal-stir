@@ -96,6 +96,7 @@ const date = computed(() => {
     :edit-link="post.editLink"
     :heading-level="2"
     :layout="layout"
+    :media-edit="post.mediaEdit"
     :title="post.title || ''"
     :to="post.to"
     :ui="cardUi"
