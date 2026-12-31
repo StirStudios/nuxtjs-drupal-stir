@@ -14,7 +14,7 @@ const { refresh, navigate } = vi.hoisted(() => ({ refresh: vi.fn(), navigate: vi
 mockNuxtImport('usePageRefresh', () => () => refresh)
 mockNuxtImport('navigateTo', () => navigate)
 
-const link = 'https://cms.example.com/node/4/edit'
+const link = 'https://cms.example.com/block/4'
 
 async function mountPanel() {
   useAppConfig().stirTheme.editPanel = true
@@ -166,5 +166,13 @@ describe('the edit panel', () => {
     expect(url.searchParams.has('trusted_destination')).toBe(false)
     expect(url.searchParams.get('destination')).toBe('/about')
     expect(url.searchParams.get('stir_embed')).toBe('1')
+  })
+
+  it('leaves a node\'s edit form to full Drupal', () => {
+    useAppConfig().stirTheme.editPanel = true
+    const panel = useEditPanel()
+
+    expect(panel.open('https://cms.example.com/node/12/edit?destination=/about')).toBe(false)
+    expect(panel.url.value).toBeNull()
   })
 })
