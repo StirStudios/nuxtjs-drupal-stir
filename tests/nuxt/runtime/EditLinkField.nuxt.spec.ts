@@ -74,4 +74,17 @@ describe('Edit/LinkField', () => {
 
     expect(noText.wrapper.findAll('label').map(label => label.text())).toEqual(['Link'])
   })
+
+  it('closes an open list on Escape before the panel', async () => {
+    const { wrapper } = await mountWith(contract([]), 'field_e')
+    const input = wrapper.get('input')
+
+    input.element.setAttribute('aria-expanded', 'true')
+    await input.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.emitted('cancel')).toBeUndefined()
+
+    input.element.setAttribute('aria-expanded', 'false')
+    await input.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+  })
 })

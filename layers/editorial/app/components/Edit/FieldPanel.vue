@@ -22,6 +22,10 @@ const panel = useTemplateRef<HTMLElement>('panel')
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return
+  // An open list (the Link box's search) closes first; the panel stays.
+  const target = event.target as HTMLElement | null
+
+  if (event.defaultPrevented || target?.getAttribute('aria-expanded') === 'true') return
   event.stopPropagation()
   emit('cancel')
 }
