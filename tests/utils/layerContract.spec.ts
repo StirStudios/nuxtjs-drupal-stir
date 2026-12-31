@@ -609,12 +609,12 @@ describe('layer contract', () => {
     // Ratchet: these track the enforced baseline in docs/perf-budget.json and
     // only ever move down. Raising them is a deliberate re-baseline, not a way
     // to absorb a regression -- see docs/perf-initial-graph.md.
-    // 196.5 / 157: the December dependency update cut about 17 kB of initial
-    // JavaScript. 40.3: Nuxt UI 4.13's Toggle theme added about 1.9 kB of CSS
-    // (docs/perf-budget.json rationale).
-    expect(budget.maxInitialGzipKb).toBeLessThanOrEqual(196.5)
+    // 197.5 / 157: the December dependency update cut about 17 kB of initial
+    // JavaScript; the total rose 1 kB with the CSS below. 41.5: StirCard, the field editors and the social link icon
+    // rules added about 1.1 kB of CSS (docs/perf-budget.json rationale).
+    expect(budget.maxInitialGzipKb).toBeLessThanOrEqual(197.5)
     expect(budget.maxInitialJavascriptGzipKb).toBeLessThanOrEqual(157)
-    expect(budget.maxInitialCssGzipKb).toBeLessThanOrEqual(40.3)
+    expect(budget.maxInitialCssGzipKb).toBeLessThanOrEqual(41.5)
     expect(budget.maxAdminDeferredGzipKb).toBeLessThanOrEqual(170)
     // 35.7: motion-v 2.14 grew the deferred domAnimation chunk by 2.93 kB.
     expect(budget.maxRevealMotionGzipKb).toBeLessThanOrEqual(35.7)

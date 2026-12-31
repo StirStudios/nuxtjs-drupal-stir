@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-
 // Tells a visitor they are seeing an upcoming update, not Live, with a way
 // back: a client who followed a review link, or an editor working in the
 // update. Renders nothing on Live.
@@ -16,15 +14,31 @@ const releaseDate = computed(() => {
 })
 
 // Other bottom-docked chrome (the admin dock) sits above this bar: its height
-// goes in --stir-preview-bar-height on the page root.
+// goes in --stir-preview-bar-height on the page root. Measured with the
+// browser's ResizeObserver: this bar is on every page, so a helper library
+// here would join every visitor's first download.
 const bar = ref<HTMLElement | null>(null)
-const { height } = useElementSize(bar, undefined, { box: 'border-box' })
+const height = ref(0)
+let observer: ResizeObserver | undefined
+
+watch(bar, (element) => {
+  observer?.disconnect()
+  height.value = element?.offsetHeight ?? 0
+  if (!element) return
+  observer = new ResizeObserver(() => {
+    height.value = element.offsetHeight
+  })
+  observer.observe(element)
+}, { flush: 'post' })
 
 watchEffect(() => {
   if (!import.meta.client) return
   document.documentElement.style.setProperty('--stir-preview-bar-height', `${state.value ? height.value : 0}px`)
 })
-onBeforeUnmount(() => document.documentElement.style.removeProperty('--stir-preview-bar-height'))
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty('--stir-preview-bar-height')
+})
 
 const leaving = ref(false)
 const failed = ref(false)

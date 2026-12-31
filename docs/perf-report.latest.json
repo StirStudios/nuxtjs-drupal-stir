@@ -5,175 +5,224 @@
     "editorExcludedFromInitialGraph": true
   },
   "editorExclusive": {
-    "gzipKb": 282.15599999999995,
+    "gzipKb": 326.08,
     "assets": [
       {
-        "label": "_D7vIoGOy",
+        "label": "_DuOXUCxc",
         "role": "admin-deferred",
-        "file": "_nuxt/D7vIoGOy.js",
-        "sizeKb": 321.629,
-        "gzipKb": 97.668
+        "file": "_nuxt/DuOXUCxc.js",
+        "sizeKb": 325.136,
+        "gzipKb": 98.848
       },
       {
-        "label": "_o6BY4lg6",
+        "label": "_D6stgvuK",
         "role": "admin-deferred",
-        "file": "_nuxt/o6BY4lg6.js",
-        "sizeKb": 172.743,
-        "gzipKb": 57.459
+        "file": "_nuxt/D6stgvuK.js",
+        "sizeKb": 173.108,
+        "gzipKb": 57.405
       },
       {
         "label": "editorial:app/components/Edit/Text",
         "role": "admin-deferred",
-        "file": "_nuxt/B4x-WyaL.js",
-        "sizeKb": 160.898,
-        "gzipKb": 50.72
+        "file": "_nuxt/C-i9p5NE.js",
+        "sizeKb": 165.446,
+        "gzipKb": 52.288
       },
       {
-        "label": "_CP6rBAOs",
+        "label": "_DTTiyYoH",
         "role": "admin-deferred",
-        "file": "_nuxt/CP6rBAOs.js",
-        "sizeKb": 31.059,
-        "gzipKb": 11.477
+        "file": "_nuxt/DTTiyYoH.js",
+        "sizeKb": 78.967,
+        "gzipKb": 22.718
       },
       {
-        "label": "_BqWjg2id",
+        "label": "editorial:app/components/Edit/LinkSearchInput",
         "role": "admin-deferred",
-        "file": "_nuxt/BqWjg2id.js",
-        "sizeKb": 49.645,
-        "gzipKb": 10.697
+        "file": "_nuxt/BRn6dzY-.js",
+        "sizeKb": 41.383,
+        "gzipKb": 11.378
       },
       {
-        "label": "_C64lD8fr",
+        "label": "_aFF7IJ9M",
         "role": "admin-deferred",
-        "file": "_nuxt/C64lD8fr.js",
-        "sizeKb": 35.668,
-        "gzipKb": 9.538
+        "file": "_nuxt/aFF7IJ9M.js",
+        "sizeKb": 30.255,
+        "gzipKb": 11.222
       },
       {
-        "label": "_DGmwqUwh",
+        "label": "_DGT_bRVF",
         "role": "admin-deferred",
-        "file": "_nuxt/DGmwqUwh.js",
-        "sizeKb": 12.554,
-        "gzipKb": 5.282
+        "file": "_nuxt/DGT_bRVF.js",
+        "sizeKb": 49.544,
+        "gzipKb": 10.603
       },
       {
-        "label": "_C2a3XX8S",
+        "label": "_DHVfiIxp",
         "role": "admin-deferred",
-        "file": "_nuxt/C2a3XX8S.js",
-        "sizeKb": 15.784,
-        "gzipKb": 4.817
+        "file": "_nuxt/DHVfiIxp.js",
+        "sizeKb": 35.581,
+        "gzipKb": 9.476
       },
       {
-        "label": "theme:app/composables/useDrupalPage",
+        "label": "_BCIQURWP",
         "role": "admin-deferred",
-        "file": "_nuxt/DFuoIPTa.js",
-        "sizeKb": 7.569,
-        "gzipKb": 3.267
+        "file": "_nuxt/BCIQURWP.js",
+        "sizeKb": 15.714,
+        "gzipKb": 4.77
       },
       {
-        "label": "_DE5byAhx",
+        "label": "_BEP3GMKB",
         "role": "admin-deferred",
-        "file": "_nuxt/DE5byAhx.js",
-        "sizeKb": 9.907,
-        "gzipKb": 2.857
+        "file": "_nuxt/BEP3GMKB.js",
+        "sizeKb": 9.753,
+        "gzipKb": 4.196
       },
       {
-        "label": "_B9-Ub4V6",
+        "label": "theme:app/composables/useDrupalElements",
         "role": "admin-deferred",
-        "file": "_nuxt/B9-Ub4V6.js",
-        "sizeKb": 6.742,
-        "gzipKb": 2.808
+        "file": "_nuxt/BzuDHo1s.js",
+        "sizeKb": 8.044,
+        "gzipKb": 3.534
       },
       {
-        "label": "_DeFRYSKE",
+        "label": "_BXgyw_pH",
         "role": "admin-deferred",
-        "file": "_nuxt/DeFRYSKE.js",
-        "sizeKb": 9.301,
-        "gzipKb": 2.67
+        "file": "_nuxt/BXgyw_pH.js",
+        "sizeKb": 9.852,
+        "gzipKb": 2.839
       },
       {
-        "label": "theme:app/utils/trustedDrupalHtml",
+        "label": "_C43IMDJJ",
         "role": "admin-deferred",
-        "file": "_nuxt/C9ZKDUEh.js",
-        "sizeKb": 4.952,
-        "gzipKb": 2.188
+        "file": "_nuxt/C43IMDJJ.js",
+        "sizeKb": 6.702,
+        "gzipKb": 2.789
+      },
+      {
+        "label": "_CbssBpou",
+        "role": "admin-deferred",
+        "file": "_nuxt/CbssBpou.js",
+        "sizeKb": 9.251,
+        "gzipKb": 2.65
       },
       {
         "label": "theme:app/components/global/EditableRichText",
         "role": "admin-deferred",
-        "file": "_nuxt/Ru71yk3C.js",
-        "sizeKb": 4.211,
-        "gzipKb": 2.003
-      },
-      {
-        "label": "theme:app/utils/imageDelivery",
-        "role": "admin-deferred",
-        "file": "_nuxt/C7gJR-_e.js",
-        "sizeKb": 3.501,
-        "gzipKb": 1.798
-      },
-      {
-        "label": "_C-9vTRlI",
-        "role": "admin-deferred",
-        "file": "_nuxt/C-9vTRlI.js",
-        "sizeKb": 4.309,
-        "gzipKb": 1.621
-      },
-      {
-        "label": "editorial:app/utils/adminUiTheme",
-        "role": "admin-deferred",
-        "file": "_nuxt/B1bR20nm.js",
-        "sizeKb": 3.774,
-        "gzipKb": 1.555
-      },
-      {
-        "label": "_DLbwzQXS",
-        "role": "admin-deferred",
-        "file": "_nuxt/DLbwzQXS.js",
-        "sizeKb": 3.312,
-        "gzipKb": 1.493
+        "file": "_nuxt/Dvx7F6OO.js",
+        "sizeKb": 4.992,
+        "gzipKb": 2.388
       },
       {
         "label": "editorial:app/components/Edit/Link",
         "role": "admin-deferred",
-        "file": "_nuxt/CxtDgrq1.js",
-        "sizeKb": 3.505,
-        "gzipKb": 1.468
+        "file": "_nuxt/BCzDLl9e.js",
+        "sizeKb": 5.483,
+        "gzipKb": 2.27
+      },
+      {
+        "label": "theme:app/utils/trustedDrupalHtml",
+        "role": "admin-deferred",
+        "file": "_nuxt/C2ELicuL.js",
+        "sizeKb": 4.932,
+        "gzipKb": 2.174
+      },
+      {
+        "label": "theme:app/utils/imageDelivery",
+        "role": "admin-deferred",
+        "file": "_nuxt/C8veZmLl.js",
+        "sizeKb": 3.498,
+        "gzipKb": 1.799
+      },
+      {
+        "label": "_DEVitHjz",
+        "role": "admin-deferred",
+        "file": "_nuxt/DEVitHjz.js",
+        "sizeKb": 3.618,
+        "gzipKb": 1.72
+      },
+      {
+        "label": "editorial:app/utils/adminUiTheme",
+        "role": "admin-deferred",
+        "file": "_nuxt/C0OP3QTA.js",
+        "sizeKb": 3.97,
+        "gzipKb": 1.642
+      },
+      {
+        "label": "_rjYbCk1W",
+        "role": "admin-deferred",
+        "file": "_nuxt/rjYbCk1W.js",
+        "sizeKb": 4.306,
+        "gzipKb": 1.623
+      },
+      {
+        "label": "_DEXZK7xZ",
+        "role": "admin-deferred",
+        "file": "_nuxt/DEXZK7xZ.js",
+        "sizeKb": 4.221,
+        "gzipKb": 1.582
+      },
+      {
+        "label": "_NK2HT45I",
+        "role": "admin-deferred",
+        "file": "_nuxt/NK2HT45I.js",
+        "sizeKb": 3.303,
+        "gzipKb": 1.487
       },
       {
         "label": "theme:app/composables/useRevealMotionConfig",
         "role": "admin-deferred",
-        "file": "_nuxt/8Rh4ydSE.js",
-        "sizeKb": 3.079,
-        "gzipKb": 1.201
+        "file": "_nuxt/rVnZXbXa.js",
+        "sizeKb": 3.067,
+        "gzipKb": 1.205
       },
       {
-        "label": "_Dw2OhDDM",
+        "label": "_BdGKcQI8",
         "role": "admin-deferred",
-        "file": "_nuxt/Dw2OhDDM.js",
-        "sizeKb": 2.471,
+        "file": "_nuxt/BdGKcQI8.js",
+        "sizeKb": 2.456,
         "gzipKb": 1.099
       },
       {
-        "label": "_XiRQseC2",
+        "label": "theme:app/utils/mediaEditTarget",
         "role": "admin-deferred",
-        "file": "_nuxt/XiRQseC2.js",
-        "sizeKb": 2.05,
-        "gzipKb": 0.988
+        "file": "_nuxt/Q44du6lK.js",
+        "sizeKb": 2.416,
+        "gzipKb": 1.095
       },
       {
-        "label": "_CKnoBY6w",
+        "label": "theme:app/utils/socialLinks",
         "role": "admin-deferred",
-        "file": "_nuxt/CKnoBY6w.js",
-        "sizeKb": 1.706,
-        "gzipKb": 0.766
+        "file": "_nuxt/LnnsCP_x.js",
+        "sizeKb": 2.04,
+        "gzipKb": 1.074
+      },
+      {
+        "label": "_DTNKw8hH",
+        "role": "admin-deferred",
+        "file": "_nuxt/DTNKw8hH.js",
+        "sizeKb": 2.035,
+        "gzipKb": 0.982
+      },
+      {
+        "label": "_BPc8ttXV",
+        "role": "admin-deferred",
+        "file": "_nuxt/BPc8ttXV.js",
+        "sizeKb": 2.177,
+        "gzipKb": 0.867
+      },
+      {
+        "label": "_rjCmaQk5",
+        "role": "admin-deferred",
+        "file": "_nuxt/rjCmaQk5.js",
+        "sizeKb": 1.7,
+        "gzipKb": 0.763
       },
       {
         "label": "theme:app/utils/editorialAccess",
         "role": "admin-deferred",
-        "file": "_nuxt/BzgjG3u8.js",
-        "sizeKb": 1.546,
-        "gzipKb": 0.681
+        "file": "_nuxt/C1Jf9ySu.js",
+        "sizeKb": 1.548,
+        "gzipKb": 0.682
       },
       {
         "label": "_DSFpUJPm",
@@ -190,74 +239,88 @@
         "gzipKb": 0.579
       },
       {
-        "label": "_CdNe4B16",
+        "label": "_DzZC62YM",
         "role": "admin-deferred",
-        "file": "_nuxt/CdNe4B16.js",
-        "sizeKb": 0.93,
-        "gzipKb": 0.541
+        "file": "_nuxt/DzZC62YM.js",
+        "sizeKb": 0.927,
+        "gzipKb": 0.538
       },
       {
         "label": "theme:app/composables/useRevealMotionScope",
         "role": "admin-deferred",
-        "file": "_nuxt/E1R8X3sX.js",
-        "sizeKb": 0.894,
-        "gzipKb": 0.525
+        "file": "_nuxt/BGn0web1.js",
+        "sizeKb": 0.891,
+        "gzipKb": 0.523
       },
       {
-        "label": "_ClPmlow9",
+        "label": "_CWV_KgWQ",
         "role": "admin-deferred",
-        "file": "_nuxt/ClPmlow9.js",
-        "sizeKb": 1.103,
-        "gzipKb": 0.49
+        "file": "_nuxt/CWV_KgWQ.js",
+        "sizeKb": 1.096,
+        "gzipKb": 0.489
       },
       {
-        "label": "theme:app/composables/useOptimizedDrupalHtml",
+        "label": "_CBO5qVtj",
         "role": "admin-deferred",
-        "file": "_nuxt/BBNyGGkj.js",
+        "file": "_nuxt/CBO5qVtj.js",
         "sizeKb": 0.742,
-        "gzipKb": 0.474
+        "gzipKb": 0.464
       },
       {
-        "label": "_CeU4gBOE",
+        "label": "_BLfncuBI",
         "role": "admin-deferred",
-        "file": "_nuxt/CeU4gBOE.js",
-        "sizeKb": 0.742,
-        "gzipKb": 0.465
+        "file": "_nuxt/BLfncuBI.js",
+        "sizeKb": 0.698,
+        "gzipKb": 0.427
       },
       {
-        "label": "_CCVz3KcW",
+        "label": "_D9zPxZpj",
         "role": "admin-deferred",
-        "file": "_nuxt/CCVz3KcW.js",
-        "sizeKb": 0.701,
-        "gzipKb": 0.43
-      },
-      {
-        "label": "_CK2xIvaR",
-        "role": "admin-deferred",
-        "file": "_nuxt/CK2xIvaR.js",
-        "sizeKb": 0.639,
-        "gzipKb": 0.383
-      },
-      {
-        "label": "_FBFTC9fu",
-        "role": "admin-deferred",
-        "file": "_nuxt/FBFTC9fu.js",
+        "file": "_nuxt/D9zPxZpj.js",
         "sizeKb": 0.619,
-        "gzipKb": 0.373
+        "gzipKb": 0.371
       },
       {
-        "label": "_CYtw43w5",
+        "label": "_C5cuV-Z2",
         "role": "admin-deferred",
-        "file": "_nuxt/CYtw43w5.js",
+        "file": "_nuxt/C5cuV-Z2.js",
+        "sizeKb": 0.527,
+        "gzipKb": 0.365
+      },
+      {
+        "label": "_H3XLnCFr",
+        "role": "admin-deferred",
+        "file": "_nuxt/H3XLnCFr.js",
+        "sizeKb": 0.602,
+        "gzipKb": 0.362
+      },
+      {
+        "label": "editorial:app/utils/editActionFocus",
+        "role": "admin-deferred",
+        "file": "_nuxt/idKxMt_k.js",
+        "sizeKb": 0.478,
+        "gzipKb": 0.353
+      },
+      {
+        "label": "theme:app/utils/drupalViewContext",
+        "role": "admin-deferred",
+        "file": "_nuxt/be7uA4Ah.js",
+        "sizeKb": 0.458,
+        "gzipKb": 0.285
+      },
+      {
+        "label": "_C87Lf0gp",
+        "role": "admin-deferred",
+        "file": "_nuxt/C87Lf0gp.js",
         "sizeKb": 0.188,
-        "gzipKb": 0.182
+        "gzipKb": 0.18
       },
       {
-        "label": "_gO9V2N-Z",
+        "label": "_D-C7ZxhB",
         "role": "admin-deferred",
-        "file": "_nuxt/gO9V2N-Z.js",
+        "file": "_nuxt/D-C7ZxhB.js",
         "sizeKb": 0.199,
-        "gzipKb": 0.181
+        "gzipKb": 0.18
       },
       {
         "label": "_Cet0L-s8",
@@ -267,18 +330,25 @@
         "gzipKb": 0.178
       },
       {
-        "label": "_C5xYtN25",
+        "label": "_DT_5esJs",
         "role": "admin-deferred",
-        "file": "_nuxt/C5xYtN25.js",
+        "file": "_nuxt/DT_5esJs.js",
         "sizeKb": 0.177,
-        "gzipKb": 0.165
+        "gzipKb": 0.162
       },
       {
-        "label": "_Dw5kyQrV",
+        "label": "_Dlgy3gM9",
         "role": "admin-deferred",
-        "file": "_nuxt/Dw5kyQrV.js",
+        "file": "_nuxt/Dlgy3gM9.js",
         "sizeKb": 0.168,
-        "gzipKb": 0.161
+        "gzipKb": 0.16
+      },
+      {
+        "label": "_6RgPvCXv",
+        "role": "admin-deferred",
+        "file": "_nuxt/6RgPvCXv.js",
+        "sizeKb": 0.154,
+        "gzipKb": 0.154
       },
       {
         "label": "theme:app/utils/drupalPage",
@@ -288,15 +358,29 @@
         "gzipKb": 0.152
       },
       {
-        "label": "foundation:app/composables/useOptionalAuthSession",
+        "label": "editorial:app/utils/editErrorMessage",
         "role": "admin-deferred",
-        "file": "_nuxt/D847Jd1X.js",
-        "sizeKb": 0.121,
-        "gzipKb": 0.133
+        "file": "_nuxt/C3UVAUTE.js",
+        "sizeKb": 0.187,
+        "gzipKb": 0.143
+      },
+      {
+        "label": "theme:app/composables/usePageRefresh",
+        "role": "admin-deferred",
+        "file": "_nuxt/CZT0Ff07.js",
+        "sizeKb": 0.136,
+        "gzipKb": 0.134
+      },
+      {
+        "label": "theme:app/utils/pageRefresh",
+        "role": "admin-deferred",
+        "file": "_nuxt/BXL3WfyV.js",
+        "sizeKb": 0.07,
+        "gzipKb": 0.09
       }
     ]
   },
-  "generatedAt": "2026-12-10T02:16:51.132Z",
+  "generatedAt": "2026-12-31T08:17:09.955Z",
   "environment": {
     "node": "v24.22.2",
     "platform": "darwin",
@@ -304,22 +388,22 @@
   },
   "buildTimings": {},
   "initialClient": {
-    "sizeKb": 733.48,
-    "gzipKb": 195.21,
+    "sizeKb": 740.5,
+    "gzipKb": 196.41,
     "assets": [
       {
         "label": "app-entry",
         "role": "initial",
-        "file": "_nuxt/e27XNzb9.js",
-        "sizeKb": 445.946,
-        "gzipKb": 155.414
+        "file": "_nuxt/DSFFS8Nt.js",
+        "sizeKb": 448.533,
+        "gzipKb": 155.562
       },
       {
-        "label": "entry.rpgrqS7P.css",
+        "label": "entry.BEm_0Ubt.css",
         "role": "initial",
-        "file": "_nuxt/entry.rpgrqS7P.css",
-        "sizeKb": 287.203,
-        "gzipKb": 39.533
+        "file": "_nuxt/entry.BEm_0Ubt.css",
+        "sizeKb": 291.634,
+        "gzipKb": 40.586
       },
       {
         "label": "_9lYkMKzo",
@@ -332,7 +416,7 @@
     "entryModules": [
       {
         "id": "vendor:@vue/runtime-core",
-        "renderedBytes": 165388
+        "renderedBytes": 166647
       },
       {
         "id": "vendor:tailwind-merge/dist",
@@ -344,19 +428,19 @@
       },
       {
         "id": "vendor:vue-router/dist",
-        "renderedBytes": 33497
+        "renderedBytes": 26458
       },
       {
         "id": "vendor:@vue/runtime-dom",
-        "renderedBytes": 23643
+        "renderedBytes": 24020
+      },
+      {
+        "id": "vendor:@vueuse/core",
+        "renderedBytes": 23047
       },
       {
         "id": "vendor:nuxt/dist",
         "renderedBytes": 21778
-      },
-      {
-        "id": "vendor:@vueuse/core",
-        "renderedBytes": 18670
       },
       {
         "id": "vendor:nuxt/dist",
@@ -371,16 +455,20 @@
         "renderedBytes": 12419
       },
       {
+        "id": "vendor:vue-router/dist",
+        "renderedBytes": 11907
+      },
+      {
         "id": "vendor:@vue/shared",
         "renderedBytes": 11139
       },
       {
-        "id": "vendor:nuxt/dist",
-        "renderedBytes": 10422
+        "id": "theme:app/app.config",
+        "renderedBytes": 10615
       },
       {
-        "id": "theme:app/app.config",
-        "renderedBytes": 10421
+        "id": "vendor:nuxt/dist",
+        "renderedBytes": 10422
       },
       {
         "id": "vendor:nuxt/dist",
@@ -392,11 +480,7 @@
       },
       {
         "id": "vendor:ufo/dist",
-        "renderedBytes": 9390
-      },
-      {
-        "id": "vendor:vue-router/dist",
-        "renderedBytes": 9033
+        "renderedBytes": 9361
       },
       {
         "id": "vendor:ofetch/dist",
@@ -407,16 +491,16 @@
         "renderedBytes": 8794
       },
       {
+        "id": "vendor:vue-router/dist",
+        "renderedBytes": 7879
+      },
+      {
         "id": "vendor:nuxt/dist",
         "renderedBytes": 7866
       },
       {
         "id": "vendor:@nuxt/ui",
         "renderedBytes": 7526
-      },
-      {
-        "id": "vendor:vue-router/dist",
-        "renderedBytes": 7480
       },
       {
         "id": "vendor:reka-ui/dist",
@@ -428,23 +512,23 @@
       },
       {
         "id": "vendor:unhead/dist",
-        "renderedBytes": 7062
+        "renderedBytes": 7018
       },
       {
         "id": "vendor:unhead/dist",
-        "renderedBytes": 7030
+        "renderedBytes": 6990
       },
       {
         "id": "vendor:unhead/dist",
         "renderedBytes": 6907
       },
       {
-        "id": "vendor:unhead/dist",
+        "id": "vendor:@nuxt/ui",
         "renderedBytes": 6544
       },
       {
-        "id": "vendor:@nuxt/ui",
-        "renderedBytes": 6544
+        "id": "vendor:unhead/dist",
+        "renderedBytes": 6528
       },
       {
         "id": "vendor:@nuxt/image",
@@ -455,115 +539,115 @@
   "revealMotion": {
     "label": "theme:app/components/RevealMotion",
     "role": "async",
-    "file": "_nuxt/lbElEuB6.js",
-    "sizeKb": 96.706,
-    "gzipKb": 34.718
+    "file": "_nuxt/DmUMA2el.js",
+    "sizeKb": 97.985,
+    "gzipKb": 34.993
   },
   "topClientChunks": [
     {
       "label": "app-entry",
       "role": "initial",
-      "file": "_nuxt/e27XNzb9.js",
-      "sizeKb": 445.946,
-      "gzipKb": 155.414
+      "file": "_nuxt/DSFFS8Nt.js",
+      "sizeKb": 448.533,
+      "gzipKb": 155.562
     },
     {
-      "label": "_D7vIoGOy",
+      "label": "_DuOXUCxc",
       "role": "admin-deferred",
-      "file": "_nuxt/D7vIoGOy.js",
-      "sizeKb": 321.629,
-      "gzipKb": 97.668
+      "file": "_nuxt/DuOXUCxc.js",
+      "sizeKb": 325.136,
+      "gzipKb": 98.848
     },
     {
-      "label": "_o6BY4lg6",
+      "label": "_D6stgvuK",
       "role": "admin-deferred",
-      "file": "_nuxt/o6BY4lg6.js",
-      "sizeKb": 172.743,
-      "gzipKb": 57.459
+      "file": "_nuxt/D6stgvuK.js",
+      "sizeKb": 173.108,
+      "gzipKb": 57.405
     },
     {
       "label": "editorial:app/components/Edit/Text",
       "role": "admin-deferred",
-      "file": "_nuxt/B4x-WyaL.js",
-      "sizeKb": 160.898,
-      "gzipKb": 50.72
+      "file": "_nuxt/C-i9p5NE.js",
+      "sizeKb": 165.446,
+      "gzipKb": 52.288
     },
     {
-      "label": "entry.rpgrqS7P.css",
+      "label": "entry.BEm_0Ubt.css",
       "role": "initial",
-      "file": "_nuxt/entry.rpgrqS7P.css",
-      "sizeKb": 287.203,
-      "gzipKb": 39.533
+      "file": "_nuxt/entry.BEm_0Ubt.css",
+      "sizeKb": 291.634,
+      "gzipKb": 40.586
     },
     {
       "label": "theme:app/components/RevealMotion",
       "role": "async",
-      "file": "_nuxt/lbElEuB6.js",
-      "sizeKb": 96.706,
-      "gzipKb": 34.718
+      "file": "_nuxt/DmUMA2el.js",
+      "sizeKb": 97.985,
+      "gzipKb": 34.993
     },
     {
-      "label": "_Dd9sd7xB",
+      "label": "_Bzr81wgq",
       "role": "async",
-      "file": "_nuxt/Dd9sd7xB.js",
-      "sizeKb": 95.306,
-      "gzipKb": 26.718
+      "file": "_nuxt/Bzr81wgq.js",
+      "sizeKb": 130.444,
+      "gzipKb": 23.151
     },
     {
-      "label": "_D99IpDvM",
-      "role": "async",
-      "file": "_nuxt/D99IpDvM.js",
-      "sizeKb": 130.849,
-      "gzipKb": 23.267
-    },
-    {
-      "label": "editorial:app/components/Edit/Presentation",
-      "role": "async",
-      "file": "_nuxt/BUJK087K.js",
-      "sizeKb": 59.304,
-      "gzipKb": 20.904
+      "label": "_DTTiyYoH",
+      "role": "admin-deferred",
+      "file": "_nuxt/DTTiyYoH.js",
+      "sizeKb": 78.967,
+      "gzipKb": 22.718
     },
     {
       "label": "webform:app/components/WebformForm",
       "role": "async",
-      "file": "_nuxt/Cdt8WA0o.js",
-      "sizeKb": 47.589,
-      "gzipKb": 15.181
+      "file": "_nuxt/DLu-0NnV.js",
+      "sizeKb": 48.364,
+      "gzipKb": 15.386
     },
     {
-      "label": "_BWYjssT7",
+      "label": "editorial:app/components/Edit/SortableItem",
       "role": "async",
-      "file": "_nuxt/BWYjssT7.js",
-      "sizeKb": 42.77,
-      "gzipKb": 11.723
+      "file": "_nuxt/B5H_alVu.js",
+      "sizeKb": 42.143,
+      "gzipKb": 14.809
     },
     {
-      "label": "_CP6rBAOs",
+      "label": "_CXfwirKi",
+      "role": "async",
+      "file": "_nuxt/CXfwirKi.js",
+      "sizeKb": 42.668,
+      "gzipKb": 11.649
+    },
+    {
+      "label": "editorial:app/components/Edit/LinkSearchInput",
       "role": "admin-deferred",
-      "file": "_nuxt/CP6rBAOs.js",
-      "sizeKb": 31.059,
-      "gzipKb": 11.477
+      "file": "_nuxt/BRn6dzY-.js",
+      "sizeKb": 41.383,
+      "gzipKb": 11.378
+    },
+    {
+      "label": "_aFF7IJ9M",
+      "role": "admin-deferred",
+      "file": "_nuxt/aFF7IJ9M.js",
+      "sizeKb": 30.255,
+      "gzipKb": 11.222
     },
     {
       "label": "theme:app/components/global/drupal-view--default",
       "role": "async",
-      "file": "_nuxt/BG-3GNiV.js",
-      "sizeKb": 33.769,
-      "gzipKb": 11.242
+      "file": "_nuxt/CJYQnLi8.js",
+      "sizeKb": 32.722,
+      "gzipKb": 11.036
     },
     {
-      "label": "_BqWjg2id",
+      "label": "_DGT_bRVF",
       "role": "admin-deferred",
-      "file": "_nuxt/BqWjg2id.js",
-      "sizeKb": 49.645,
-      "gzipKb": 10.697
-    },
-    {
-      "label": "_LXLZaDYp",
-      "role": "async",
-      "file": "_nuxt/LXLZaDYp.js",
-      "sizeKb": 27.104,
-      "gzipKb": 10.056
+      "file": "_nuxt/DGT_bRVF.js",
+      "sizeKb": 49.544,
+      "gzipKb": 10.603
     }
   ],
   "totalOutputSize": null
