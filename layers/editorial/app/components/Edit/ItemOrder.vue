@@ -5,6 +5,7 @@ import { pageRefreshKey } from '#stir/utils/pageRefresh'
 import type { PageRefresh } from '#stir/utils/pageRefresh'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
+import { focusEditAction } from '../../utils/editActionFocus'
 
 useAdminUiStyles()
 
@@ -93,6 +94,7 @@ async function save(ids: number[]): Promise<void> {
       icon: 'i-lucide-circle-check',
     })
     open.value = false
+    await focusEditAction(props.action)
   }
   catch (cause) {
     error.value = editErrorMessage(cause, 'Unable to save the order.')

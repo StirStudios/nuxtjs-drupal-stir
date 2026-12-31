@@ -181,3 +181,18 @@ describe('Sortable item focus', () => {
     wrapper.unmount()
   })
 })
+
+describe('Focus after saving a panel', () => {
+  it('returns focus to the tab button, even when the page refresh renders it anew', async () => {
+    const { focusEditAction, editActionId } = await import('../../../layers/editorial/app/utils/editActionFocus')
+    const action = { key: 'order', tooltip: '', ariaLabel: 'Reorder', icon: '', variant: 'soft', buttonClass: '', paragraphId: 12 } as const
+    const fresh = document.createElement('button')
+
+    fresh.dataset.editAction = editActionId(action as never)
+    document.body.append(fresh)
+    await focusEditAction(action as never)
+
+    expect(document.activeElement).toBe(fresh)
+    fresh.remove()
+  })
+})
