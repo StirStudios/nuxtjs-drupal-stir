@@ -40,7 +40,8 @@ untouched do not need one.
   page refreshes, or follows the item's new URL (blocks and menus send none). Closing with unsaved changes
   asks first. It needs Stir Tools' embedded display, which posts `stir:ready`,
   `stir:dirty` and `stir:saved`. Without `stir:ready` within 4 seconds (another
-  domain, a lost session) the tab opens the full page as before. New:
+  domain, a lost session, a slow form) the panel offers the full page, and
+  still shows the form if it arrives. Stir Tools contract 1.57.0. New:
   `useEditPanel()` and `EditPanel`.
 - **Edit tabs on menus and blocks.** The header and footer menus show an
   "Edit menu" tab, linking to Drupal's menu form, when app context carries

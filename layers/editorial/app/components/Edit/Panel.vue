@@ -4,7 +4,8 @@ import { editPanelFrameUrl } from '../../composables/useEditPanel'
 // Drupal's edit form in a frame over the page. The embedded page talks back
 // with postMessage (Stir Tools' embed contract):
 // - `stir:ready` once the form has loaded; without it in a few seconds (another
-//   domain, a signed-out session, a refused frame) the full page opens instead;
+//   domain, a signed-out session, a refused frame, or just a slow form) the
+//   panel offers the full page, and still shows the form if it arrives;
 // - `stir:dirty {dirty}` so closing asks before losing changes;
 // - `stir:saved {url}` after a save: the panel closes and the page refreshes,
 //   or moves to `url` (root-relative) when the item now lives elsewhere.
@@ -21,6 +22,7 @@ const route = useRoute()
 const frame = useTemplateRef<HTMLIFrameElement>('frame')
 const ready = ref(false)
 const dirty = ref(false)
+const slow = ref(false)
 let opener: HTMLElement | null = null
 let readyTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -39,6 +41,7 @@ function finish() {
   close()
   ready.value = false
   dirty.value = false
+  slow.value = false
   const target = opener
 
   opener = null
@@ -82,10 +85,9 @@ watch(url, (link) => {
   if (!link) return
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   ready.value = false
+  slow.value = false
   readyTimer = setTimeout(() => {
-    if (ready.value) return
-    finish()
-    window.location.assign(link)
+    slow.value = !ready.value
   }, READY_TIMEOUT_MS)
 })
 
@@ -119,7 +121,22 @@ onBeforeUnmount(() => {
     </template>
     <template #body>
       <div class="relative flex min-h-0 flex-1">
-        <EditLoadingState v-if="!ready" class="absolute inset-0" label="Loading Drupal's form" />
+        <div v-if="!ready" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <EditLoadingState label="Loading Drupal's form" />
+          <template v-if="slow">
+            <p class="text-sm text-muted" role="status">
+              Drupal's form is taking a while. It may not open here.
+            </p>
+            <UButton
+              color="neutral"
+              icon="i-lucide-external-link"
+              label="Open the full page"
+              size="sm"
+              :to="url ?? undefined"
+              variant="outline"
+            />
+          </template>
+        </div>
         <iframe
           v-if="frameUrl"
           ref="frame"

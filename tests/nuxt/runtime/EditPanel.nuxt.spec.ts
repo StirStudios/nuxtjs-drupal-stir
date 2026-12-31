@@ -5,9 +5,14 @@ import { UApp } from '#components'
 import EditPanel from '../../../layers/editorial/app/components/Edit/Panel.vue'
 import { useEditPanel } from '../../../layers/editorial/app/composables/useEditPanel'
 
-const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
+import ready from '../../../contracts/stir-tools/v1/fixtures/embedded-form-ready.json'
+import saved from '../../../contracts/stir-tools/v1/fixtures/embedded-form-saved.json'
+import savedMenu from '../../../contracts/stir-tools/v1/fixtures/embedded-form-saved-menu.json'
+
+const { refresh, navigate } = vi.hoisted(() => ({ refresh: vi.fn(), navigate: vi.fn() }))
 
 mockNuxtImport('usePageRefresh', () => () => refresh)
+mockNuxtImport('navigateTo', () => navigate)
 
 const link = 'https://cms.example.com/node/4/edit'
 
@@ -28,7 +33,10 @@ async function mountPanel() {
 }
 
 describe('the edit panel', () => {
-  beforeEach(() => refresh.mockReset())
+  beforeEach(() => {
+    refresh.mockReset()
+    navigate.mockReset()
+  })
   afterEach(() => {
     useEditPanel().close()
     useAppConfig().stirTheme.editPanel = false
@@ -42,7 +50,7 @@ describe('the edit panel', () => {
     const { wrapper, panel, frame, post } = await mountPanel()
 
     expect(frame.getAttribute('src')).toBe(`${link}?stir_embed=1`)
-    post({ type: 'stir:ready' })
+    post(ready)
     post({ type: 'stir:saved', url: '/' })
     await vi.waitFor(() => expect(refresh).toHaveBeenCalledOnce())
     expect(panel.url.value).toBeNull()
@@ -52,9 +60,19 @@ describe('the edit panel', () => {
   it('stays and refreshes when a block or menu save sends no page', async () => {
     const { wrapper, post } = await mountPanel()
 
-    post({ type: 'stir:ready' })
-    post({ type: 'stir:saved', entity: 'block_content:3', url: null })
+    post(ready)
+    post(savedMenu)
     await vi.waitFor(() => expect(refresh).toHaveBeenCalledOnce())
+    wrapper.unmount()
+  })
+
+  it('follows a page to its new address after a save', async () => {
+    const { wrapper, post } = await mountPanel()
+
+    post(ready)
+    post(saved)
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/about-us', { replace: true }))
+    expect(refresh).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 
@@ -69,22 +87,25 @@ describe('the edit panel', () => {
     wrapper.unmount()
   })
 
-  it('opens the full page when the form never says it is ready', async () => {
+  it('offers the full page when the form is slow, and still shows it if it arrives', async () => {
     vi.useFakeTimers()
-    const assign = vi.fn()
-
-    vi.stubGlobal('location', { ...window.location, href: window.location.href, assign })
     try {
-      const { wrapper, panel } = await mountPanel()
+      const { wrapper, panel, post } = await mountPanel()
 
       vi.advanceTimersByTime(4100)
-      expect(assign).toHaveBeenCalledWith(link)
-      expect(panel.url.value).toBeNull()
+      await nextTick()
+      const offer = [...document.querySelectorAll('a')].find(a => a.textContent?.includes('Open the full page'))
+
+      expect(offer?.getAttribute('href')).toBe(link)
+      expect(panel.url.value).toBe(link)
+
+      post(ready)
+      await nextTick()
+      expect(document.body.textContent).not.toContain('Open the full page')
       wrapper.unmount()
     }
     finally {
       vi.useRealTimers()
-      vi.unstubAllGlobals()
     }
   })
 })
