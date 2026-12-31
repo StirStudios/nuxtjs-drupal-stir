@@ -107,7 +107,10 @@ export function useDrupalElements() {
     // edit it; the slot's markup then edits in place. Card text stays a link.
     const teaser = inTeaser || props.type === 'teaser'
     const slots = Object.fromEntries(Object.entries(content.slots ?? {}).map(([name, slot]) => {
-      const target = !teaser && typeof slot === 'string' ? props[`${name}Edit`] : undefined
+      // One piece of text: Drupal sends it bare or as a one-item list.
+      const text = typeof slot === 'string'
+        || (Array.isArray(slot) && slot.length === 1 && typeof slot[0] === 'string')
+      const target = !teaser && text ? props[`${name}Edit`] : undefined
 
       return [name, () => renderCustomElementsToVNodes(slot, inBoundary, target, teaser)]
     }))

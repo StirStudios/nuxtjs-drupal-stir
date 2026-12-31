@@ -40,6 +40,17 @@ describe('inline text editing from Drupal edit targets', () => {
     expect(slots.summary?.[0]?.props).toEqual({ content: '<p>No target</p>' })
   })
 
+  it('accepts the one-item list Drupal often sends, but not mixed content', async () => {
+    const slots = await renderedSlots({
+      element: 'node-article',
+      props: { bodyEdit: target, tabsEdit: target },
+      slots: { body: ['<p>Body</p>'], tabs: ['<p>One</p>', '<p>Two</p>'] },
+    })
+
+    expect(slots.body?.flat()[0]?.props).toMatchObject({ editTarget: target })
+    expect(slots.tabs?.flat().every(node => !node.props?.editTarget)).toBe(true)
+  })
+
   it('leaves card text alone', async () => {
     const slots = await renderedSlots({
       element: 'node-article',
