@@ -25,7 +25,8 @@ describe('Edit/Text (Nuxt runtime)', () => {
       props: { editTarget: target(mode), sourceText: 'Hello', classes: 'lead text-xl' },
     })
 
-    expect(wrapper.get('textarea').attributes('aria-label')).toBe(label)
+    // A heading edits on one line; plain text keeps its text box.
+    expect(wrapper.get(mode === 'heading' ? 'input' : 'textarea').attributes('aria-label')).toBe(label)
   })
 
   it('keeps the paragraph\'s presentation classes off the editor panel', async () => {
