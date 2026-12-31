@@ -125,7 +125,8 @@ const actions = computed<EditAction[]>(() => {
     const tooltip = hasSingleAction
       ? singleActionLabel.value
       : quickEditLabel.value
-    const ariaLabel = `${tooltip} this section`
+    // A named field ("Edit price") says so; otherwise the section is meant.
+    const ariaLabel = props.quickEditLabel || `${tooltip} this section`
 
     result.push({
       key: 'quick',

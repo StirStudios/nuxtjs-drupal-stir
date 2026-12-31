@@ -22,7 +22,7 @@ untouched do not need one.
   is, and markup inside a hand-wired `EditableRichText` is not made editable a
   second time. **New:** `EditableText` (`value`, `editTarget`, `label`, `as`)
   for short values such as a price, which shows editors an "Add <label>"
-  prompt when empty; `editableTextScopeKey`; `EditableRichText` emits `saved`
+  prompt when empty and edits on one line where Enter saves (`editorMode: 'line'`, also accepted from Drupal); `EditableRichText` takes a `label` that names the field ("Edit price") for its tab and editor, and returns focus to the tab after Escape; `editableTextScopeKey`; `EditableRichText` emits `saved`
   and exposes `startEditing`. Escape in the inline editor no longer closes the
   drawer or dialog around it, and the help button steps aside on phones while
   a dialog is open. Sites that pass `<field>Edit` to `EditableRichText` by

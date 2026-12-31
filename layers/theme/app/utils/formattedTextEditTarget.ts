@@ -17,7 +17,9 @@ export function normalizeFormattedTextEditTarget(
   const entityId = stringValue(target.entityId)
   const fieldName = stringValue(target.fieldName)
   const editorModeRaw = stringValue(target.editorMode)
-  const editorMode = editorModeRaw === 'heading' ? 'heading' : editorModeRaw === 'plain' ? 'plain' : 'formatted'
+  const editorMode = editorModeRaw === 'heading' || editorModeRaw === 'plain' || editorModeRaw === 'line'
+    ? editorModeRaw
+    : 'formatted'
 
   if (
     !/^[a-z0-9_]+$/.test(entityType)

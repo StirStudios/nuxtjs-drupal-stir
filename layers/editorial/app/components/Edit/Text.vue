@@ -14,6 +14,7 @@ const props = defineProps<{
   editTarget: FormattedTextEditTarget
   sourceText: string
   classes?: string
+  label?: string
 }>()
 
 const emit = defineEmits<{
@@ -29,7 +30,9 @@ const { y } = useWindowScroll()
 
 const sourceTextRef = computed(() => props.sourceText)
 const isHeading = computed(() => props.editTarget.editorMode === 'heading')
-const isPlainText = computed(() => isHeading.value || props.editTarget.editorMode === 'plain')
+const isLine = computed(() => props.editTarget.editorMode === 'line')
+const isPlainText = computed(() => isHeading.value || isLine.value || props.editTarget.editorMode === 'plain')
+const fieldLabel = computed(() => `Edit ${props.label || (isHeading.value ? 'heading' : 'text')}`)
 const plainTextValue = ref(isHeading.value ? headingTextForEditing(props.sourceText) : props.sourceText)
 const toolbarClass = 'admin-ui-toolbar sticky top-0 z-10 mb-2 px-2 py-2'
 const shouldShowBubbleToolbar = (payload: {
@@ -177,10 +180,38 @@ onMounted(async () => {
       ref="editPanelRef"
       class="admin-ui admin-ui-scope admin-ui-panel rounded-lg"
     >
+      <div v-if="isLine" class="flex flex-wrap items-center gap-2 p-2">
+        <UInput
+          v-model="plainTextValue"
+          :aria-label="fieldLabel"
+          autofocus
+          class="min-w-40 flex-1"
+          @keydown.enter.prevent="saveFromKeyboard"
+        />
+        <UButton
+          aria-label="Cancel"
+          color="neutral"
+          icon="i-lucide-x"
+          size="sm"
+          variant="soft"
+          @click="cancelEditing"
+        />
+        <UButton
+          aria-label="Save"
+          color="neutral"
+          icon="i-lucide-save"
+          :loading="isSaving"
+          size="sm"
+          variant="solid"
+          @click="saveInline"
+        />
+        <p v-if="saveError" class="admin-ui-status-error w-full text-sm" role="alert">{{ saveError }}</p>
+      </div>
+
       <UTextarea
-        v-if="isPlainText"
+        v-else-if="isPlainText"
         v-model="plainTextValue"
-        :aria-label="isHeading ? 'Edit heading' : 'Edit text'"
+        :aria-label="fieldLabel"
         :autoresize="true"
         class="w-full"
         :rows="8"
@@ -234,7 +265,7 @@ onMounted(async () => {
         />
       </UEditor>
 
-      <div class="mt-4 flex items-center justify-between gap-3 p-4">
+      <div v-if="!isLine" class="mt-4 flex items-center justify-between gap-3 p-4">
         <span v-if="isSaving" class="admin-ui-status-saving text-sm"
           >Saving...</span
         >

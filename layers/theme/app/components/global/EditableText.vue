@@ -23,9 +23,15 @@ const { canEditInline } = usePageContext()
 const editor = useTemplateRef<{ startEditing: () => Promise<void> }>('editor')
 const saved = ref<string>()
 const shown = computed(() => saved.value ?? (props.value == null ? '' : String(props.value)))
-const editable = computed(() =>
-  normalizeFormattedTextEditTarget(props.editTarget) !== null && canEditInline(),
-)
+// A short value edits on one line, saved with Enter, whatever Drupal calls it.
+const target = computed(() => {
+  const normalized = normalizeFormattedTextEditTarget(props.editTarget)
+
+  return normalized && normalized.editorMode !== 'formatted'
+    ? { ...normalized, editorMode: 'line' as const }
+    : normalized
+})
+const editable = computed(() => target.value !== null && canEditInline())
 
 watch(() => props.value, () => {
   saved.value = undefined
@@ -36,7 +42,8 @@ watch(() => props.value, () => {
   <EditableRichText
     v-if="editable"
     ref="editor"
-    :edit-target="editTarget"
+    :edit-target="target"
+    :label="label"
     :text="shown"
     @saved="value => saved = value"
   >

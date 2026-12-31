@@ -90,10 +90,21 @@ async function startEditing() {
   isLoadingEditor.value = false
 }
 
+const shell = useTemplateRef<{ $el?: Element }>('shell')
+
 function stopEditing() {
   isEditing.value = false
   isLoadingEditor.value = false
   editSourceText.value = null
+}
+
+// Back to the tab that opened the editor, so keyboard work carries on there.
+async function cancelEditing() {
+  stopEditing()
+  await nextTick()
+  shell.value?.$el
+    ?.querySelector<HTMLElement>('[data-admin-ui-controls] button')
+    ?.focus()
 }
 
 async function handleSaved(value: string) {
@@ -121,9 +132,11 @@ watch(
 <template>
   <EditLink
     :id="id"
+    ref="shell"
     controls-placement="isolated"
     :link="editLink"
     :parent-uuid="parentUuid"
+    :quick-edit-label="label ? `Edit ${label}` : undefined"
     :show-quick-edit="
       canInlineEdit && isEditing === false && isLoadingEditor === false
     "
@@ -135,8 +148,9 @@ watch(
         <LazyEditText
           :classes="classes"
           :edit-target="editTarget!"
+          :label="label"
           :source-text="editSourceText ?? sourceText"
-          @cancel="stopEditing"
+          @cancel="cancelEditing"
           @saved="handleSaved"
         />
 

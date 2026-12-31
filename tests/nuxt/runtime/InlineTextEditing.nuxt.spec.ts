@@ -74,3 +74,38 @@ describe('inline text editing from Drupal edit targets', () => {
     expect(wrapper.text()).toBe('')
   })
 })
+
+describe('one-line editing', () => {
+  it('edits a short value on one line, names it, and saves with Enter', async () => {
+    const { registerEndpoint } = await import('@nuxt/test-utils/runtime')
+    const { default: EditText } = await import('../../../layers/editorial/app/components/Edit/Text.vue')
+    const posted: unknown[] = []
+
+    registerEndpoint('/api/formatted-text/node/4/field_price', {
+      method: 'POST',
+      handler: async (event) => {
+        const { readBody } = await import('h3')
+
+        posted.push(await readBody(event))
+        return { ok: true, text: '$90' }
+      },
+    })
+
+    const wrapper = await mountSuspended(EditText, {
+      props: {
+        editTarget: { entityType: 'node', entityId: '4', fieldName: 'field_price', editorMode: 'line' },
+        label: 'price',
+        sourceText: '$85',
+      },
+    })
+    const input = wrapper.get('input[aria-label="Edit price"]')
+
+    expect(wrapper.find('textarea').exists()).toBe(false)
+    await input.setValue('$90')
+    await input.trigger('keydown', { key: 'Enter' })
+    await new Promise(resolve => setTimeout(resolve, 50))
+
+    expect(posted).toHaveLength(1)
+    expect(JSON.stringify(posted[0])).toContain('$90')
+  })
+})

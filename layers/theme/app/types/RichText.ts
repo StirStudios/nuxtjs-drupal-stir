@@ -2,7 +2,8 @@ export interface FormattedTextEditTarget {
   entityType: string
   entityId: number | string
   fieldName: string
-  editorMode?: 'formatted' | 'plain' | 'heading'
+  /** `line`: a one-line value, such as a price, saved with Enter. */
+  editorMode?: 'formatted' | 'plain' | 'heading' | 'line'
 }
 
 export interface EditableRichTextProps {
@@ -15,4 +16,6 @@ export interface EditableRichTextProps {
   direction?: string
   editLink?: string
   editTarget?: unknown
+  /** Names the field for editors and screen readers: "Edit price". */
+  label?: string
 }
