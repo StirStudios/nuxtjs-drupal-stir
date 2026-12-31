@@ -13,6 +13,8 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** the Quick edit button shows in the tab again where a click on
+  the text or date also opens its editor, so editors can see it is editable.
 - **Fixed:** `ContentInteractiveCard` no longer lifts on hover (shadow and
   ring stay). The transform made the card the containing block for the fixed
   edit controls, so an editable card's tab was drawn off the card.

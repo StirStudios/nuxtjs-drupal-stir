@@ -32,7 +32,7 @@ describe('click to edit text', () => {
     expect(wrapper.emitted('quick-edit')).toBeUndefined()
   })
 
-  it('hides the quick-edit button until it has keyboard focus, only where a click edits', async () => {
+  it('shows the quick-edit button where a click edits too, so editors can see it', async () => {
     const quickButton = async (clickToEdit: boolean) => {
       const wrapper = await mountSuspended(defineComponent({
         render: () => h(UApp, null, {
@@ -43,7 +43,8 @@ describe('click to edit text', () => {
       return wrapper.findAll('button').find(button => button.find('.i-lucide\\:zap').exists())
     }
 
-    expect((await quickButton(true))?.classes()).toEqual(expect.arrayContaining(['sr-only', 'focus-visible:not-sr-only']))
+    expect(await quickButton(true)).toBeDefined()
+    expect((await quickButton(true))?.classes()).not.toContain('sr-only')
     expect((await quickButton(false))?.classes() ?? []).not.toContain('sr-only')
   })
 

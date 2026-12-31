@@ -190,9 +190,9 @@ const actions = computed<EditAction[]>(() => {
       ariaLabel,
       icon: 'i-lucide-zap',
       variant: 'soft',
-      // Where a click on the content opens the editor, the button is only for
-      // keyboard and screen-reader users: hidden until it has focus.
-      buttonClass: props.clickToEdit ? `${actionButtonClass} sr-only focus-visible:not-sr-only focus-visible:p-2` : actionButtonClass,
+      // Shown even where a click on the content opens the editor, so editors
+      // can see the text is editable.
+      buttonClass: actionButtonClass,
       disabled: props.quickEditDisabled === true,
     })
   }
