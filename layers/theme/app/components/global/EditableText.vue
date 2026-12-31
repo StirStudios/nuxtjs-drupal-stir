@@ -23,11 +23,12 @@ const { canEditInline } = usePageContext()
 const editor = useTemplateRef<{ startEditing: () => Promise<void> }>('editor')
 const saved = ref<string>()
 const shown = computed(() => saved.value ?? (props.value == null ? '' : String(props.value)))
-// A short value edits on one line, saved with Enter, whatever Drupal calls it.
+// A short plain value edits on one line, saved with Enter. Headings keep
+// their own mode so the stored level ("h4|") survives the save.
 const target = computed(() => {
   const normalized = normalizeFormattedTextEditTarget(props.editTarget)
 
-  return normalized && normalized.editorMode !== 'formatted'
+  return normalized && normalized.editorMode === 'plain'
     ? { ...normalized, editorMode: 'line' as const }
     : normalized
 })

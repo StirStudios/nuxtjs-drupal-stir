@@ -109,3 +109,32 @@ describe('one-line editing', () => {
     expect(JSON.stringify(posted[0])).toContain('$90')
   })
 })
+
+describe('child items of a paragraph', () => {
+  it('edits a timeline item\'s text in place and shows no made-up date', async () => {
+    const DrupalMarkup = (await import('../../../layers/theme/app/components/global/drupal-markup.vue')).default
+    const itemTarget = { entityType: 'paragraph', entityId: '369', fieldName: 'field_text', editorMode: 'formatted' }
+    const wrapper = await mountSuspended(defineComponent({
+      setup() {
+        const { renderCustomElementsToVNodes } = useDrupalElements()
+
+        return () => renderCustomElementsToVNodes({
+          element: 'paragraph-timeline',
+          props: { id: 373 },
+          slots: {
+            timeline: [
+              { element: 'paragraph-timeline-item', props: { header: 'Founded', text: '<p>Story</p>', textEdit: itemTarget } },
+              { element: 'paragraph-timeline-item', props: { header: 'Later', text: '<p>More</p>' } },
+            ],
+          },
+        } as never, true) as VNode
+      },
+    }))
+
+    const markups = wrapper.findAllComponents(DrupalMarkup)
+
+    expect(markups.map(markup => markup.props('editTarget'))).toEqual([itemTarget])
+    expect(wrapper.text()).toContain('More')
+    expect(wrapper.text()).not.toContain('Present')
+  })
+})

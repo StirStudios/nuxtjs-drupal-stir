@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Child items of Timeline and Accordion edit in place.** Each item's text
+  (and Accordion's own text) edits inline when Drupal sends `textEdit` for it,
+  as other text does; the date and title edit too once Drupal sends
+  `dateEdit` and `headerEdit` (optional, not sent yet). `EditableText` keeps
+  a heading target in heading mode, so its stored level survives a save; only
+  plain targets become one-line. **Behaviour change:** a timeline entry with
+  no date no longer shows "Present"; sites that want it should set the date.
 - **Reorder a paragraph's child items from the page.** Timeline, Accordion,
   Carousel and Tabs show "Reorder items" on their edit tab when Drupal sends
   `item_order` for them (Stir Tools sends it only to editors). It uses the same
