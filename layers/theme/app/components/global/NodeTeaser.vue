@@ -107,7 +107,7 @@ const date = computed(() => {
       <MediaImage v-bind="teaserImageProps" :rounded-class="'rounded-none'" />
     </template>
     <template v-if="showDescription && trustedDescription && !titleOverlay" #description>
-      <div class="text-muted text-sm prose-sm" v-html="trustedDescription" />
+      <div class="mt-1 text-base text-pretty text-muted" v-html="trustedDescription" />
     </template>
   </StirCard>
 </template>
