@@ -36,6 +36,8 @@ const editTarget = computed(() => {
   }
 })
 const editSourceText = ref<string | null>(null)
+// The revision the text was read from, sent back so Drupal refuses a stale save.
+const editRevisionId = ref<number | null | undefined>(undefined)
 const renderedText = ref(props.text ?? '')
 
 const sourceText = computed(() => {
@@ -75,12 +77,13 @@ async function startEditing() {
 
   if (canInlineEdit.value && editTarget.value) {
     try {
-      const response = await $fetch<{ ok: boolean; text?: string }>(
+      const response = await $fetch<{ ok: boolean; text?: string; revisionId?: number | null }>(
         formattedTextApiPath(editTarget.value),
       )
 
       if (response?.ok === true && typeof response.text === 'string') {
         editSourceText.value = response.text
+        editRevisionId.value = response.revisionId
       }
     } catch {
       // Keep fallback source text if fetch fails.
@@ -98,6 +101,7 @@ function stopEditing() {
   isEditing.value = false
   isLoadingEditor.value = false
   editSourceText.value = null
+  editRevisionId.value = undefined
 }
 
 // Closes the editor and returns focus to the tab that opened it, so
@@ -155,6 +159,7 @@ watch(
           :classes="classes"
           :edit-target="editTarget!"
           :label="label"
+          :revision-id="editRevisionId"
           :source-text="editSourceText ?? sourceText"
           @cancel="closeAndRefocus()"
           @saved="handleSaved"

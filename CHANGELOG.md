@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** inline text and quick settings send the revision they were
+  read from, and Drupal refuses a save from a stale one with 409 (Stir Tools
+  contract 1.59.0). The editor shows Drupal's message and keeps what was
+  typed. The text and presentation POST routes accept an optional
+  `revisionId` (a positive integer or null) and answer with the new one.
 - **Changed:** a nested edit tab drops Full edit, Quick settings and Layout
   settings that a tab around it already offers, so a hero's fields show no
   second pen. Images, quick edit and ordering stay.

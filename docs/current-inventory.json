@@ -953,13 +953,13 @@
     "serverRoutes": 45,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 312,
+    "tests": 314,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
-      "nuxt": 144,
+      "nuxt": 145,
       "scripts": 11,
-      "server": 43,
+      "server": 44,
       "unit": 17,
       "utils": 79
     }
@@ -1030,6 +1030,7 @@
     "tests/nuxt/runtime/EditMedia.nuxt.spec.ts",
     "tests/nuxt/runtime/EditPresentation.nuxt.spec.ts",
     "tests/nuxt/runtime/EditRichTextLink.nuxt.spec.ts",
+    "tests/nuxt/runtime/EditStaleSave.nuxt.spec.ts",
     "tests/nuxt/runtime/EditText.nuxt.spec.ts",
     "tests/nuxt/runtime/EditableDate.nuxt.spec.ts",
     "tests/nuxt/runtime/EditorialFallback.nuxt.spec.ts",
@@ -1151,6 +1152,7 @@
     "tests/server/drupalCeProxy.spec.ts",
     "tests/server/drupalOneTimeLoginRedirect.spec.ts",
     "tests/server/drupalSessionNoSsr.spec.ts",
+    "tests/server/editorUpstreamError.spec.ts",
     "tests/server/errorReport.spec.ts",
     "tests/server/formattedTextApi.spec.ts",
     "tests/server/globalSeoApi.spec.ts",

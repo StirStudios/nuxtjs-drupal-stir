@@ -7,12 +7,15 @@ import { normalizeEditorHtmlForSave } from '../../utils/normalizeEditorHtmlForSa
 import type { FormattedTextEditTarget } from '#stir/types'
 import { headingTextForEditing, headingTextForSave } from '../../utils/headingText'
 import { formattedTextApiPath } from '#stir/utils/formattedTextEditTarget'
+import { editErrorMessage } from '../../utils/editErrorMessage'
 
 useAdminUiStyles()
 
 const props = defineProps<{
   editTarget: FormattedTextEditTarget
   sourceText: string
+  /** The revision the text was read from; left out, Drupal checks nothing. */
+  revisionId?: number | null
   classes?: string
   label?: string
 }>()
@@ -25,6 +28,7 @@ const emit = defineEmits<{
 const isEditing = ref(true)
 const isSaving = ref(false)
 const saveError = ref('')
+const revisionId = ref(props.revisionId)
 const editPanelRef = ref<HTMLElement | null>(null)
 const { y } = useWindowScroll()
 
@@ -86,12 +90,13 @@ async function saveInline() {
   resetEditMessages()
 
   try {
-    const response = await $fetch<{ ok: boolean; message?: string }>(
+    const response = await $fetch<{ ok: boolean; message?: string; revisionId?: number | null }>(
       formattedTextApiPath(props.editTarget),
       {
         method: 'POST',
         body: {
           text: valueToSave,
+          ...(revisionId.value !== undefined ? { revisionId: revisionId.value } : {}),
         },
       },
     )
@@ -99,12 +104,14 @@ async function saveInline() {
     if (response?.ok !== true) {
       throw new Error(response?.message || 'Save failed.')
     }
+    // The save made a new revision; a later save from this editor sends it.
+    if (response.revisionId !== undefined) revisionId.value = response.revisionId
 
     // Show what the page shows: a heading without its stored level.
     closeEditor('saved', isHeading.value ? plainTextValue.value : valueToSave)
   } catch (error) {
-    saveError.value =
-      error instanceof Error ? error.message : 'Failed to save paragraph text.'
+    // Drupal's words for a stale save; what was typed stays in the editor.
+    saveError.value = editErrorMessage(error, 'Failed to save paragraph text.')
   } finally {
     isSaving.value = false
   }

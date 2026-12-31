@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://stirstudios.dev/contracts/v1/editable-text.schema.json",
   "title": "Stir inline text editing response",
-  "description": "Reading or saving one text field, from /stir-layout-builder/paragraph/{id}/text and /stir-layout-builder/entity/{type}/{id}/{field}/text. Responses are private, no-store.",
+  "description": "Reading or saving one text field, from /stir-layout-builder/paragraph/{id}/text and /stir-layout-builder/entity/{type}/{id}/{field}/text. A POST sends text, format and revisionId. Responses are private, no-store.",
   "oneOf": [
     {
       "type": "object",
@@ -12,6 +12,7 @@
         "entity_type",
         "entity_id",
         "field_name",
+        "revisionId",
         "text",
         "format",
         "editor_mode",
@@ -32,6 +33,13 @@
         "field_name": {
           "type": "string",
           "minLength": 1
+        },
+        "revisionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Send it back when saving; null for content without revisions."
         },
         "paragraph_id": {
           "type": "integer",

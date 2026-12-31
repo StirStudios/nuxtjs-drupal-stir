@@ -8,6 +8,7 @@ import type {
   ParagraphPresentationResponse,
 } from '#stir/types'
 import { usePageRefresh } from '#stir/composables/usePageRefresh'
+import { editErrorMessage } from '../../utils/editErrorMessage'
 import {
   areParagraphLayoutMappingsValid,
   createParagraphLayoutMappings,
@@ -25,6 +26,8 @@ const loading = ref(false)
 const saving = ref(false)
 const saved = refAutoReset(false, 3000)
 const error = ref('')
+// The revision the settings were read from, sent back so Drupal refuses a stale save.
+const revisionId = ref<number | null | undefined>(undefined)
 const fields = ref<ParagraphPresentationField[]>([])
 const layout = ref<ParagraphLayoutContract | null>(null)
 const selectedLayout = ref('')
@@ -117,6 +120,7 @@ async function refreshPageAfterSave(): Promise<void> {
 function acceptResponse(response: ParagraphPresentationResponse): void {
   fields.value = response.fields
   layout.value = response.layout
+  revisionId.value = response.revisionId
   selectedLayout.value = response.layout?.current ?? ''
   resetLayoutMappings()
   savedValues.value = Object.fromEntries(
@@ -176,6 +180,7 @@ async function save(): Promise<void> {
         body: {
           values: changedValues.value,
           ...(pendingLayout ? { layout: pendingLayout } : {}),
+          ...(revisionId.value !== undefined ? { revisionId: revisionId.value } : {}),
         },
       },
     )
@@ -189,8 +194,8 @@ async function save(): Promise<void> {
     })
     saved.value = true
   } catch (cause) {
-    error.value =
-      cause instanceof Error ? cause.message : 'Unable to save quick settings.'
+    // Drupal's words for a stale save; the choices made stay as they are.
+    error.value = editErrorMessage(cause, 'Unable to save quick settings.')
   } finally {
     saving.value = false
   }
