@@ -27,7 +27,8 @@ untouched do not need one.
   an editing panel, such as Change image.
 - **Added:** a hero that shows the page's title (its own header is empty)
   edits that title from Quick edit, when Drupal sends `titleEdit` for the
-  hero (Stir Tools). Without it, Quick edit still edits the hero's header.
+  hero (Stir Tools contract 1.60.0). Without it, Quick edit still edits the
+  hero's header.
 - **Changed:** the browser now keeps each edit tab and its outline on their
   block (CSS anchor positioning) instead of script measuring the block on
   every scroll, resize and animation. Tabs no longer drift when a parent

@@ -14,7 +14,7 @@ const EditableRichText = defineComponent({
   }, slots.default?.()),
 })
 
-const titleEdit = { entityType: 'node', entityId: 21, fieldName: 'title', editorMode: 'line' }
+const titleEdit = { entityType: 'node', entityId: 21, fieldName: 'title', editorMode: 'plain' }
 const mount = (subtitle: string) => mountSuspended(HeroContent, {
   props: { id: 218, pageTitle: 'Podcast', subtitle, titleEdit },
   global: { stubs: { EditableRichText, ContentEyebrow: true } },
