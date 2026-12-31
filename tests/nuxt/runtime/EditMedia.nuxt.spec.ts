@@ -27,6 +27,8 @@ interface PanelVm {
   dirty: boolean
   error: string
   missingAlt: MediaLibraryItem | undefined
+  select: (item: MediaLibraryItem) => Promise<void>
+  selected: MediaLibraryItem | undefined
 }
 
 let field = 0
@@ -121,6 +123,19 @@ describe('Media edit panel', () => {
     vm.pick(image(3), false)
 
     expect(vm.items.map(item => item.mid)).toEqual([1, 2])
+  })
+
+  it('edits the alt text of the image picked in the grid, first the one Save waits on', async () => {
+    const { vm } = await mountPanel(-1, [image(1), image(2)])
+
+    expect(vm.selected?.mid).toBe(1)
+    vm.pick(image(3, ''), false)
+    expect(vm.selected?.mid).toBe(3)
+
+    await vm.select(vm.items[1]!)
+    expect(vm.selected?.mid).toBe(2)
+    vm.remove(2)
+    expect(vm.selected?.mid).toBe(3)
   })
 
   it('asks for alt text on an added image but not on an old one without it', async () => {

@@ -13,6 +13,15 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** the image editor shows a field's images as a grid of tiles,
+  like the media library, instead of one row per image. Tiles are dragged
+  into order or moved with their arrow buttons, and each has a remove button
+  and a link to the media item's Drupal edit form, opening in a new tab. Alt
+  text is edited for one image at a time in the window's footer: the tile
+  clicked or the image just picked, starting with the first that still needs
+  it. `EditSortableItem` takes a `tile` prop for this layout, and the library
+  and the grid share the new `EditMediaTile`.
+
 - **Changed:** blocks no longer get an outline when hovered or while their
   text is edited; the edit tab on the block's top-right corner, with its
   labels, says which block it edits. Text that can be clicked to edit shows a

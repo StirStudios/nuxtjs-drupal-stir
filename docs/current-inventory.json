@@ -178,6 +178,7 @@
       "layers/editorial/app/components/Edit/LoadingState.vue",
       "layers/editorial/app/components/Edit/Media.vue",
       "layers/editorial/app/components/Edit/MediaLibrary.vue",
+      "layers/editorial/app/components/Edit/MediaTile.vue",
       "layers/editorial/app/components/Edit/Presentation/Fields.vue",
       "layers/editorial/app/components/Edit/Presentation/Layout.vue",
       "layers/editorial/app/components/Edit/Presentation.vue",
@@ -623,6 +624,7 @@
         "layers/editorial/app/components/Edit/LoadingState.vue",
         "layers/editorial/app/components/Edit/Media.vue",
         "layers/editorial/app/components/Edit/MediaLibrary.vue",
+        "layers/editorial/app/components/Edit/MediaTile.vue",
         "layers/editorial/app/components/Edit/Presentation/Fields.vue",
         "layers/editorial/app/components/Edit/Presentation/Layout.vue",
         "layers/editorial/app/components/Edit/Presentation.vue",
@@ -946,7 +948,7 @@
     "removalPolicy": "Search all validation consumers, document a replacement, deprecate for at least one compatible release, and remove only in a major release."
   },
   "counts": {
-    "components": 161,
+    "components": 162,
     "composables": 85,
     "utils": 90,
     "plugins": 11,
