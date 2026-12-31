@@ -31,8 +31,9 @@ const items = ref<ChosenItem[]>([])
 const saved = ref('')
 const revisionId = ref<number | null>(null)
 const modalUi = {
-  content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-2xl`,
-  body: 'space-y-5',
+  content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-2xl lg:max-w-4xl`,
+  // Header and footer stay on screen; only the library grid scrolls.
+  body: 'flex min-h-0 flex-col gap-4 overflow-hidden',
   footer: 'justify-end gap-2',
 }
 
@@ -130,7 +131,6 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
       <UModal
         :description="single ? 'Upload an image or choose one from the library.' : 'Upload images or choose them from the library.'"
         :open="open"
-        scrollable
         :title="single ? 'Change image' : 'Change images'"
         :ui="modalUi"
         @update:open="handleOpen"
@@ -140,21 +140,22 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
           </div>
 
-          <section v-else aria-labelledby="media-edit-chosen" class="space-y-2">
-            <h3 id="media-edit-chosen" class="text-sm font-semibold text-highlighted">On the page</h3>
+          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[25dvh] shrink-0 space-y-2 overflow-y-auto p-1">
+            <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
             <ol class="space-y-2">
-              <li v-for="item in items" :key="item.mid" class="flex items-start gap-3">
-                <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-sm object-cover" :src="item.thumb">
-                <span v-else class="bg-elevated flex size-16 shrink-0 items-center justify-center rounded-sm">
+              <li v-for="item in items" :key="item.mid" class="flex items-center gap-3">
+                <img v-if="item.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" :src="item.thumb">
+                <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center rounded-md">
                   <UIcon class="text-muted size-6" name="i-lucide-file" />
                 </span>
                 <p v-if="!isImage(item)" class="flex-1 self-center truncate text-sm">{{ item.name }}</p>
                 <UFormField
                   v-else
                   class="flex-1"
-                  :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : 'Changes this image\'s alt text everywhere it is used.'"
-                  :label="`Alt text for ${item.name}`"
+                  :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : 'Used everywhere this image appears.'"
+                  :hint="item.name"
+                  label="Alt text"
                   :required="bundle.altRequired && sendsAlt(item)"
                 >
                   <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
@@ -162,7 +163,6 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
                 <UButton
                   v-if="!single"
                   :aria-label="`Remove ${item.name}`"
-                  class="mt-6"
                   color="neutral"
                   icon="i-lucide-x"
                   variant="ghost"

@@ -56,11 +56,14 @@
    * Modals are teleported beside the app root, where downstream element rules
    * would otherwise restyle their headings and controls.
    */
+/* Above the admin dock (z-60), so it never covers a modal's footer. */
 .admin-ui-modal-overlay {
+  z-index: 70;
   background-color: rgb(9 9 11 / 75%);
 }
 
 .admin-ui-modal {
+  z-index: 70;
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.25rem;

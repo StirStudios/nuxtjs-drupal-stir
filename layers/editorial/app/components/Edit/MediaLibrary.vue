@@ -111,14 +111,20 @@ defineExpose({ duplicate, error, items, pick, upload })
 
 <template>
   <div
-    class="space-y-3"
+    class="flex min-h-0 flex-1 flex-col gap-3"
     @dragover.prevent
     @drop.prevent="onFiles($event.dataTransfer?.files)"
   >
-    <div class="flex flex-wrap items-end gap-2">
-      <UFormField class="min-w-48 flex-1" label="Search the media library">
-        <UInput v-model="query" class="w-full" icon="i-lucide-search" placeholder="Image name" type="search" />
-      </UFormField>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
+    <div class="flex flex-wrap items-center gap-2">
+      <UInput
+        v-model="query"
+        aria-label="Search the media library"
+        class="min-w-48 flex-1"
+        icon="i-lucide-search"
+        placeholder="Search the library"
+        type="search"
+      />
       <UButton
         color="neutral"
         :disabled="full"
@@ -139,7 +145,7 @@ defineExpose({ duplicate, error, items, pick, upload })
       >
     </div>
     <p class="text-muted text-xs">
-      {{ bundle.extensions.split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }}</template>. You can also drop files here.
+      {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes"> up to {{ formatMediaBytes(bundle.maxBytes) }}</template>. Or drop files anywhere here.
     </p>
 
     <UAlert
@@ -152,7 +158,8 @@ defineExpose({ duplicate, error, items, pick, upload })
     />
     <UAlert v-if="error" color="error" :description="error" icon="i-lucide-circle-alert" />
 
-    <ul aria-label="Media library" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <div class="min-h-32 flex-1 space-y-3 overflow-y-auto p-1">
+    <ul aria-label="Media library" class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
       <li v-for="name in uploading" :key="`uploading-${name}`">
         <div class="bg-elevated flex aspect-square flex-col items-center justify-center gap-1 rounded-md p-2 text-center">
           <UIcon class="size-5 animate-spin" name="i-lucide-loader-circle" />
@@ -162,28 +169,32 @@ defineExpose({ duplicate, error, items, pick, upload })
       <li v-for="item in items" :key="item.mid">
         <button
           :aria-pressed="chosen.includes(item.mid)"
-          :class="[
-            'group relative flex aspect-square items-center justify-center bg-elevated w-full overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-default focus-visible:outline-none focus-visible:ring-primary',
-            chosen.includes(item.mid) ? 'ring-primary' : 'ring-transparent',
-          ]"
+          class="group block w-full text-start focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="full && !chosen.includes(item.mid)"
           type="button"
           @click="pick(item)"
         >
-          <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" loading="lazy" :src="item.thumb">
-          <UIcon v-else class="text-muted size-8" name="i-lucide-file" />
-          <span class="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-0.5 text-start text-xs text-white">{{ item.name }}</span>
-          <UIcon
-            v-if="chosen.includes(item.mid)"
-            class="text-primary absolute end-1 top-1 size-5 rounded-full bg-white"
-            name="i-lucide-circle-check"
-          />
+          <span
+            :class="[
+              'bg-elevated relative flex aspect-square items-center justify-center overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-default transition group-hover:ring-accented group-focus-visible:ring-primary',
+              chosen.includes(item.mid) ? 'ring-primary' : 'ring-transparent',
+            ]"
+          >
+            <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" loading="lazy" :src="item.thumb">
+            <UIcon v-else class="text-muted size-8" name="i-lucide-file" />
+            <UIcon
+              v-if="chosen.includes(item.mid)"
+              class="bg-primary text-inverted absolute end-1.5 top-1.5 size-5 rounded-full"
+              name="i-lucide-check"
+            />
+          </span>
+          <span class="text-muted mt-1.5 block truncate text-xs" :title="item.name">{{ item.name }}</span>
         </button>
       </li>
     </ul>
 
     <p v-if="!loading && !items.length && !error" class="text-muted text-sm">No media matches.</p>
-    <div v-if="loading" aria-label="Loading the media library" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <div v-if="loading" aria-label="Loading the media library" class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
       <USkeleton v-for="index in 4" :key="index" class="aspect-square w-full" />
     </div>
     <UButton
@@ -194,6 +205,7 @@ defineExpose({ duplicate, error, items, pick, upload })
       variant="ghost"
       @click="load(next)"
     />
+    </div>
     <p aria-live="polite" class="sr-only">{{ announcement }}</p>
   </div>
 </template>
