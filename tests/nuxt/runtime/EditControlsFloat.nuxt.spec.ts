@@ -36,4 +36,22 @@ describe('floating edit controls', () => {
 
     wrapper.unmount()
   })
+
+  it('edits blocks inside a drawer like any other', async () => {
+    const Drawer = defineComponent({
+      setup: () => () => h('div', { role: 'dialog' }, [h(Block)]),
+    })
+    const wrapper = await mountSuspended(Drawer, {
+      attachTo: document.body,
+      global: { stubs: { UTooltip: { template: '<slot />' } } },
+    })
+    const block = document.getElementById('block')!
+
+    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    expect(block.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(true)
+
+    wrapper.unmount()
+  })
 })

@@ -190,10 +190,11 @@ const actions = computed<EditAction[]>(() => {
   }
 
   // A card in a View the user may reorder: the order belongs to the list,
-  // but each card's tab is where an editor looks for it.
+  // but each card's tab is where an editor looks for it. Only the card's own
+  // tab offers it, not text edited inside the card or its drawer.
   const orderParagraphId = itemOrderParagraphId?.value ?? null
 
-  if (orderParagraphId !== null && result.length) {
+  if (orderParagraphId !== null && hasLink.value) {
     result.push(createItemOrderAction(orderParagraphId))
   }
 
