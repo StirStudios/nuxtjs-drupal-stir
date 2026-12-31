@@ -7,6 +7,7 @@ import {
   presentationEditTargetsKey,
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
+import { focusWhenReady } from '../../utils/editActionFocus'
 import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
 import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
@@ -264,11 +265,24 @@ function focusControls(): void {
   shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
 }
 
-// Names this text's tab across a re-render, so focus can find the new one
-// after a save replaces the block (see focusEditControls).
+// Names this tab across a re-render: a save's refresh can replace the block,
+// and focus then goes to the new block's tab, as dates and links do.
 const editKey = computed(() => props.id ? `${props.id}:${props.quickEditLabel ?? ''}` : undefined)
 
-defineExpose({ focusControls, editKey })
+/** Returns focus to this tab, or to its replacement once a refresh redraws it. */
+function refocusAfterSave(): Promise<void> {
+  const key = editKey.value
+
+  if (!key) {
+    focusControls()
+
+    return Promise.resolve()
+  }
+
+  return focusWhenReady(`[data-stir-edit="${CSS.escape(key)}"] > [data-admin-ui-controls] button`)
+}
+
+defineExpose({ focusControls, refocusAfterSave })
 </script>
 
 <template>

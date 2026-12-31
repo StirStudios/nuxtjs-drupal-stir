@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { UApp } from '#components'
 import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 
@@ -45,5 +45,24 @@ describe('click to edit text', () => {
 
     expect((await quickButton(true))?.classes()).toEqual(expect.arrayContaining(['sr-only', 'focus-visible:not-sr-only']))
     expect((await quickButton(false))?.classes() ?? []).not.toContain('sr-only')
+  })
+
+  it('returns focus after a save to the tab, even one a refresh has replaced', async () => {
+    const tab = (key: number) => h(EditLink, { key, id: 7, controlsPlacement: 'isolated', clickToEdit: true, showQuickEdit: true, quickEditLabel: 'Edit heading' }, { default: () => h('p', 'Some text') })
+    const version = ref(1)
+    const old = ref<{ refocusAfterSave: () => Promise<void> } | null>(null)
+    const wrapper = await mountSuspended(defineComponent({
+      render: () => h(UApp, null, {
+        default: () => version.value === 1 ? h(EditLink, { ref: old, key: 1, id: 7, controlsPlacement: 'isolated', clickToEdit: true, showQuickEdit: true, quickEditLabel: 'Edit heading' }, { default: () => h('p', 'Some text') }) : tab(2),
+      }),
+    }), { attachTo: document.body })
+    const refocus = old.value!.refocusAfterSave
+
+    version.value = 2
+    await refocus()
+
+    expect(document.activeElement?.closest('[data-stir-edit="7:Edit heading"]')).toBeTruthy()
+    expect(document.activeElement?.querySelector('.i-lucide\\:zap')).toBeTruthy()
+    wrapper.unmount()
   })
 })
