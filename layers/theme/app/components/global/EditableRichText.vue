@@ -2,13 +2,20 @@
 import { useRevealMotionConfig } from '#stir/composables/useRevealMotionConfig'
 import { useRevealMotionScope } from '#stir/composables/useRevealMotionScope'
 import { useOptimizedDrupalHtml } from '#stir/composables/useOptimizedDrupalHtml'
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import type { EditableRichTextProps } from '#stir/types'
 import {
+  editableTextScopeKey,
   formattedTextApiPath,
   normalizeFormattedTextEditTarget,
 } from '#stir/utils/formattedTextEditTarget'
 
 const props = defineProps<EditableRichTextProps>()
+const emit = defineEmits<{
+  saved: [value: string]
+}>()
+
+provide(editableTextScopeKey, true)
 
 const attrs = useAttrs()
 const { canEditInline } = usePageContext()
@@ -29,6 +36,8 @@ const editTarget = computed(() => {
   }
 })
 const editSourceText = ref<string | null>(null)
+// The revision the text was read from, sent back so Drupal refuses a stale save.
+const editRevisionId = ref<number | null | undefined>(undefined)
 const renderedText = ref(props.text ?? '')
 
 const sourceText = computed(() => {
@@ -68,12 +77,13 @@ async function startEditing() {
 
   if (canInlineEdit.value && editTarget.value) {
     try {
-      const response = await $fetch<{ ok: boolean; text?: string }>(
+      const response = await $fetch<{ ok: boolean; text?: string; revisionId?: number | null }>(
         formattedTextApiPath(editTarget.value),
       )
 
       if (response?.ok === true && typeof response.text === 'string') {
         editSourceText.value = response.text
+        editRevisionId.value = response.revisionId
       }
     } catch {
       // Keep fallback source text if fetch fails.
@@ -84,22 +94,41 @@ async function startEditing() {
   isLoadingEditor.value = false
 }
 
+const refreshPage = usePageRefresh()
+const shell = useTemplateRef<{ focusControls?: () => void, refocusAfterSave?: () => Promise<void> }>('shell')
+
 function stopEditing() {
   isEditing.value = false
   isLoadingEditor.value = false
   editSourceText.value = null
+  editRevisionId.value = undefined
+}
+
+// Closes the editor and returns focus to the tab that opened it, so
+// keyboard work carries on there, whether the edit was saved or cancelled.
+async function closeAndRefocus(refocus = shell.value?.refocusAfterSave) {
+  stopEditing()
+  await (refocus?.() ?? nextTick().then(() => shell.value?.focusControls?.()))
 }
 
 async function handleSaved(value: string) {
+  // Taken before the refresh, which may replace this block and its tab.
+  const refocus = shell.value?.refocusAfterSave
+
   renderedText.value = value
+  emit('saved', value)
   isLoadingEditor.value = true
 
   try {
-    await refreshNuxtData()
+    // The page route's refresh also follows a redirect: a new title can
+    // give the page a new URL.
+    await refreshPage()
   } finally {
-    stopEditing()
+    await closeAndRefocus(refocus)
   }
 }
+
+defineExpose({ startEditing })
 
 watch(
   () => props.text,
@@ -112,9 +141,12 @@ watch(
 <template>
   <EditLink
     :id="id"
+    ref="shell"
+    :click-to-edit="canInlineEdit && !isEditing && !isLoadingEditor"
     controls-placement="isolated"
     :link="editLink"
     :parent-uuid="parentUuid"
+    :quick-edit-label="label ? `Edit ${label}` : undefined"
     :show-quick-edit="
       canInlineEdit && isEditing === false && isLoadingEditor === false
     "
@@ -126,8 +158,10 @@ watch(
         <LazyEditText
           :classes="classes"
           :edit-target="editTarget!"
+          :label="label"
+          :revision-id="editRevisionId"
           :source-text="editSourceText ?? sourceText"
-          @cancel="stopEditing"
+          @cancel="closeAndRefocus()"
           @saved="handleSaved"
         />
 

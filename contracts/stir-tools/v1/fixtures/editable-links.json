@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "revisionId": 99,
+  "cardinality": 1,
+  "required": false,
+  "titleMode": "optional",
+  "linkType": "both",
+  "items": [
+    {
+      "uri": "entity:node/12",
+      "title": "Read more",
+      "label": "About us"
+    }
+  ]
+}

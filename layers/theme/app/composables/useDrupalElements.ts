@@ -71,15 +71,22 @@ export function useDrupalElements() {
 
   type Rendered = VNode | null | Rendered[]
 
-  function renderCustomElementsToVNodes(content: DrupalElementContent, inBoundary = false): Rendered {
+  function renderCustomElementsToVNodes(
+    content: DrupalElementContent,
+    inBoundary = false,
+    editTarget?: unknown,
+    inTeaser = false,
+  ): Rendered {
     if (content == null) return null
     if (typeof content === 'string') {
       const markup = resolveCustomElement('drupal-markup')
 
-      return markup ? h(markup, { content }) : h('div', content)
+      if (!markup) return h('div', content)
+
+      return h(markup, editTarget ? { content, editTarget } : { content })
     }
     if (Array.isArray(content)) {
-      return content.map(item => renderCustomElementsToVNodes(item, inBoundary))
+      return content.map(item => renderCustomElementsToVNodes(item, inBoundary, editTarget, inTeaser))
     }
     if (!content.element) return null
 
@@ -96,8 +103,17 @@ export function useDrupalElements() {
     }
     // Drupal sends an empty PHP array as [] instead of {}.
     const props = Array.isArray(content.props) ? {} : (content.props ?? {})
-    const slots = Object.fromEntries(Object.entries(content.slots ?? {}).map(([name, slot]) =>
-      [name, () => renderCustomElementsToVNodes(slot, inBoundary)]))
+    // Stir Tools sends `<slot>Edit` beside a text field only to people who may
+    // edit it; the slot's markup then edits in place. Card text stays a link.
+    const teaser = inTeaser || props.type === 'teaser'
+    const slots = Object.fromEntries(Object.entries(content.slots ?? {}).map(([name, slot]) => {
+      // One piece of text: Drupal sends it bare or as a one-item list.
+      const text = typeof slot === 'string'
+        || (Array.isArray(slot) && slot.length === 1 && typeof slot[0] === 'string')
+      const target = !teaser && text ? props[`${name}Edit`] : undefined
+
+      return [name, () => renderCustomElementsToVNodes(slot, inBoundary, target, teaser)]
+    }))
 
     return h(component, props, slots)
   }

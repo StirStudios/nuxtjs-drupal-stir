@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import { resolveSpacingClasses } from '#stir/utils/spacingClasses'
 import type { DrupalViewControlsSlotProps, DrupalViewProps } from '#stir/types'
 import { useRevealMotionConfig } from '#stir/composables/useRevealMotionConfig'
@@ -42,6 +43,9 @@ const viewRoot = useTemplateRef<HTMLElement>('viewRoot')
 const inheritedQueryNamespace = inject(drupalViewQueryNamespaceKey, undefined)
 const parentImageSlot = inject(imageSlotKey, undefined)
 const themeContainer = useAppConfig().stirTheme.media.image.container
+
+// The View gets its own Reorder tab; each card's tab inside it offers it too.
+const { itemOrderActions } = useItemOrder(() => props.itemOrder, () => props.paragraphId)
 
 provide(imageSlotKey, computed(() => wrapGridSlot(parentImageSlot?.value, themeContainer, {
   container: props.container,
@@ -174,9 +178,14 @@ provide(drupalViewRowRevealKey, {
   register: () => { rowRevealCount += 1 },
 })
 
+// Slots may only be called while rendering, so the render records whether the
+// grid had rows and the dev check reads that afterwards.
+let gridHadRows = false
+const gridHasRows = () => (gridHadRows = Boolean(vueSlots.grid) && hasRows())
+
 if (import.meta.dev) {
   onMounted(() => {
-    if (vueSlots.grid && hasRows() && 'whileInView' in getRowMotionProps(0) && !rowRevealCount) {
+    if (gridHadRows && 'whileInView' in getRowMotionProps(0) && !rowRevealCount) {
       console.warn('[stir] This View\'s #grid slot renders no DrupalViewRowReveal, so its rows do not reveal with the page animation.')
     }
   })
@@ -262,7 +271,7 @@ if (import.meta.dev) {
   </WrapGrid>
 
     <slot
-    v-else-if="hasRows() && vueSlots.grid"
+    v-else-if="gridHasRows()"
     :get-row-motion-props="getRowMotionProps"
     :handle-view-click="handleViewClick"
     name="grid"
@@ -344,5 +353,6 @@ if (import.meta.dev) {
       :total-pages="effectivePager.totalPages"
       @update:current="onPageChange"
     />
+    <LazyEditControls v-if="itemOrderActions.length" :actions="itemOrderActions" />
   </section>
 </template>

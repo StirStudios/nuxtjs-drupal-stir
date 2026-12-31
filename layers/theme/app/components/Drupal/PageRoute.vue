@@ -7,6 +7,7 @@ import {
 } from '../../utils/layoutEditLinks'
 import { readStirDrupalMaintenanceMessage } from '../../../../foundation/shared/utils/drupalMaintenance'
 import { drupalPageKey } from '../../utils/drupalPage'
+import { appContextKey } from '#stir/composables/useAppContext'
 import { pageRefreshKey } from '../../utils/pageRefresh'
 import { resolveBooleanProp } from '#stir/utils/nuxtUiProps'
 import { pageFetchOptions, withoutLegacyDrupalViewPage } from '../../utils/pageRequest'
@@ -66,10 +67,25 @@ const renderablePageContent = computed(() =>
   page.value?.content,
 )
 
+const payloadData = useNuxtApp().payload.data
+
 provide(
   pageRefreshKey,
   async () => {
-    if (pageDataKey) await refreshNuxtData(pageDataKey)
+    // Region blocks and the footer menu come from app context, not the page,
+    // so an edit saved in a block shows too.
+    await refreshNuxtData([...(pageDataKey ? [pageDataKey] : []), appContextKey(route.path)])
+
+    // A save can move the page: a new title makes a new URL alias, and the
+    // old path then answers with a redirect. Follow it in place.
+    const redirect = pageDataKey
+      ? (payloadData[pageDataKey] as { redirect?: { url?: string, external?: boolean } } | undefined)?.redirect
+      : undefined
+
+    if (redirect?.url) {
+      await navigateTo(redirect.url, { external: redirect.external, replace: true })
+      return
+    }
     pageRenderRevision.value += 1
   },
 )

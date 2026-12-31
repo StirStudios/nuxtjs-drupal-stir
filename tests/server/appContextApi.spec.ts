@@ -59,6 +59,15 @@ describe('appContextApi', () => {
     })
     expect(parsed.footer_menu).toEqual([{ title: 'Privacy', url: '/privacy' }])
     expect(parsed.site_info.name).toBe('Fixture site')
+    // Editors' menu links survive the parser, so the menus show their tabs.
+    expect(parsed.menu_edit_links).toEqual(fixture.menu_edit_links)
+  })
+
+  it('leaves out menu links that are missing or not links', () => {
+    const base = { blocks: [], footer_menu: [], site_info: { name: 'S', mail: 'a@example.com', slogan: '' } }
+
+    expect(parseAppContextResponse(base)).not.toHaveProperty('menu_edit_links')
+    expect(parseAppContextResponse({ ...base, menu_edit_links: { main: 3, footer: '' } })).not.toHaveProperty('menu_edit_links')
   })
 
   it('normalizes Drupal empty-array blocks to an empty region map', () => {

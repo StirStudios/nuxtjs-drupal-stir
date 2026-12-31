@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.48.0",
+  "contractVersion": "1.59.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -244,12 +244,47 @@
     "layout.editing.target": {
       "capability": "layout.editing",
       "schema": "schemas/editable-text-target.schema.json",
-      "fixtures": ["fixtures/editable-text-target.json"]
+      "fixtures": ["fixtures/editable-text-target.json", "fixtures/editable-heading-target.json"]
     },
     "layout.editing.text": {
       "capability": "layout.editing",
       "schema": "schemas/editable-text.schema.json",
       "fixtures": ["fixtures/editable-text-paragraph.json", "fixtures/editable-text-error.json"]
+    },
+    "layout.editing.media.target": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-media-target.schema.json",
+      "fixtures": ["fixtures/editable-media-target.json"]
+    },
+    "layout.editing.media": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-media.schema.json",
+      "fixtures": ["fixtures/editable-media-field.json", "fixtures/editable-media-upload.json", "fixtures/editable-media-duplicate.json", "fixtures/editable-media-library.json"]
+    },
+    "layout.editing.date.target": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-date-target.schema.json",
+      "fixtures": ["fixtures/editable-date-target.json"]
+    },
+    "layout.editing.dates": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-dates.schema.json",
+      "fixtures": ["fixtures/editable-dates.json"]
+    },
+    "layout.editing.link.search": {
+      "capability": "layout.editing",
+      "schema": "schemas/link-search.schema.json",
+      "fixtures": ["fixtures/link-search.json"]
+    },
+    "layout.editing.link.target": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-link-target.schema.json",
+      "fixtures": ["fixtures/editable-link-target.json"]
+    },
+    "layout.editing.links": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-links.schema.json",
+      "fixtures": ["fixtures/editable-links.json"]
     },
     "layout.editing.presentation": {
       "capability": "layout.editing",

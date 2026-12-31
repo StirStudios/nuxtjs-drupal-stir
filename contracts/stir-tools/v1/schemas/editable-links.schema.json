@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-links.schema.json",
+  "title": "Stir inline link editing response",
+  "description": "Reading or replacing the links in a field, from /stir-layout-builder/entity/{type}/{id}/{field}/link. A POST sends revisionId and items with uri and title. Responses are private, no-store.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "revisionId",
+        "cardinality",
+        "required",
+        "titleMode",
+        "linkType",
+        "items"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "revisionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Send it back when saving; null for content without revisions."
+        },
+        "cardinality": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "titleMode": {
+          "enum": [
+            "disabled",
+            "optional",
+            "required"
+          ],
+          "description": "Whether a link has its own text."
+        },
+        "linkType": {
+          "enum": [
+            "internal",
+            "external",
+            "both"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uri",
+              "title",
+              "label"
+            ],
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What Drupal stores. Send it back as it is unless the address was changed."
+              },
+              "title": {
+                "type": "string",
+                "description": "The link's own text; empty when it has none."
+              },
+              "label": {
+                "type": "string",
+                "description": "The address as an editor should see it: a page title or a path."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "message"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

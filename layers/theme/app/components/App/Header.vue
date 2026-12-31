@@ -260,6 +260,7 @@ const toggleIconClass = computed(() =>
 )
 
 const { data: mainMenu } = await useMenu('main')
+const { data: mainMenuEditLink } = useMenuEditLink('main')
 const splitLogoMarker = computed(() => headerConfigString(theme.navigation?.logoMenuMarker))
 const splitDesktopNavClasses = computed(() =>
   headerClassName(theme.navigation.splitLogo?.desktopNav) || desktop.showFlex,
@@ -405,6 +406,8 @@ watch(menuOpen, (val) => {
     aria-label="Site header"
     :class="headerClasses"
     data-slot="root"
+    :data-stir-edit-below="mainMenuEditLink ? '' : undefined"
+    data-stir-site-header
   >
     <UContainer
       :class="headerContainerClasses"
@@ -518,6 +521,9 @@ watch(menuOpen, (val) => {
         <ReuseMenuToggle v-if="!isCenteredToggleLayout && menuToggleSide === 'right'" />
       </div>
     </UContainer>
+    <!-- After the bar itself, so the tab marks the whole header and shows at
+         every width, whichever slots a layout uses. -->
+    <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
   </header>
 
   <LazyUSlideover

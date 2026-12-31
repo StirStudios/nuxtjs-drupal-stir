@@ -1,0 +1,22 @@
+/* A social platform's icon before links to it in rich text (markSocialLinks).
+   Drawn with a mask so it takes the link's colour. */
+.stir-social-link::before {
+  content: '';
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: 0.3em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  mask: var(--stir-social-icon) center / contain no-repeat;
+}
+
+.stir-social-link-facebook { --stir-social-icon: url('../icons/facebook.svg'); }
+.stir-social-link-imdb { --stir-social-icon: url('../icons/imdb.svg'); }
+.stir-social-link-instagram { --stir-social-icon: url('../icons/instagram.svg'); }
+.stir-social-link-linkedin { --stir-social-icon: url('../icons/linkedin.svg'); }
+.stir-social-link-pinterest { --stir-social-icon: url('../icons/pinterest.svg'); }
+.stir-social-link-tiktok { --stir-social-icon: url('../icons/tiktok.svg'); }
+.stir-social-link-vimeo { --stir-social-icon: url('../icons/vimeo.svg'); }
+.stir-social-link-x { --stir-social-icon: url('../icons/x.svg'); }
+.stir-social-link-youtube { --stir-social-icon: url('../icons/youtube.svg'); }

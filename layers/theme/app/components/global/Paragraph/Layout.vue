@@ -33,6 +33,7 @@ const props = defineProps<{
   label?: string
   header?: string
   headerTag?: string
+  headerEdit?: unknown
 
   width?: string
   spacingTop?: string
@@ -163,7 +164,7 @@ provide(imageSlotKey, computed(() => imageSlotFor()))
         class="col-span-full"
         :motion-props="headerMotionProps"
       >
-        {{ props.header }}
+        <EditableText :edit-target="headerEdit" label="heading" :value="props.header" />
       </RevealMotionElement>
 
       <slot v-if="hasGridItems" name="items" />

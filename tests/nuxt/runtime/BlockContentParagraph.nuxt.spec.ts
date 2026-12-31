@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import BlockContentParagraph from '../../../layers/theme/app/components/global/BlockContentParagraph.vue'
+import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
+import DrupalMarkup from '../../../layers/theme/app/components/global/drupal-markup.vue'
 
 describe('BlockContentParagraph (Nuxt runtime)', () => {
   it('renders every exposed block-content field in producer order', async () => {
@@ -32,5 +34,23 @@ describe('BlockContentParagraph (Nuxt runtime)', () => {
     expect(wrapper.text().match(/Reusable promotion/g)).toHaveLength(1)
     expect(wrapper.text().match(/Direct block body/g)).toHaveLength(1)
     expect(wrapper.text().match(/Composed block content/g)).toHaveLength(1)
+  })
+
+  it('gives a block sent as paragraphs the edit tab Drupal sends', async () => {
+    const wrapper = await mountSuspended(BlockContentParagraph, { props: { id: 3, editLink: '/block/3?destination=/' }, shallow: true })
+
+    expect(wrapper.findComponent(EditLink).props('link')).toBe('/block/3?destination=/')
+  })
+
+  it('gives a block sent as finished HTML the edit tab Drupal sends', async () => {
+    const wrapper = await mountSuspended(DrupalMarkup, { props: { content: '<p>Contact</p>', editLink: '/block/3?destination=/' }, shallow: true })
+
+    expect(wrapper.findComponent(EditLink).props('link')).toBe('/block/3?destination=/')
+  })
+
+  it('shows visitors no tab', async () => {
+    const wrapper = await mountSuspended(DrupalMarkup, { props: { content: '<p>Contact</p>' }, shallow: true })
+
+    expect(wrapper.findComponent(EditLink).exists()).toBe(false)
   })
 })

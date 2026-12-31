@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { EditAction } from '#stir/types'
+import type { ComputedRef } from 'vue'
+import type { EditAction, MediaEditTarget } from '#stir/types'
 import {
   buildLayoutEditLinkIndex,
   buildPresentationEditTargetIndex,
@@ -7,6 +8,9 @@ import {
   presentationEditTargetsKey,
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
+import { focusWhenReady } from '../../utils/editActionFocus'
+import { createItemOrderAction, drupalViewItemOrderKey, editActionButtonClass } from '#stir/utils/drupalViewContext'
+import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -19,10 +23,17 @@ const props = defineProps<{
   link?: string
   layoutLink?: string
   showQuickEdit?: boolean
+  /** With isolated controls: a click on the content itself starts the quick edit. */
+  clickToEdit?: boolean
   quickEditDisabled?: boolean
   quickEditLabel?: string
   fullEditLabel?: string
   controlsPlacement?: 'sibling' | 'slot' | 'isolated'
+  /**
+   * Drupal's media edit target for this block's images. Left out, the tab
+   * takes the one the renderer provides for this element; null opts out.
+   */
+  mediaEdit?: MediaEditTarget | null
 }>()
 
 const emit = defineEmits<{
@@ -30,12 +41,19 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
+// Only a target for this tab's own element (its paragraph id or edit link).
+const scopedMediaEdit = findElementMediaEdit(getCurrentInstance(), target => mediaEditBelongsTo(target, props.id, props.link))
+// Text editors inside a block (isolated controls) keep to their text.
+const mediaEdit = computed(() => props.mediaEdit !== undefined
+  ? props.mediaEdit
+  : props.controlsPlacement === 'isolated' ? null : scopedMediaEdit)
 const { getPage } = useStirDrupalCe()
 const page = getPage()
 const route = useRoute()
 const requestUrl = useRequestURL()
 const providedLayoutEditLinks = inject(layoutEditLinksKey, null)
 const providedPresentationEditTargets = inject(presentationEditTargetsKey, null)
+const itemOrderParagraphId = inject(drupalViewItemOrderKey, null)
 const fallbackLayoutEditLinks = providedLayoutEditLinks
   ? null
   : computed(() => buildLayoutEditLinkIndex(page.value))
@@ -106,24 +124,65 @@ const presentationParagraphId = computed(() => {
       )?.paragraphId ?? null
     : null
 })
+
+// A tab never repeats what a tab around it already offers: a field inside a
+// hero gets the hero's own edit link, so its pen and settings would open the
+// same form. Each tab passes down what it and its ancestors offer.
+type OfferedEditActions = { full: Set<string>, presentation: Set<number>, layout: Set<string> }
+const offeredAbove = inject<ComputedRef<OfferedEditActions> | null>('stir-offered-edit-actions', null)
+const offersFull = computed(() => hasLink.value && !offeredAbove?.value.full.has(fullEditLink.value))
+const offersPresentation = computed(() => presentationParagraphId.value !== null
+  && !offeredAbove?.value.presentation.has(presentationParagraphId.value))
+const offersLayout = computed(() => hasLayoutSettings.value
+  && !offeredAbove?.value.layout.has(layoutEditLink.value)
+  && !offeredAbove?.value.full.has(layoutEditLink.value))
+
+provide('stir-offered-edit-actions', computed<OfferedEditActions>(() => {
+  const above = offeredAbove?.value
+  const full = new Set(above?.full)
+  const presentation = new Set(above?.presentation)
+  const layout = new Set(above?.layout)
+
+  if (offersFull.value) full.add(fullEditLink.value)
+  if (offersPresentation.value) presentation.add(presentationParagraphId.value!)
+  if (offersLayout.value) layout.add(layoutEditLink.value)
+
+  return { full, presentation, layout }
+}))
+
 const singleActionLabel = computed(() => 'Edit')
-const actionButtonClass =
-  'admin-ui-btn-base admin-ui-btn-neutral admin-ui-btn-soft'
+const actionButtonClass = editActionButtonClass
 
 const actions = computed<EditAction[]>(() => {
   const result: EditAction[] = []
   const hasSingleAction =
       Number(hasQuickEdit.value) +
-      Number(hasLink.value) +
-      Number(presentationParagraphId.value !== null) +
-      Number(hasLayoutSettings.value) ===
+      Number(offersFull.value) +
+      Number(offersPresentation.value) +
+      Number(offersLayout.value) ===
     1
+
+  // Changing the images is the quickest edit, so its tab comes first.
+  if (mediaEdit.value) {
+    const single = mediaFieldLimit(mediaEdit.value) === 1
+
+    result.push({
+      key: 'media',
+      tooltip: single ? 'Change image' : 'Change images',
+      ariaLabel: single ? 'Change this image' : 'Change the images in this block',
+      icon: 'i-lucide-images',
+      variant: 'soft',
+      buttonClass: actionButtonClass,
+      mediaEdit: mediaEdit.value,
+    })
+  }
 
   if (hasQuickEdit.value) {
     const tooltip = hasSingleAction
       ? singleActionLabel.value
       : quickEditLabel.value
-    const ariaLabel = `${tooltip} this section`
+    // A named field ("Edit price") says so; otherwise the section is meant.
+    const ariaLabel = props.quickEditLabel || `${tooltip} this section`
 
     result.push({
       key: 'quick',
@@ -131,16 +190,17 @@ const actions = computed<EditAction[]>(() => {
       ariaLabel,
       icon: 'i-lucide-zap',
       variant: 'soft',
-      buttonClass: actionButtonClass,
+      // Where a click on the content opens the editor, the button is only for
+      // keyboard and screen-reader users: hidden until it has focus.
+      buttonClass: props.clickToEdit ? `${actionButtonClass} sr-only focus-visible:not-sr-only focus-visible:p-2` : actionButtonClass,
       disabled: props.quickEditDisabled === true,
     })
   }
 
-  if (hasLink.value) {
-    const tooltip = hasSingleAction
-      ? singleActionLabel.value
-      : fullEditLabel.value
-    const ariaLabel = `${tooltip} this section`
+  if (offersFull.value) {
+    // A named target ("Edit menu") keeps its name, alone or not.
+    const tooltip = props.fullEditLabel || (hasSingleAction ? singleActionLabel.value : fullEditLabel.value)
+    const ariaLabel = props.fullEditLabel || `${tooltip} this section`
 
     result.push({
       key: 'full',
@@ -154,7 +214,7 @@ const actions = computed<EditAction[]>(() => {
     })
   }
 
-  if (presentationParagraphId.value !== null) {
+  if (offersPresentation.value) {
     const tooltip = hasSingleAction ? singleActionLabel.value : 'Quick settings'
     const ariaLabel = `${tooltip} for this section`
 
@@ -165,12 +225,12 @@ const actions = computed<EditAction[]>(() => {
       icon: 'i-lucide-layout-template',
       variant: 'soft',
       buttonClass: actionButtonClass,
-      paragraphId: presentationParagraphId.value,
+      paragraphId: presentationParagraphId.value!,
       fullEditLink: fullEditLink.value,
     })
   }
 
-  if (hasLayoutSettings.value) {
+  if (offersLayout.value) {
     const tooltip = hasSingleAction
       ? singleActionLabel.value
       : layoutEditLabel.value
@@ -185,6 +245,14 @@ const actions = computed<EditAction[]>(() => {
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,
     })
+  }
+
+  // The order belongs to the list, so only the list's own tab offers it, not
+  // the cards or items inside it.
+  const orderParagraphId = itemOrderParagraphId?.value ?? null
+
+  if (orderParagraphId !== null && hasLink.value && String(props.id) === String(orderParagraphId)) {
+    result.push(createItemOrderAction(orderParagraphId))
   }
 
   return result
@@ -203,12 +271,52 @@ const isolatesControls = computed(
 const handleActionSelect = (key: EditAction['key']) => {
   if (key === 'quick') emit('quick-edit')
 }
+
+const shell = useTemplateRef<HTMLElement>('shell')
+
+// A click on the text opens its editor. A click that follows a link, presses
+// a control, ends a text selection or carries a modifier is left alone, so
+// editors can still use the page; the tab stays for keyboard users.
+function handleContentClick(event: MouseEvent) {
+  if (!props.clickToEdit || event.defaultPrevented || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if ((event.target as Element | null)?.closest('a, button, input, select, textarea, label, summary, [role="button"], [contenteditable="true"]')) return
+  if (window.getSelection()?.toString()) return
+  emit('quick-edit')
+}
+
+/** Focuses this block's edit tab, so keyboard work carries on there. */
+function focusControls(): void {
+  shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
+}
+
+// Names this tab across a re-render: a save's refresh can replace the block,
+// and focus then goes to the new block's tab, as dates and links do.
+const editKey = computed(() => props.id ? `${props.id}:${props.quickEditLabel ?? ''}` : undefined)
+
+/** Returns focus to this tab, or to its replacement once a refresh redraws it. */
+function refocusAfterSave(): Promise<void> {
+  const key = editKey.value
+
+  if (!key) {
+    focusControls()
+
+    return Promise.resolve()
+  }
+
+  return focusWhenReady(`[data-stir-edit="${CSS.escape(key)}"] > [data-admin-ui-controls] button`)
+}
+
+defineExpose({ focusControls, refocusAfterSave })
 </script>
 
 <template>
   <div
     v-if="isolatesControls"
-    class="admin-ui-edit-shell"
+    ref="shell"
+    :class="['admin-ui-edit-shell', clickToEdit && 'admin-ui-click-edit']"
+    :data-stir-edit="editKey"
+    @click="handleContentClick"
   >
     <slot
       :actions="actions"

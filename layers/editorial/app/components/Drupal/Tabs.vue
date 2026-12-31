@@ -362,7 +362,7 @@ const links = computed(() => {
 
 <template>
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
-    <div class="admin-ui admin-ui-scope admin-ui-dock fixed inset-x-0 bottom-4 z-60 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center rounded-full p-1 shadow-xl">
+    <div class="admin-ui admin-ui-scope admin-ui-dock fixed inset-x-0 bottom-[calc(1rem+var(--stir-preview-bar-height,0px))] z-60 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center rounded-full p-1 shadow-xl">
       <UTooltip :kbds="['meta', '.']" :text="dockOpen ? 'Hide admin tools' : 'Show admin tools'">
         <UButton
           aria-controls="stir-admin-dock-tools"

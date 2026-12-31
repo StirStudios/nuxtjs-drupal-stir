@@ -99,7 +99,20 @@ export function parseAppContextResponse(value: unknown): AppContextPayload {
     blocks: parseBlocks(value.blocks),
     footer_menu: parseFooterMenu(value.footer_menu),
     site_info: parseSiteInfo(value.site_info),
+    ...parseMenuEditLinks(value.menu_edit_links),
   }
+}
+
+// Sent only to people who may change a menu; anything that is not a link is
+// dropped rather than failing the whole response.
+function parseMenuEditLinks(value: unknown): Pick<AppContextPayload, 'menu_edit_links'> {
+  if (!isRecord(value)) return {}
+
+  const links = Object.fromEntries((['main', 'footer'] as const)
+    .filter(menu => typeof value[menu] === 'string' && value[menu])
+    .map(menu => [menu, value[menu] as string]))
+
+  return Object.keys(links).length ? { menu_edit_links: links } : {}
 }
 
 export function buildAppContextEndpoint(path = '') {

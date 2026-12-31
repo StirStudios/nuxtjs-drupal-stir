@@ -244,7 +244,7 @@ defineExpose({
     @pointerdown.capture="answeredByPointer = true"
     @submit="emit('submit', $event)"
   >
-    <EditLink :link="editLink" :parent-uuid="parentUuid" />
+    <EditLink full-edit-label="Submissions" :link="editLink" :parent-uuid="parentUuid" />
 
     <!-- Without a stepper only the visually hidden heading is left, so the
          wrapper drops out of the layout and adds no gap above the first field. -->
@@ -421,6 +421,6 @@ defineExpose({
 
   <div v-else ref="confirmation" :class="themeWebform.response" tabindex="-1">
     <div class="prose" v-html="trustedHtml(webformConfirmation)" />
-    <EditLink :link="editLink" :parent-uuid="parentUuid" />
+    <EditLink full-edit-label="Submissions" :link="editLink" :parent-uuid="parentUuid" />
   </div>
 </template>

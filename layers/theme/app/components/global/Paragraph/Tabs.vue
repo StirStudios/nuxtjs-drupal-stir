@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import { useBreakpoints, breakpointsTailwind } from '@vueuse/core'
 import type { ComponentPublicInstance, VNode } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   id?: number | string
   uuid?: string
   parentUuid?: string
@@ -10,7 +11,11 @@ defineProps<{
 
   direction?: string
   editLink?: string
+  itemOrder?: boolean
 }>()
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 const vueSlots = useSlots()
 const active = ref<string>('0')

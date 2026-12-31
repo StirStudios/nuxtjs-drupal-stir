@@ -1,0 +1,282 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-media.schema.json",
+  "title": "Stir inline media editing responses",
+  "description": "In order: a field's media (/stir-layout-builder/entity/{type}/{id}/{field}/media), an upload (/stir-layout-builder/media/upload/{media_type}), a page of the library (/stir-layout-builder/media/library), and an error. Width, height and alt are sent for images only. Responses are private, no-store.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "revisionId",
+        "cardinality",
+        "items"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "revisionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Send it back when saving; null for content without revisions."
+        },
+        "cardinality": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mid",
+              "bundle",
+              "name"
+            ],
+            "properties": {
+              "mid": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "bundle": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "thumb": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Left out when the media has no picture of its own."
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
+              },
+              "alt": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "item",
+        "altSource"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "item": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mid",
+            "bundle",
+            "name"
+          ],
+          "properties": {
+            "mid": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bundle": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "thumb": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Left out when the media has no picture of its own."
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "orientation": {
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
+            },
+            "alt": {
+              "type": "string"
+            }
+          }
+        },
+        "altSource": {
+          "enum": [
+            "editor",
+            "auto",
+            "none"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "next"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mid",
+              "bundle",
+              "name"
+            ],
+            "properties": {
+              "mid": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "bundle": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "thumb": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Left out when the media has no picture of its own."
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
+              },
+              "alt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "next": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "message"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duplicate": {
+          "const": true,
+          "description": "The uploaded file is already in the library, as item."
+        },
+        "item": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mid",
+            "bundle",
+            "name"
+          ],
+          "properties": {
+            "mid": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bundle": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "thumb": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Left out when the media has no picture of its own."
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "orientation": {
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
+            },
+            "alt": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -19,6 +19,8 @@ export type AppContextPayload = {
   blocks: AppContextRegions
   footer_menu: AppContextFooterMenuItem[]
   site_info: AppContextSiteInfo
+  /** Drupal's menu forms, sent only to people who may change that menu. */
+  menu_edit_links?: { main?: string, footer?: string }
 }
 
 export type AppContextProducerPayload = Omit<AppContextPayload, 'blocks'> & {

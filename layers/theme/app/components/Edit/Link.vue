@@ -12,6 +12,7 @@ defineProps<{
   link?: string
   layoutLink?: string
   showQuickEdit?: boolean
+  clickToEdit?: boolean
   quickEditDisabled?: boolean
   quickEditLabel?: string
   fullEditLabel?: string

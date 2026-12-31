@@ -31,6 +31,8 @@ const props = defineProps<{
   block?: boolean
 
   link?: DrupalLink
+  // Sent for editors: change the link's text and address in place.
+  linkEdit?: unknown
 
   editLink?: string
 }>()
@@ -124,6 +126,8 @@ const pdfUrl = computed(() =>
     :direction="direction"
   >
     <EditLink :id="id" :link="editLink" :parent-uuid="parentUuid">
+      <!-- A file or video button shows its file, so only its text is edited. -->
+      <EditableLink v-if="hasPdf || hasVideo || hasLink" :edit-target="linkEdit" :text-only="!hasLink">
       <UButton
         v-if="hasPdf"
         v-bind="buttonStyle"
@@ -153,6 +157,7 @@ const pdfUrl = computed(() =>
         :target="isExternal ? '_blank' : undefined"
         :to="linkData.url"
       />
+      </EditableLink>
     </EditLink>
   </ParagraphReveal>
 

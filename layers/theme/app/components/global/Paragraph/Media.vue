@@ -9,6 +9,7 @@ import { maxGridColumns, resolveAlignClasses, type AlignConfig, type GridConfig 
 import { useLeadMedia } from '#stir/composables/useLeadMedia'
 import { masonryGridStyle, masonryItemStyles } from '../../../utils/masonryLayout'
 import { resolveSpacingClasses } from '#stir/utils/spacingClasses'
+import { normalizeMediaEditTarget } from '#stir/utils/mediaEditTarget'
 
 const props = defineProps<{
   id?: number | string
@@ -36,7 +37,11 @@ const props = defineProps<{
   label?: string
 
   editLink?: string
+  /** Stir Tools sends it for the `media` slot only to people who may change it. */
+  mediaMediaEdit?: unknown
 }>()
+
+const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMediaEdit))
 
 const resolvedWidth = computed(() => props.widthClass || props.width || '')
 const alignClasses = computed(() => resolveAlignClasses(props.align))
@@ -153,11 +158,18 @@ const mediaItemProps = (node: VNode, i: number) => ({
   <EditLink
     :id="id"
     v-slot="{ actions, selectAction }"
-    controls-placement="slot"
+    :controls-placement="slotMedia.length ? 'slot' : 'sibling'"
     :link="editLink"
     :parent-uuid="parentUuid"
   >
-    <WrapDiv :align="alignClasses">
+    <!-- An empty field shows editors where to add the first image. -->
+    <div
+      v-if="!slotMedia.length && mediaEditTarget"
+      class="text-muted flex min-h-32 items-center justify-center rounded-md border border-dashed border-default text-sm"
+    >
+      No images yet
+    </div>
+    <WrapDiv v-else :align="alignClasses">
       <div v-if="masonryStyles" class="@container w-full">
         <div class="media-masonry" :style="masonryGridStyle(props.masonry ?? {})">
           <div

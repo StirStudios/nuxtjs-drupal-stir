@@ -13,6 +13,168 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Removed:** a full page no longer draws its own edit tab and outline
+  around the whole page from `DrupalNodeDisplay`; the admin bar's Edit opens
+  the page. Teasers, sections and fields keep their tabs. Sites that compose
+  `DrupalNodeDisplay` need no change; a site that relied on the page tab to
+  reach Full edit uses the admin bar instead.
+- **Changed:** "Reorder items" shows only on the list's own tab (a View
+  section, Timeline, Accordion, Tabs or Carousel), not on each card or item
+  inside it.
+- **Changed:** inline text and quick settings send the revision they were
+  read from, and Drupal refuses a save from a stale one with 409 (Stir Tools
+  contract 1.59.0). The editor shows Drupal's message and keeps what was
+  typed. The text and presentation POST routes accept an optional
+  `revisionId` (a positive integer or null) and answer with the new one.
+- **Changed:** a nested edit tab drops Full edit, Quick settings and Layout
+  settings that a tab around it already offers, so a hero's fields show no
+  second pen. Images, quick edit and ordering stay.
+- **Fixed:** in a workspace preview the admin dock and bottom toasts sit
+  above the preview bar instead of under it. The bar publishes its height as
+  `--stir-preview-bar-height` on the page root.
+- **Changed:** `NodeTeaser` renders through `StirCard`, so blog teasers
+  and listing cards share one component. Its markup changes: the
+  `ui.blogPost` theme no longer applies (restyle with `ui.stirCard`), the
+  card is rounded with `stirTheme.media.rounded` and the image inside it is
+  not, and a title overlay stays centred on an even tint. Its parts carry
+  `data-slot` names (`root`, `media`, `body`, `eyebrow`, `title`); a site
+  that styled the old image box through `[data-slot='header']`, such as a
+  fixed slider height, targets `[data-slot='root']` instead, since the
+  photo now fills the card. `StirCard` gains `stacked` and `row` layouts,
+  `eyebrow` and `description` slots, and passes a site's `class`, `style`,
+  `id` and `data-*` attributes to its article.
+- **Fixed:** saving rich text no longer rewrites its links. TipTap's Link
+  added `target="_blank"` and `rel="noopener noreferrer nofollow"` to every
+  link, untouched ones included; links now keep exactly what was stored, and
+  new ones get neither. Also on `main`.
+- **Added:** `StirCard`, one listing card for every site: square, wide
+  (16:9) or compact (a calendar cell with a hover popover), one real link
+  over the card with `linkAttrs` and a preventable `click`, ready-made
+  `eyebrow`, `meta`, `note` and `cta` lines, `cancelled`, `dimmed` and
+  `highlighted` states, `image`, `placeholder`, `badges`, `badges-end`,
+  `compact-top`, `compact` and `details` slots, and edit tabs on every
+  layout. Restyle it with `appConfig.ui.stirCard` or its `ui` prop.
+- **Changed:** the rich text editor's link button opens the same Link box
+  as a block's link (search pages by title, or type an address) instead of
+  the browser's prompt. A picked page is stored as the path Stir Tools'
+  search returns (its alias, or `/node/ID`); only http(s), mailto, tel,
+  root-relative paths and #anchors are accepted. Drupal's `data-entity-*`
+  link attributes are kept, and cleared when a link's target changes.
+- **Edit tabs on menus and blocks.** The header and footer menus show an
+  "Edit menu" tab, linking to Drupal's menu form, when app context carries
+  `menu_edit_links` (Stir Tools contract 1.56.0); only editors fetch it. Placed
+  blocks show the `editLink` Drupal sends, also when sent as finished HTML.
+  New exports: `useMenuEditLink(menu)`, `appContextKey(path)` and
+  `usePageRefresh()`, which runs the page route's refresh (or every fetch
+  outside one). That refresh now also refreshes app context and follows a
+  redirect, so renaming a title that its URL alias comes from lands on the new
+  URL.
+
+- **Added:** in-place link editing. Button, Feature and Carousel Item take a
+  `linkEdit` target (Stir Tools' `stir_editable_link` formatter) and show an
+  "Edit link" tab with Text and Link boxes; the Link box searches pages by
+  title or takes a typed address. A file or video button offers only its
+  text. New server routes: `/api/entity-links/{type}/{id}/{field}` (GET,
+  POST) and `/api/link-search?q=`. New global component `EditableLink`, and
+  `EditableField`, the frame `EditableDate` now shares.
+- **Fixed:** a carousel whose slides all fit on screen no longer vanishes.
+  Embla's autoplay skips its setup when there is one scroll stop and threw
+  when played; the carousel now plays only with more than one stop, checked
+  again whenever Embla re-fits. The bug dates from September 2026, so it is
+  also on `main`.
+- **Fixed:** a carousel slide with both a label and an image shows both; the
+  image takes a fixed 4rem beside the label instead of collapsing to nothing.
+- **Edit one-off dates in place.** New global `EditableDate` wraps a date line;
+  given the `<field>Edit` target Stir Tools sends beside a `stir_smart_date`
+  field (`editorMode: 'date'`), editors change start, end and all-day for each
+  date, add and remove dates, and save with the page refreshed after. A
+  repeating date offers the full form (`editLink`) instead; `empty` shows an
+  "Add date" prompt. Visitors see the slot alone. **New server route:**
+  `/api/entity-dates/{entityType}/{entityId}/{fieldName}` (GET, POST), proxied
+  to Stir Tools' `.../dates`. **New:** `DateEditTarget`, `DateEditItem`,
+  `DateEditResponse`, `normalizeDateEditTarget()`, `dateEditApiPath()`.
+- Edit tabs stay below a drawer's top edge even when its content fits without
+  scrolling, and a tab focused after a save takes its place at once.
+- **Headings and dates of paragraphs edit in place** where Stir Tools sends
+  their targets (contract 1.50.0): Feature, Layout and Timeline headings and
+  timeline dates; Hero uses Drupal's `headerEdit` when sent. Tab titles and
+  carousel labels sit inside buttons and links, so they stay in the full form;
+  their targets are declared so they no longer fall through as attributes.
+- Edit tabs inside a drawer or dialog stay below its top edge, so they no
+  longer cover its Close button, and focus returns to the tab after saving
+  even when a drawer re-renders its content a moment later.
+- Fixed a dev-only "Slot rows invoked outside of the render function" warning
+  on Views with a `#grid` slot.
+- **Child items of Timeline and Accordion edit in place.** Each item's text
+  (and Accordion's own text) edits inline when Drupal sends `textEdit` for it,
+  as other text does; the date and title edit too once Drupal sends
+  `dateEdit` and `headerEdit` (optional, not sent yet). `EditableText` keeps
+  a heading target in heading mode, so its stored level survives a save; only
+  plain targets become one-line. **Behaviour change:** a timeline entry with
+  no date no longer shows "Present"; sites that want it should set the date.
+- **Reorder a paragraph's child items from the page.** Timeline, Accordion,
+  Carousel and Tabs show "Reorder items" on their edit tab when Drupal sends
+  `item_order` for them (Stir Tools sends it only to editors). It uses the same
+  panel and `/api/paragraph/{id}/item-order` routes as Views; for child items
+  `newItems` is `null`, so the panel hides the new-item choice and posts none.
+  **New:** `useItemOrder()` (`#stir/composables/useItemOrder`), which
+  `DrupalViewDisplay` now uses too. `ViewItemOrderResponse.newItems` may be
+  `null`.
+- **Editors change a Media block's images on the page.** When Stir Tools sends
+  a `mediaMediaEdit` target (only to users who may edit the block, create
+  image media and open the media library), the block's edit tab gains
+  "Change images": upload, search the library, replace or add images, remove
+  them and edit alt text. Uploading a file already in the library is stopped
+  and the existing image is offered instead. Needs the matching Stir Tools
+  routes; without them nothing shows. **New server routes:**
+  `POST /api/media/upload/:mediaType` (streamed to Drupal, one file),
+  `GET /api/media/library`, and `GET|POST /api/entity-media/:entityType/:entityId/:fieldName`.
+  **New:** `EditMedia`, `EditMediaLibrary`, `#stir/utils/mediaEditTarget`,
+  `MediaEdit*` types, an `'media'` edit action key, and `timeoutMs` and a
+  `ReadableStream` body in `stirDrupalApiRequest()` options.
+- **The images window takes only as many images as the field allows.** An
+  optional `limit` in the media edit target (set per content type in Stir
+  Tools; Hero takes 1) caps it below the field's cardinality, and the window
+  says how many it takes. A field already holding more keeps its images:
+  editors can remove them but not add.
+
+- **Social links in rich text show their platform's icon.** Links to
+  Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, Vimeo, X (and Twitter)
+  and YouTube (including youtu.be) get `stir-social-link stir-social-link-<name>`
+  and an icon drawn in the link's colour; exact hosts only. A bare "@handle"
+  also gets a visually hidden platform name. Links around an image are left
+  alone. **New:** `socialPlatform()`, `markSocialLinks()` and
+  `SOCIAL_PLATFORMS` in `#stir/utils/socialLinks`. A site that styles these
+  links itself can override the classes.
+- **Drupal text edits in place without site code.** When Stir Tools sends a
+  `<slot>Edit` target beside a text slot (stir_text, only to users who may
+  edit it), the renderer passes it to that slot's `drupal-markup`, which turns
+  into an inline editor for those users. The vnode type and `content` prop
+  are unchanged, so site code that reads slots behaves as before; visitors'
+  output is unchanged. Text in teaser cards (`type: 'teaser'`) stays as it
+  is, and markup inside a hand-wired `EditableRichText` is not made editable a
+  second time. **New:** `EditableText` (`value`, `editTarget`, `label`, `as`)
+  for short values such as a price, which shows editors an "Add <label>"
+  prompt when empty and edits on one line where Enter saves (`editorMode: 'line'`, also accepted from Drupal); `EditableRichText` takes a `label` that names the field ("Edit price") for its tab and editor, and returns focus to the tab after Escape; `editableTextScopeKey`; `EditableRichText` emits `saved`
+  and exposes `startEditing`. Escape in the inline editor no longer closes the
+  drawer or dialog around it, and the help button steps aside on phones while
+  a dialog is open. Sites that pass `<field>Edit` to `EditableRichText` by
+  hand can drop that code for plain text slots.
+- **Editors can reorder a View's items from the page.** When Drupal marks a
+  View element `item_order: true` (Stir Tools sends it only to users who may
+  edit the View paragraph, and only for a list that can be ordered), the View
+  gets its own edit tab with **Reorder items**, and every card's edit tab
+  offers it too. It opens a list with drag handles
+  and move buttons, where new items can be set to appear first or last and a
+  saved order can be reset. **New server routes:**
+  `GET` and `POST /api/paragraph/{id}/item-order`, which proxy Stir Tools'
+  `/stir-layout-builder/paragraph/{id}/item-order`. **New exports:** the
+  `ViewItemOrderItem` and `ViewItemOrderResponse` types, the `itemOrder` prop
+  on `DrupalViewProps`, `drupalViewItemOrderKey`, `createItemOrderAction`, the `order` edit action key
+  and the `EditItemOrder` and `EditSortableItem` components. Needs the
+  matching Stir Tools release; without it nothing changes. An edit tab on a
+  block taller than the screen now stays at the top of the screen while the
+  block shows.
 - **Admin tools float instead of pushing the page down.** The editorial tabs
   bar is now a dock at the bottom of the screen that folds to one button
   (Cmd/Ctrl + `.`), remembered in a `stir-admin-dock-open` cookie. Block edit actions float in a tab above the block, with a

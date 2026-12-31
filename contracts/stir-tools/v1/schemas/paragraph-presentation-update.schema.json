@@ -9,6 +9,13 @@
     "values"
   ],
   "properties": {
+    "revisionId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "The revision the settings were read from. A save from another one is refused with 409. Without it nothing is checked."
+    },
     "values": {
       "oneOf": [
         {

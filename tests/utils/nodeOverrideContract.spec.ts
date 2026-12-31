@@ -19,8 +19,10 @@ describe('node override contract', () => {
     expect(nodeDisplay).toContain(':name="slotName"')
     expect(nodeDisplay).toContain(':url="props.url || props.path?.alias"')
     expect(nodeDisplay).toContain('\'default\', \'uid\'')
-    expect(nodeDisplay).toContain('v-if="renderMode !== \'teaser\'"')
-    expect(nodeDisplay).toContain(':link="props.editLink"')
+    expect(nodeDisplay).toContain('v-if="renderMode !== \'teaser\' && showShareLinks"')
+    // A full page has no edit tab of its own: the admin bar's Edit opens it.
+    expect(nodeDisplay).not.toMatch(/<EditLink\b/)
+    expect(nodeDisplay).toContain(':edit-link="props.editLink"')
     expect(nodeDisplay).toContain('resolveBooleanProp(props.isArticle)')
     expect(nodeDisplay).toMatch(/<(?:Lazy)?ShareLinks\b/)
     expect(nodeDisplay).toContain(':title="props.title"')

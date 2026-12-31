@@ -42,6 +42,16 @@
         "slogan": { "type": "string" },
         "mail": { "type": "string" }
       }
+    },
+    "menu_edit_links": {
+      "description": "Drupal's own form for each menu the current user may change. Left out for everyone else.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "main": { "type": "string", "pattern": "^https?://" },
+        "footer": { "type": "string", "pattern": "^https?://" }
+      }
     }
   },
   "definitions": {

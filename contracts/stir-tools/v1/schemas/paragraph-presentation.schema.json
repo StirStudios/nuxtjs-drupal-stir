@@ -10,6 +10,7 @@
       "required": [
         "ok",
         "paragraphId",
+        "revisionId",
         "bundle",
         "fields",
         "layout"
@@ -21,6 +22,13 @@
         "paragraphId": {
           "type": "integer",
           "minimum": 1
+        },
+        "revisionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Send it back when saving; null for content without revisions."
         },
         "bundle": {
           "type": "string",

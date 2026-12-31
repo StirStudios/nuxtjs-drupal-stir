@@ -3,6 +3,7 @@ import {
   optimizeDrupalRichTextImages,
   trustedDrupalHtml,
 } from '#stir/utils/trustedDrupalHtml'
+import { markSocialLinks } from '#stir/utils/socialLinks'
 import type { MaybeRefOrGetter } from 'vue'
 import {
   containerSlot,
@@ -25,7 +26,7 @@ export function useOptimizedDrupalHtml(source: MaybeRefOrGetter<HtmlSource>) {
   const parentSlot = inject(imageSlotKey, undefined)
 
   return computed(() => {
-    const html = trustedDrupalHtml(toValue(source))
+    const html = markSocialLinks(trustedDrupalHtml(toValue(source)))
     const image = appConfig.stirTheme.media.image
     const slot = parentSlot?.value ?? containerSlot(viewportSlot, image.container)
 

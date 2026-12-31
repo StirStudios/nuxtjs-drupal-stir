@@ -66,5 +66,7 @@ export interface ParagraphPresentationResponse {
   bundle: string
   fields: ParagraphPresentationField[]
   layout: ParagraphLayoutContract | null
+  /** Sent back on save; a stale one is refused with 409. Null without revisions. */
+  revisionId?: number | null
   message?: string
 }

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-media-target.schema.json",
+  "title": "Stir inline media editing target",
+  "description": "The <name>MediaEdit prop, sent for a media field when the visitor may edit it, browse the media library and add images. An empty field sends it without its value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entityType",
+    "entityId",
+    "fieldName",
+    "cardinality",
+    "bundles"
+  ],
+  "properties": {
+    "entityType": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "cardinality": {
+      "type": "integer",
+      "minimum": -1,
+      "description": "How many items the field holds; -1 for any number."
+    },
+    "minimum": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The fewest items this content takes; left out when it has no minimum. Content that already holds fewer may still be edited, but not lose any."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The most items this content takes; left out when only the field's own cardinality limits it. Content that already holds more may be edited, but not gain any."
+    },
+    "bundles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "extensions",
+          "maxBytes",
+          "altRequired"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "extensions": {
+            "type": "string",
+            "description": "Accepted file extensions, separated by spaces."
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "altRequired": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

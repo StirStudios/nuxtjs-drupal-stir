@@ -12,6 +12,11 @@ export default defineNuxtConfig({
   extends: ['../foundation', '../core', '../theme', '../errors'],
 
   vite: {
+    build: {
+      // The social link icons are fetched only on pages that show one, rather
+      // than inlined into the CSS every page loads.
+      assetsInlineLimit: (file: string) => file.includes('/assets/icons/') ? false : undefined,
+    },
     optimizeDeps: {
       include: [
         '@nuxt/ui > prosemirror-state',

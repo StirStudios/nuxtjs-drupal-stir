@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import type { AccordionItem } from '@nuxt/ui'
 import type { Slots, VNode } from 'vue'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
@@ -16,13 +17,18 @@ const props = defineProps<{
   region?: string
 
   text?: string
+  textEdit?: unknown
   align?: AlignConfig
   classes?: string
   width?: string
   direction?: string
 
   editLink?: string
+  itemOrder?: boolean
 }>()
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 type AccordionItemProps = {
   id?: number | string
@@ -31,6 +37,7 @@ type AccordionItemProps = {
   header?: string
   headerTag?: string
   text?: string
+  textEdit?: unknown
   editLink?: string
 }
 
@@ -39,6 +46,8 @@ type AccordionEntry = AccordionItem & {
   headingLevel: number | null
   buttonNodes: VNode[]
   contentHtml: string
+  text?: string
+  textEdit?: unknown
   editLink?: string
   parentUuid?: string
 }
@@ -85,6 +94,8 @@ const items = computed<AccordionEntry[]>(() =>
       headingLevel: headingLevelOf(resolveHeadingTag(itemProps.headerTag)),
       buttonNodes: itemSlots?.buttons?.() ?? [],
       contentHtml: trustedDrupalHtml(itemProps.text),
+      text: itemProps.text,
+      textEdit: itemProps.textEdit,
       editLink: itemProps.editLink,
       parentUuid: itemProps.parentUuid,
     }
@@ -101,8 +112,11 @@ const items = computed<AccordionEntry[]>(() =>
   >
     <EditLink :id="id" :link="editLink" :parent-uuid="parentUuid" />
 
+    <div v-if="textEdit" class="prose text-muted max-w-none">
+      <DrupalMarkup :content="text" :edit-target="textEdit" />
+    </div>
     <div
-      v-if="trustedTextHtml"
+      v-else-if="trustedTextHtml"
       class="prose text-muted max-w-none"
       v-html="trustedTextHtml"
     />
@@ -132,8 +146,11 @@ const items = computed<AccordionEntry[]>(() =>
       </template>
 
       <template #body="{ item }">
+        <div v-if="item.textEdit" class="prose text-muted max-w-none">
+          <DrupalMarkup :content="item.text" :edit-target="item.textEdit" />
+        </div>
         <div
-          v-if="item.contentHtml"
+          v-else-if="item.contentHtml"
           class="prose text-muted max-w-none"
           v-html="item.contentHtml"
         />

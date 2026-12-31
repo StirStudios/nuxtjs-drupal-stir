@@ -22,15 +22,24 @@ type EditHover = {
 
 let state: EditHover | undefined
 
-function keepsActive(target: EventTarget | null, active: HTMLElement | null) {
-  if (!(target instanceof Element)) return false
-  if (target.closest(CONTROLS) || target.closest(PANELS)) return true
-
-  return Boolean(active?.querySelector(`:scope > ${CONTROLS} [aria-expanded="true"]`))
-}
-
 function ownerOf(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(EDITABLE) : null
+}
+
+// Inside a panel, unless the panel holds editable blocks of its own (a
+// drawer showing a page): those are edited like any other.
+function inPanel(target: Element): boolean {
+  const panel = target.closest(PANELS)
+  const owner = ownerOf(target)
+
+  return Boolean(panel) && !(owner && panel!.contains(owner))
+}
+
+function keepsActive(target: EventTarget | null, active: HTMLElement | null) {
+  if (!(target instanceof Element)) return false
+  if (target.closest(CONTROLS) || inPanel(target)) return true
+
+  return Boolean(active?.querySelector(`:scope > ${CONTROLS} [aria-expanded="true"]`))
 }
 
 function create(): EditHover {
@@ -63,7 +72,7 @@ function create(): EditHover {
     setActive(ownerOf(event.target))
   }, { passive: true })
   useEventListener(document, 'focusin', (event: FocusEvent) => {
-    if (event.target instanceof Element && event.target.closest(PANELS)) {
+    if (event.target instanceof Element && inPanel(event.target)) {
       clearTimeout(timer)
       return
     }
@@ -73,6 +82,9 @@ function create(): EditHover {
 
     clearTimeout(timer)
     active.value = owner
+    // A tab focused right after a refresh may belong to the same block, so
+    // measure again rather than wait for the block to change.
+    measure()
     refreshEditing()
   })
   useEventListener(document, 'focusout', () => queueMicrotask(refreshEditing))

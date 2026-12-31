@@ -1,4 +1,4 @@
-import { createStirDrupalUpstreamError } from '../../../foundation/server/utils/stirDrupalApi'
+import { createEditorUpstreamError } from './editorUpstreamError'
 
 export function buildParagraphPresentationPath(
   ceApiEndpoint: string,
@@ -8,5 +8,5 @@ export function buildParagraphPresentationPath(
 }
 
 export function createUpstreamParagraphPresentationError(error: unknown) {
-  return createStirDrupalUpstreamError(error, 'Failed to update paragraph presentation settings.')
+  return createEditorUpstreamError(error, 'Failed to update paragraph presentation settings.')
 }

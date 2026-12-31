@@ -3,6 +3,7 @@
   "entity_type": "paragraph",
   "entity_id": 42,
   "field_name": "field_text",
+  "revisionId": 118,
   "paragraph_id": 42,
   "text": "<p>Example text.</p>",
   "format": "basic_html",

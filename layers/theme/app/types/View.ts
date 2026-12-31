@@ -57,6 +57,8 @@ export interface DrupalViewProps {
   exposedSorts?: ExposedSort[] | unknown[]
   restoreScrollLinkPattern?: string
   noResults?: string
+  /** Drupal sets this only when the current user may reorder the items. */
+  itemOrder?: boolean
 }
 
 export interface DrupalViewActiveFilter {
@@ -83,4 +85,28 @@ export interface DrupalViewControlsSlotProps {
   resetFilters: () => void
   resetSort: () => void
   resetControls: () => void
+}
+
+/** One item in a View's editor-set order. */
+export interface ViewItemOrderItem {
+  id: number
+  label: string
+  image?: string
+}
+
+/**
+ * Drupal's item-order contract for a View paragraph, read and saved at
+ * `/api/paragraph/{id}/item-order`.
+ */
+export interface ViewItemOrderResponse {
+  ok: boolean
+  paragraphId: number
+  revisionId: number
+  orderable: boolean
+  reason?: string
+  /** Null for a paragraph's child items, which have no new-item choice. */
+  newItems: 'first' | 'last' | null
+  customized: boolean
+  items: ViewItemOrderItem[]
+  message?: string
 }

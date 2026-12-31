@@ -10,6 +10,7 @@ import {
   buildParagraphPresentationPath,
   createUpstreamParagraphPresentationError,
 } from '../../../utils/paragraphPresentationApi'
+import { parseOptionalRevisionId } from '../../../utils/editorUpstreamError'
 import { parseParagraphId } from '../../../utils/paragraphTextApi'
 
 type PresentationValues = Partial<
@@ -23,7 +24,7 @@ export default defineEventHandler(async (event) => {
   assertStirSameOrigin(event)
 
   const paragraphId = parseParagraphId(event.context.params?.paragraphId)
-  const body = await readBody<{ layout?: unknown, values?: unknown }>(event)
+  const body = await readBody<{ layout?: unknown, values?: unknown, revisionId?: unknown }>(event)
 
   const hasValues = body?.values !== undefined
   const hasLayout = body?.layout !== undefined
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
 
   const values = (body.values ?? {}) as PresentationValues
   const layout = body.layout as ParagraphLayoutUpdate | undefined
+  const revision = parseOptionalRevisionId(body.revisionId)
   const { ceApiEndpoint } = resolveDrupalCeConfig(useRuntimeConfig().public)
 
   try {
@@ -47,7 +49,7 @@ export default defineEventHandler(async (event) => {
       buildParagraphPresentationPath(ceApiEndpoint, paragraphId),
       {
         method: 'POST',
-        body: { values, ...(layout ? { layout } : {}) },
+        body: { values, ...(layout ? { layout } : {}), ...revision },
         enforceSameOrigin: false,
         forwardCookies: true,
       },

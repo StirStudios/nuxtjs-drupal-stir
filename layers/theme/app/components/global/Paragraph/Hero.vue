@@ -31,6 +31,9 @@ const props = defineProps<{
   direction?: string
   siteSlogan?: string
   header?: string
+  headerEdit?: unknown
+  /** Declared so it stays out of the attributes; the edit tab reads it from the vnode for its images target. */
+  mediaMediaEdit?: unknown
   classes?: string
 }>()
 
@@ -263,10 +266,10 @@ provideRevealMotionScope(() => undefined)
                 <div v-if="header?.trim() || eyebrow?.trim() || canEdit" class="heading-group">
                   <ContentEyebrow :text="eyebrow" />
                 <EditableRichText
-                  v-if="header?.trim() || canEdit"
+                  v-if="header?.trim() || headerEdit || canEdit"
                   :id="id"
                   :edit-link="editLink"
-                  :edit-target="{ entityType: 'paragraph', entityId: id, fieldName: 'field_header', editorMode: 'heading' }"
+                  :edit-target="headerEdit ?? { entityType: 'paragraph', entityId: id, fieldName: 'field_header', editorMode: 'heading' }"
                   :text="header"
                   :text-source="headerTag ? `${headerTag}|${header || ''}` : header"
                 >

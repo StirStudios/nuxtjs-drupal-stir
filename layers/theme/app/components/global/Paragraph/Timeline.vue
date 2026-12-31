@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import { useSlotsToolkit } from '#stir/composables/useSlotsToolkit'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
 import { resolveUiColor } from '#stir/utils/nuxtUiProps'
@@ -11,7 +12,11 @@ type UITimelineItem = {
   headingTag: string
   icon?: string
   description?: string
+  rawText: string
   slot?: string
+  dateEdit?: unknown
+  titleEdit?: unknown
+  textEdit?: unknown
 }
 
 type TimelineNodeProps = {
@@ -20,6 +25,9 @@ type TimelineNodeProps = {
   headerTag?: unknown
   icon?: unknown
   text?: unknown
+  dateEdit?: unknown
+  headerEdit?: unknown
+  textEdit?: unknown
 }
 
 const props = defineProps<{
@@ -35,7 +43,11 @@ const props = defineProps<{
   color?: string
 
   editLink?: string
+  itemOrder?: boolean
 }>()
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 const vueSlots = useSlots()
 const tk = useSlotsToolkit(vueSlots)
@@ -50,12 +62,18 @@ const timelineItems = computed<UITimelineItem[]>(() =>
     const p = tk.propsOf<TimelineNodeProps>(vnode)
 
     return {
-      date: stringProp(p.date, 'Present'),
+      // No date, no label: an entry without one is not necessarily current.
+      date: stringProp(p.date).trim() || undefined,
       title: stringProp(p.header).trim(),
       headingTag: resolveHeadingTag(stringProp(p.headerTag)),
       icon: stringProp(p.icon, 'i-lucide-rocket'),
       description: trustedDrupalHtml(stringProp(p.text)),
+      rawText: stringProp(p.text),
       slot: 'rich',
+      // Drupal sends these only to editors; each field then edits in place.
+      dateEdit: p.dateEdit,
+      titleEdit: p.headerEdit,
+      textEdit: p.textEdit,
     }
   }),
 )
@@ -81,20 +99,30 @@ const timelineColor = computed(() => resolveUiColor(props.color))
             // surface. text-muted clears 4.5:1 at the same size, as the sibling
             // description already does.
             date: 'text-muted',
+            // Lets the item column shrink beside the dot, so an open editor
+            // fits a phone screen.
+            wrapper: 'min-w-0',
           }"
         >
+          <template #rich-date="{ item }: { item: UITimelineItem }">
+            <EditableText v-if="item.date || item.dateEdit" :edit-target="item.dateEdit" label="date" :value="item.date" />
+          </template>
+
           <template #rich-title="{ item }: { item: UITimelineItem }">
             <component
               :is="item.headingTag"
               v-if="item.title"
               class="font-medium text-highlighted text-sm"
             >
-              {{ item.title }}
+              <EditableText :edit-target="item.titleEdit" label="title" :value="item.title" />
             </component>
           </template>
 
           <template #rich-description="{ item }: { item: UITimelineItem }">
-            <div class="prose max-w-none" v-html="item.description" />
+            <div class="prose max-w-none">
+              <DrupalMarkup v-if="item.textEdit" :content="item.rawText" :edit-target="item.textEdit" />
+              <div v-else v-html="item.description" />
+            </div>
           </template>
         </UTimeline>
       </EditLink>
