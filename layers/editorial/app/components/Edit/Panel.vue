@@ -7,7 +7,11 @@ import { editPanelFrameUrl } from '../../composables/useEditPanel'
 //   domain, a signed-out session, a refused frame) the full page opens instead;
 // - `stir:dirty {dirty}` so closing asks before losing changes;
 // - `stir:saved {url}` after a save: the panel closes and the page refreshes,
-//   or moves to `url` when the item now lives elsewhere (null: deleted).
+//   or moves to `url` (root-relative) when the item now lives elsewhere.
+//   Blocks, menus and paragraphs send null: stay and refresh. Deletes leave
+//   the panel in Drupal (target=_top), so a save never means "page gone".
+// Escape inside the frame never reaches the page: the panel's own close
+// button is the way out.
 const READY_TIMEOUT_MS = 4000
 
 const { url, close } = useEditPanel()
@@ -49,12 +53,6 @@ function requestClose() {
 async function handleSaved(next: unknown) {
   finish()
 
-  if (next === null) {
-    await navigateTo('/', { replace: true })
-
-    return
-  }
-
   const path = typeof next === 'string' ? new URL(next, window.location.href).pathname : null
 
   if (path && path !== route.path) await navigateTo(path, { replace: true })
@@ -66,7 +64,9 @@ function onMessage(event: MessageEvent) {
   const data = event.data as { type?: unknown, dirty?: unknown, url?: unknown } | null
 
   if (data?.type === 'stir:ready') {
+    // Also after a link inside the panel: a new form, nothing changed yet.
     ready.value = true
+    dirty.value = false
     clearTimeout(readyTimer)
   }
   else if (data?.type === 'stir:dirty') {

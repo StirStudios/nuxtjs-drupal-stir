@@ -49,6 +49,15 @@ describe('the edit panel', () => {
     wrapper.unmount()
   })
 
+  it('stays and refreshes when a block or menu save sends no page', async () => {
+    const { wrapper, post } = await mountPanel()
+
+    post({ type: 'stir:ready' })
+    post({ type: 'stir:saved', entity: 'block_content:3', url: null })
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalledOnce())
+    wrapper.unmount()
+  })
+
   it('ignores messages from anywhere but its own frame', async () => {
     const { wrapper, panel, post } = await mountPanel()
 

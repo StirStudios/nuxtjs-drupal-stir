@@ -16,7 +16,7 @@ untouched do not need one.
 - **Full edit in a side panel (off by default).** With
   `stirTheme.editPanel: true` in app config, Full edit opens Drupal's form in a
   panel over the page (`?stir_embed=1`). After a save the panel closes and the
-  page refreshes, or follows the item's new URL. Closing with unsaved changes
+  page refreshes, or follows the item's new URL (blocks and menus send none). Closing with unsaved changes
   asks first. It needs Stir Tools' embedded display, which posts `stir:ready`,
   `stir:dirty` and `stir:saved`. Without `stir:ready` within 4 seconds (another
   domain, a lost session) the tab opens the full page as before. New:
