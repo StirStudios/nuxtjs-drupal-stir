@@ -111,7 +111,7 @@ const timelineColor = computed(() => resolveUiColor(props.color))
           <template #rich-title="{ item }: { item: UITimelineItem }">
             <component
               :is="item.headingTag"
-              v-if="item.title || item.titleEdit"
+              v-if="item.title"
               class="font-medium text-highlighted text-sm"
             >
               <EditableText :edit-target="item.titleEdit" label="title" :value="item.title" />

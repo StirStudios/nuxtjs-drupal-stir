@@ -159,7 +159,7 @@ provide(imageSlotKey, computed(() => imageSlotFor()))
       :width="width"
     >
       <RevealMotionElement
-        v-if="header?.trim() || headerEdit"
+        v-if="header?.trim()"
         :as="headingTag"
         class="col-span-full"
         :motion-props="headerMotionProps"

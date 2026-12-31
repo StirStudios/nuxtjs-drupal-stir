@@ -49,7 +49,7 @@ const cardEffects = useAppConfig().stirTheme.feature
         :variant="cardVariant"
         v-bind="cardEffects"
       >
-        <template v-if="header?.trim() || headerEdit" #title>
+        <template v-if="header?.trim()" #title>
           <component :is="headingTag">
             <EditableText :edit-target="headerEdit" label="heading" :value="header" />
           </component>
