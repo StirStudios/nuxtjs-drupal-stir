@@ -448,6 +448,7 @@
       "layers/theme/app/utils/routeHero.ts",
       "layers/theme/app/utils/routeQuery.ts",
       "layers/theme/app/utils/schedule.ts",
+      "layers/theme/app/utils/socialLinks.ts",
       "layers/theme/app/utils/spacingClasses.ts",
       "layers/theme/app/utils/stringUtils.ts",
       "layers/theme/app/utils/timeUtils.ts",
@@ -865,6 +866,7 @@
         "layers/theme/app/utils/routeHero.ts",
         "layers/theme/app/utils/routeQuery.ts",
         "layers/theme/app/utils/schedule.ts",
+        "layers/theme/app/utils/socialLinks.ts",
         "layers/theme/app/utils/spacingClasses.ts",
         "layers/theme/app/utils/stringUtils.ts",
         "layers/theme/app/utils/timeUtils.ts",
@@ -897,13 +899,13 @@
   "counts": {
     "components": 149,
     "composables": 82,
-    "utils": 83,
+    "utils": 84,
     "plugins": 11,
     "middleware": 5,
     "serverRoutes": 39,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 296,
+    "tests": 297,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
@@ -911,7 +913,7 @@
       "scripts": 11,
       "server": 43,
       "unit": 12,
-      "utils": 78
+      "utils": 79
     }
   },
   "tests": [
@@ -1189,6 +1191,7 @@
     "tests/utils/runtimeConfig.spec.ts",
     "tests/utils/schedule.spec.ts",
     "tests/utils/selectionUtils.spec.ts",
+    "tests/utils/socialLinks.spec.ts",
     "tests/utils/spaLoaderTheme.spec.ts",
     "tests/utils/spaLoadingTemplate.spec.ts",
     "tests/utils/spacingClasses.spec.ts",
