@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import type { VNode } from 'vue'
 import {
   useIntersectionObserver,
@@ -50,6 +51,7 @@ const props = withDefaults(defineProps<{
   marqueeReverse?: boolean
 
   editLink?: string
+  itemOrder?: boolean
 }>(), {
   carouselInterval: undefined,
   direction: undefined,
@@ -67,6 +69,9 @@ const props = withDefaults(defineProps<{
   uuid: undefined,
   width: undefined,
 })
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 const theme = useAppConfig().stirTheme
 const slots = useSlots()

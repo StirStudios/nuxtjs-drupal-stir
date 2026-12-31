@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import { useSlotsToolkit } from '#stir/composables/useSlotsToolkit'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
 import { resolveUiColor } from '#stir/utils/nuxtUiProps'
@@ -35,7 +36,11 @@ const props = defineProps<{
   color?: string
 
   editLink?: string
+  itemOrder?: boolean
 }>()
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 const vueSlots = useSlots()
 const tk = useSlotsToolkit(vueSlots)

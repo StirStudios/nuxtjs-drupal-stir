@@ -104,7 +104,8 @@ export interface ViewItemOrderResponse {
   revisionId: number
   orderable: boolean
   reason?: string
-  newItems: 'first' | 'last'
+  /** Null for a paragraph's child items, which have no new-item choice. */
+  newItems: 'first' | 'last' | null
   customized: boolean
   items: ViewItemOrderItem[]
   message?: string

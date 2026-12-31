@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import type { AccordionItem } from '@nuxt/ui'
 import type { Slots, VNode } from 'vue'
 import { trustedDrupalHtml } from '#stir/utils/trustedDrupalHtml'
@@ -22,7 +23,11 @@ const props = defineProps<{
   direction?: string
 
   editLink?: string
+  itemOrder?: boolean
 }>()
+
+// Drupal's item_order: the tab offers "Reorder items" for the child items.
+useItemOrder(() => props.itemOrder, () => props.id)
 
 type AccordionItemProps = {
   id?: number | string

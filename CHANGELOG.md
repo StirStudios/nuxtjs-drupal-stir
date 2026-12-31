@@ -13,6 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Reorder a paragraph's child items from the page.** Timeline, Accordion,
+  Carousel and Tabs show "Reorder items" on their edit tab when Drupal sends
+  `item_order` for them (Stir Tools sends it only to editors). It uses the same
+  panel and `/api/paragraph/{id}/item-order` routes as Views; for child items
+  `newItems` is `null`, so the panel hides the new-item choice and posts none.
+  **New:** `useItemOrder()` (`#stir/composables/useItemOrder`), which
+  `DrupalViewDisplay` now uses too. `ViewItemOrderResponse.newItems` may be
+  `null`.
 - **Editors change a Media block's images on the page.** When Stir Tools sends
   a `mediaMediaEdit` target (only to users who may edit the block, create
   image media and open the media library), the block's edit tab gains

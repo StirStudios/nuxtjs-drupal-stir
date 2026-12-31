@@ -104,6 +104,56 @@ describe('View item order', () => {
   })
 })
 
+describe('Paragraph item order', () => {
+  it('gives a paragraph Drupal marks orderable its own Reorder action', async () => {
+    const { default: Timeline } = await import('../../../layers/theme/app/components/global/Paragraph/Timeline.vue')
+    const wrapper = await mountSuspended(Timeline, {
+      global: { stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub } },
+      props: { id: 373, itemOrder: true, editLink: 'https://cms.example/paragraph/373/edit' },
+    })
+
+    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toContain('order:373')
+  })
+
+  it('posts no new-item choice for child items', async () => {
+    const posted: unknown[] = []
+    const contract = {
+      ok: true,
+      paragraphId: 373,
+      revisionId: 5,
+      orderable: true,
+      newItems: null,
+      customized: false,
+      items: [{ id: 1, label: '2019' }, { id: 2, label: '2020' }],
+    }
+
+    registerEndpoint('/api/paragraph/373/item-order', { method: 'GET', handler: () => contract })
+    registerEndpoint('/api/paragraph/373/item-order', {
+      method: 'POST',
+      handler: async (event) => {
+        const { readBody } = await import('h3')
+
+        posted.push(await readBody(event))
+        return contract
+      },
+    })
+
+    const wrapper = await mountSuspended(EditItemOrder, {
+      global: { stubs: { UTooltip: { template: '<div><slot /></div>' }, UModal: true } },
+      props: {
+        action: { key: 'order', tooltip: 'Reorder items', ariaLabel: 'Reorder', icon: 'i-lucide-arrow-down-up', variant: 'soft', buttonClass: '', paragraphId: 373 },
+      },
+    })
+    const vm = wrapper.vm as unknown as { load: () => Promise<void>, move: (i: number, d: -1 | 1) => void, save: (ids: number[]) => Promise<void>, items: { id: number }[] }
+
+    await vm.load()
+    vm.move(1, -1)
+    await vm.save(vm.items.map(item => item.id))
+
+    expect(posted).toEqual([{ ids: [2, 1], revisionId: 5 }])
+  })
+})
+
 describe('Sortable item focus', () => {
   it('keeps focus on a move button after the row moves, switching at the end', async () => {
     const { default: EditSortableItem } = await import('../../../layers/editorial/app/components/Edit/SortableItem.vue')

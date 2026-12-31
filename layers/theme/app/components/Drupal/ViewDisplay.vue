@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useItemOrder } from '#stir/composables/useItemOrder'
 import { resolveSpacingClasses } from '#stir/utils/spacingClasses'
 import type { DrupalViewControlsSlotProps, DrupalViewProps } from '#stir/types'
 import { useRevealMotionConfig } from '#stir/composables/useRevealMotionConfig'
@@ -10,7 +11,7 @@ import {
   shouldPersistDrupalViewScroll,
   useDrupalViewScrollRestore,
 } from '#stir/composables/useDrupalViewScrollRestore'
-import { createItemOrderAction, drupalViewItemOrderKey, drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
+import { drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
 import {
   imageSlotKey,
   wrapGridSlot,
@@ -43,20 +44,8 @@ const inheritedQueryNamespace = inject(drupalViewQueryNamespaceKey, undefined)
 const parentImageSlot = inject(imageSlotKey, undefined)
 const themeContainer = useAppConfig().stirTheme.media.image.container
 
-// Drupal marks a View it lets the current user reorder. The View gets its own
-// edit tab for it, and the tab of each card inside it offers it too.
-const itemOrderParagraphId = computed(() => {
-  const paragraphId = Number(props.paragraphId)
-
-  return props.itemOrder === true && Number.isInteger(paragraphId) && paragraphId > 0
-    ? paragraphId
-    : null
-})
-const itemOrderActions = computed(() => itemOrderParagraphId.value === null
-  ? []
-  : [createItemOrderAction(itemOrderParagraphId.value)])
-
-provide(drupalViewItemOrderKey, itemOrderParagraphId)
+// The View gets its own Reorder tab; each card's tab inside it offers it too.
+const { itemOrderActions } = useItemOrder(() => props.itemOrder, () => props.paragraphId)
 
 provide(imageSlotKey, computed(() => wrapGridSlot(parentImageSlot?.value, themeContainer, {
   container: props.container,

@@ -21,7 +21,7 @@ const error = ref('')
 const announcement = ref('')
 const contract = ref<ViewItemOrderResponse | null>(null)
 const items = ref<ViewItemOrderItem[]>([])
-const newItems = ref<'first' | 'last'>('last')
+const newItems = ref<'first' | 'last' | null>('last')
 const newItemOptions = [
   { label: 'At the end', value: 'last' },
   { label: 'At the start', value: 'first' },
@@ -82,7 +82,7 @@ async function save(ids: number[]): Promise<void> {
   try {
     const response = await $fetch<ViewItemOrderResponse>(endpoint.value, {
       method: 'POST',
-      body: { ids, revisionId: contract.value.revisionId, newItems: newItems.value },
+      body: { ids, revisionId: contract.value.revisionId, ...(newItems.value ? { newItems: newItems.value } : {}) },
     })
 
     accept(response)
@@ -167,7 +167,7 @@ defineExpose({ dirty, handleOpen, items, load, move, save })
               </EditSortableItem>
             </VueDraggable>
 
-            <UFormField label="New items appear">
+            <UFormField v-if="newItems" label="New items appear">
               <URadioGroup
                 v-model="newItems"
                 :items="newItemOptions"
