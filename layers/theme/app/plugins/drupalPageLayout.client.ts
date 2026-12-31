@@ -11,17 +11,30 @@ export default defineNuxtPlugin({
   // Named so a site can map the layout after it with dependsOn.
   name: 'stir:drupal-page-layout',
   setup(nuxtApp) {
-    addRouteMiddleware('drupal-page-layout', async (to) => {
+    addRouteMiddleware('drupal-page-layout', async (to, from) => {
       forgetPrefetchedPage(nuxtApp)
 
       // A server-rendered page already carries its layout into hydration.
       if (!takesDrupalPageLayout(to) || (nuxtApp.isHydrating && nuxtApp.payload.serverRendered)) return
 
+      const { path } = useResolvedPageRequest(to)
+
+      // Only the query or hash changed (a View's pager, filter or sort): the
+      // page stays on screen, keyed by its path, and never reads a payload
+      // fetched here. Keep its layout and leave Drupal alone.
+      if (
+        from.meta.layout
+        && takesDrupalPageLayout(from)
+        && useResolvedPageRequest(from).path.value === path.value
+      ) {
+        to.meta.layout = from.meta.layout
+        return
+      }
+
       // The router loads the page's chunk only after middleware; load it while
       // Drupal answers instead.
       preloadRouteComponents(to)
 
-      const { path } = useResolvedPageRequest(to)
       let page: { page_layout?: unknown } | undefined
 
       try {

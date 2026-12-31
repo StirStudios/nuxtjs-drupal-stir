@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** in the browser, a navigation that changes only a Drupal page's
+  query or hash (a View's pager, filter or sort) keeps the page's layout and
+  no longer fetches the whole page from Drupal in route middleware. That
+  fetch was never used, since the page stays on screen, and it held up the
+  URL change. Navigating to another page still fetches it once, as before.
 - **Fixed:** paging a Drupal View no longer flickers. The cards on screen
   stay until the next page arrives and are then replaced once; cards the new
   page shares with the old one stay mounted. The skeleton (or a site's
