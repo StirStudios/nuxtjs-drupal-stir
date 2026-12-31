@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
     :dismissible="false"
     side="right"
     title="Edit in Drupal"
-    :ui="{ content: 'admin-ui max-w-[min(56rem,100vw)] sm:max-w-[min(56rem,100vw)]', title: 'text-base font-semibold', body: 'p-0 sm:p-0 flex' }"
+    :ui="{ content: 'admin-ui admin-ui-scope max-w-[min(56rem,100vw)] sm:max-w-[min(56rem,100vw)]', title: 'text-base font-semibold', body: 'p-0 sm:p-0 flex' }"
     @close:prevent="requestClose"
   >
     <template #actions>
