@@ -1,0 +1,15 @@
+{
+  "entityType": "paragraph",
+  "entityId": "42",
+  "fieldName": "field_media",
+  "cardinality": -1,
+  "bundles": [
+    {
+      "id": "image",
+      "label": "Image",
+      "extensions": "png gif jpg jpeg webp",
+      "maxBytes": 20971520,
+      "altRequired": true
+    }
+  ]
+}

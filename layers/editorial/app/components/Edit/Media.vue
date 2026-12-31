@@ -155,7 +155,7 @@ defineExpose({ dirty, handleOpen, items, pick, remove, save })
                   :label="`Alt text for ${item.name}`"
                   :required="bundle.altRequired && sendsAlt(item)"
                 >
-                  <UInput v-model="item.alt" class="w-full" @update:model-value="item.altSuggested = false" />
+                  <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
                 </UFormField>
                 <UButton
                   v-if="!single"

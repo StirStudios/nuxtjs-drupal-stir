@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.48.0",
+  "contractVersion": "1.49.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -250,6 +250,16 @@
       "capability": "layout.editing",
       "schema": "schemas/editable-text.schema.json",
       "fixtures": ["fixtures/editable-text-paragraph.json", "fixtures/editable-text-error.json"]
+    },
+    "layout.editing.media.target": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-media-target.schema.json",
+      "fixtures": ["fixtures/editable-media-target.json"]
+    },
+    "layout.editing.media": {
+      "capability": "layout.editing",
+      "schema": "schemas/editable-media.schema.json",
+      "fixtures": ["fixtures/editable-media-field.json", "fixtures/editable-media-upload.json", "fixtures/editable-media-duplicate.json", "fixtures/editable-media-library.json"]
     },
     "layout.editing.presentation": {
       "capability": "layout.editing",

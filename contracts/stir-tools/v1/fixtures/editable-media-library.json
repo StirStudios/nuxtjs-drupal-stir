@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "mid": 12,
+      "bundle": "image",
+      "name": "Beach",
+      "thumb": "https://cms.example.com/sites/default/files/styles/media_library/public/beach.jpg",
+      "width": 1600,
+      "height": 900,
+      "alt": "A beach"
+    }
+  ],
+  "next": null
+}

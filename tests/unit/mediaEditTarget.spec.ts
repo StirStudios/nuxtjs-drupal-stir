@@ -7,6 +7,7 @@ import {
   normalizeMediaEditTarget,
 } from '../../layers/theme/app/utils/mediaEditTarget'
 import { createUpstreamMediaEditError } from '../../layers/editorial/server/utils/mediaEditApi'
+import { readContractJson } from '../contracts/contractFiles'
 
 const image = { id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
 const target = { entityType: 'paragraph', entityId: '12', fieldName: 'field_media', cardinality: -1, bundles: [image] }
@@ -57,5 +58,21 @@ describe('media edit upstream errors', () => {
 
     expect(server.statusCode).toBe(502)
     expect(server.statusMessage).toBe('Fallback')
+  })
+})
+
+describe('Stir Tools media contract fixtures', () => {
+  it('reads Drupal\'s target as sent', () => {
+    const target = readContractJson('fixtures/editable-media-target.json')
+
+    expect(normalizeMediaEditTarget(target)).toEqual(target)
+  })
+
+  it('keeps Drupal\'s duplicate answer for the panel', () => {
+    const duplicate = readContractJson('fixtures/editable-media-duplicate.json') as { message: string, item: unknown }
+    const error = createUpstreamMediaEditError({ statusCode: 409, data: duplicate }, 'Fallback')
+
+    expect(error.statusMessage).toBe(duplicate.message)
+    expect(error.data).toEqual({ duplicate: true, item: duplicate.item })
   })
 })
