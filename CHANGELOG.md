@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** Reorder items shows a list as tiles, as the media editor's
+  library does: each item's picture captioned with its name, or the name alone
+  when it has no picture, in a window as wide as the media editor. `EditMediaTile`
+  is shared for this: its `selected` and `missingAlt` are optional, `fallback:
+  'name'` shows the name in place of a picture, and `tag: 'div'` makes a tile
+  that does nothing on a click.
+
 - **Added:** editors can change a video from the website. A media field that
   takes videos shows Change video, and its window lists the videos already in
   the media library to choose from; videos are never uploaded here, so it has

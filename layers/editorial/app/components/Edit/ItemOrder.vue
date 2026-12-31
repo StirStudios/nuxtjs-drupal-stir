@@ -27,7 +27,8 @@ const newItemOptions = [
   { label: 'At the start', value: 'first' },
 ]
 const modalUi = {
-  content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-lg`,
+  // As wide as the media editor: the items are tiles, as in its library.
+  content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-2xl lg:max-w-4xl`,
   body: 'space-y-4',
   footer: 'flex-wrap justify-between gap-2',
 }
@@ -129,14 +130,19 @@ defineExpose({ dirty, handleOpen, items, load, move, save })
           </div>
 
           <template v-else-if="contract?.orderable">
+            <!-- The media editor's tiles: an item's picture, or its name when
+                 it has none, captioned beneath when it has a picture. -->
             <VueDraggable
               v-model="items"
               :animation="180"
               aria-label="Items in display order"
-              class="flex flex-col gap-2"
+              class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6"
+              :delay="150"
+              :delay-on-touch-only="true"
               ghost-class="layout-drag-ghost"
               handle=".layout-drag-handle"
               tag="ol"
+              @end="announcement = 'Order changed.'"
             >
               <EditSortableItem
                 v-for="(item, index) in items"
@@ -144,16 +150,13 @@ defineExpose({ dirty, handleOpen, items, load, move, save })
                 :first="index === 0"
                 :label="item.label"
                 :last="index === items.length - 1"
+                tile
                 @move="direction => move(index, direction)"
               >
-                <img
-                  v-if="item.image"
-                  alt=""
-                  class="size-8 shrink-0 rounded-sm object-cover"
-                  loading="lazy"
-                  :src="item.image"
-                >
-                <span class="truncate text-sm font-medium text-highlighted">{{ item.label }}</span>
+                <EditMediaTile fallback="name" :item="{ thumb: item.image, name: item.label }" tag="div" />
+                <template v-if="item.image" #footer>
+                  <span class="mt-1.5 block truncate text-xs text-highlighted" :title="item.label">{{ item.label }}</span>
+                </template>
               </EditSortableItem>
             </VueDraggable>
 
