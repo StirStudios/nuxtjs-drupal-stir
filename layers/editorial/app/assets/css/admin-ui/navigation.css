@@ -40,12 +40,70 @@
   background-color: var(--admin-bg-muted);
 }
 
-/* Edit controls and outline float above the page (Edit/Controls.vue); the
-   block itself is left untouched. */
+/* Edit controls and outline are drawn above the page at their block's place
+   (Edit/Controls.vue sets the block's first and last elements as anchors).
+   The browser keeps them on the block as it scrolls, resizes or moves. */
 .admin-ui-controls.admin-ui-controls-active,
 .admin-ui-controls:is(:hover, :focus-within),
 .admin-ui-controls:has([aria-expanded='true']) {
   @apply pointer-events-auto opacity-100;
+}
+
+/* The highest the tab may sit: below the site header's resting height, so
+   reaching a tab never crosses the header; inside the header or a panel,
+   just below its top edge. */
+:root {
+  --stir-edit-ceiling: calc(var(--ui-header-height, 0px) + 0.5rem);
+  --stir-edit-tab-height: 1.875rem;
+}
+
+/* A carousel's moving track becomes the box a slide's tab is placed in, so
+   the header height no longer applies inside it either. */
+[data-stir-site-header],
+[role='dialog'],
+[aria-roledescription='carousel'] {
+  --stir-edit-ceiling: 0.5rem;
+}
+
+@supports (anchor-name: --a) {
+  /* Each anchor() has a fallback for a block that is itself the box the tab
+     is placed in (a transformed block, such as the site header): the browser
+     cannot anchor to it then, and its own edges (0 and 100%) are the same
+     place. */
+  .admin-ui-controls {
+    /* Above the block's top-right corner; without room above, just inside
+       it, but never past its bottom edge. A block taller than the screen
+       keeps its tab in view while any of it shows. */
+    top: min(
+      max(
+        var(--stir-edit-ceiling),
+        calc(anchor(var(--stir-edit-first) top, 0px) - var(--stir-edit-tab-height) - 0.375rem)
+      ),
+      calc(anchor(var(--stir-edit-last) bottom, 100%) - var(--stir-edit-tab-height) - 0.375rem)
+    );
+    right: max(0.5rem, anchor(var(--stir-edit-first) right, 0px));
+    height: var(--stir-edit-tab-height);
+  }
+
+  .admin-ui-controls-below {
+    top: calc(anchor(var(--stir-edit-last) bottom, 100%) + 0.375rem);
+  }
+
+  .admin-ui-outline {
+    top: calc(anchor(var(--stir-edit-first) top, 0px) - 4px);
+    right: calc(anchor(var(--stir-edit-first) right, 0px) - 4px);
+    bottom: calc(anchor(var(--stir-edit-last) bottom, 0px) - 4px);
+    left: calc(anchor(var(--stir-edit-first) left, 0px) - 4px);
+  }
+}
+
+/* A browser without anchor positioning shows no floating tab or outline;
+   editors still edit through the admin bar. */
+@supports not (anchor-name: --a) {
+  .admin-ui-controls,
+  .admin-ui-outline {
+    display: none;
+  }
 }
 
 .admin-ui-outline {

@@ -17,9 +17,13 @@ with the dock already open or folded.
 A block's edit actions float in a small tab above its top-right corner, with a
 dashed outline around the block, while the mouse is over it or focus is inside
 it. Only the innermost block shows them, and the outline turns solid while its
-text is being edited. Both are drawn above the page (`Edit/Controls.vue`,
-`useEditHover`), so they never cover the block's text and a section that
-clips overflow cannot hide them. The block's own markup and classes are left
+text is being edited. Both are drawn above the page and kept on the block by
+the browser (CSS anchor positioning: `Edit/Controls.vue` names the block's
+first and last elements as anchors, `admin-ui/navigation.css` places the tab
+and outline), so they never cover the block's text, a section that clips
+overflow cannot hide them, and they follow the block as it scrolls, resizes
+or moves with no measuring in script. `useEditHover` only decides which block
+is active. A browser without anchor positioning shows no tabs. The block's own markup and classes are left
 as visitors get them. The block is the element the tab sits in; where the
 component around the tab has no element of its own (it renders a fragment),
 the block is the elements that component renders, so no wrapper is needed.

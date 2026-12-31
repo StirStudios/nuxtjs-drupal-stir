@@ -13,6 +13,15 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** the browser now keeps each edit tab and its outline on their
+  block (CSS anchor positioning) instead of script measuring the block on
+  every scroll, resize and animation. Tabs no longer drift when a parent
+  moves, such as a modal opening or a carousel sliding, and a slide's tab sits
+  in the slide's corner. The block's markup is unchanged. `useEditHover` no
+  longer returns `rect`. Browsers without anchor positioning (older than
+  Chrome 125, Safari 26, Firefox 147) show no edit tabs.
+- **Fixed:** CI's inventory check no longer fails after a local perf run: the
+  inventory reads the committed file list and perf report.
 - **Changed:** in an orderable list (a View or a paragraph's items), each
   card's or item's edit tab now offers Reorder too, as well as the list's own
   tab, which is hard to reach past the cards. Blocks inside a card do not

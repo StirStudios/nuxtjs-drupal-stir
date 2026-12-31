@@ -1,5 +1,5 @@
-import { computed, effectScope, shallowRef, watch, type ShallowRef } from 'vue'
-import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { effectScope, shallowRef, type ShallowRef } from 'vue'
+import { useEventListener } from '@vueuse/core'
 
 const EDITABLE = '[data-stir-editable]'
 const CONTROLS = '[data-admin-ui-controls]'
@@ -26,8 +26,6 @@ type EditHover = {
   active: ShallowRef<EditBlock | null>
   /** Whether text inside the active block is being edited. */
   editing: ShallowRef<boolean>
-  /** The active block's box on screen, kept current while it moves. */
-  rect: ShallowRef<DOMRect | null>
 }
 
 let state: EditHover | undefined
@@ -69,25 +67,6 @@ function ownerOf(target: EventTarget | null): EditBlock | null {
 
 const holdsIn = (container: Element, block: EditBlock) => block.elements.some(element => container.contains(element))
 const holds = (block: EditBlock | null, node: Node) => Boolean(block?.elements.some(element => element.contains(node)))
-
-// The box around every element of the block.
-function boxOf(block: EditBlock | null): DOMRect | null {
-  let top = Infinity
-  let left = Infinity
-  let right = -Infinity
-  let bottom = -Infinity
-
-  for (const element of block?.elements ?? []) {
-    const rect = element.getBoundingClientRect()
-
-    top = Math.min(top, rect.top)
-    left = Math.min(left, rect.left)
-    right = Math.max(right, rect.right)
-    bottom = Math.max(bottom, rect.bottom)
-  }
-
-  return top === Infinity ? null : new DOMRect(left, top, right - left, bottom - top)
-}
 
 // Inside a panel, unless the panel holds editable blocks of its own (a
 // drawer showing a page): those are edited like any other.
@@ -146,34 +125,17 @@ function create(): EditHover {
 
     clearTimeout(timer)
     active.value = owner
-    // A tab focused right after a refresh may belong to the same block, so
-    // measure again rather than wait for the block to change.
-    measure()
     refreshEditing()
   })
   useEventListener(document, 'focusout', () => queueMicrotask(refreshEditing))
 
-  const rect = shallowRef<DOMRect | null>(null)
-  let frame = 0
-  const measure = () => {
-    if (!active.value && !rect.value) return
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      rect.value = boxOf(active.value)
-    })
-  }
-
-  watch(active, measure)
-  useResizeObserver(computed(() => active.value?.elements ?? []), measure)
-  useEventListener(window, 'scroll', measure, { capture: true, passive: true })
-  useEventListener(window, 'resize', measure, { passive: true })
-
-  return { active, editing, rect }
+  return { active, editing }
 }
 
 /**
- * Tracks which editable block the editor is pointing at or working in, so
- * its outline and tab float above the page instead of inside the block.
+ * Tracks which editable block the editor is pointing at or working in. Only
+ * that block shows its tab and outline; the browser keeps them on it (CSS
+ * anchor positioning, Edit/Controls.vue).
  */
 export function useEditHover(): EditHover {
   state ??= effectScope(true).run(create)!
