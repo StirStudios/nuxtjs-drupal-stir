@@ -92,7 +92,7 @@ async function startEditing() {
 }
 
 const refreshPage = usePageRefresh()
-const shell = useTemplateRef<{ focusControls?: () => void }>('shell')
+const shell = useTemplateRef<{ focusControls?: () => void, editKey?: string }>('shell')
 
 function stopEditing() {
   isEditing.value = false
@@ -102,13 +102,22 @@ function stopEditing() {
 
 // Closes the editor and returns focus to the tab that opened it, so
 // keyboard work carries on there, whether the edit was saved or cancelled.
-async function closeAndRefocus() {
+async function closeAndRefocus(key = shell.value?.editKey) {
+
   stopEditing()
   await nextTick()
-  shell.value?.focusControls?.()
+  // A refresh after a save can replace this block with a new one; then focus
+  // that one's tab, not the page body.
+  if (shell.value?.focusControls) shell.value.focusControls()
+  else if (key && import.meta.client) {
+    document.querySelector<HTMLElement>(`[data-stir-edit="${CSS.escape(key)}"] > [data-admin-ui-controls] button`)?.focus()
+  }
 }
 
 async function handleSaved(value: string) {
+  // Read before the refresh, which may replace this block.
+  const key = shell.value?.editKey
+
   renderedText.value = value
   emit('saved', value)
   isLoadingEditor.value = true
@@ -118,7 +127,7 @@ async function handleSaved(value: string) {
     // give the page a new URL.
     await refreshPage()
   } finally {
-    await closeAndRefocus()
+    await closeAndRefocus(key)
   }
 }
 
@@ -154,7 +163,7 @@ watch(
           :edit-target="editTarget!"
           :label="label"
           :source-text="editSourceText ?? sourceText"
-          @cancel="closeAndRefocus"
+          @cancel="closeAndRefocus()"
           @saved="handleSaved"
         />
 

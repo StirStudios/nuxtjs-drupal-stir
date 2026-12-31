@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   entityMediaApiPath,
   mediaAcceptList,
+  mediaEditBelongsTo,
   mediaFieldDescription,
   mediaFieldLimit,
   mediaFileProblem,
@@ -101,3 +102,20 @@ describe('Stir Tools media contract fixtures', () => {
     expect(error.data).toEqual({ duplicate: true, item: duplicate.item })
   })
 })
+
+describe('mediaEditBelongsTo', () => {
+  const target = { entityType: 'paragraph', entityId: '42', fieldName: 'field_media', cardinality: 1, bundles: [] }
+
+  it('matches the tab\'s paragraph id first', () => {
+    expect(mediaEditBelongsTo(target, 42)).toBe(true)
+    expect(mediaEditBelongsTo(target, 43, '/paragraph/42/edit')).toBe(false)
+  })
+
+  it('matches the entity in an edit link, singular or plural', () => {
+    expect(mediaEditBelongsTo(target, undefined, '/stir_layout_builder/node/2015/paragraphs/42/edit')).toBe(true)
+    expect(mediaEditBelongsTo(target, undefined, '/paragraph/42/edit?destination=/about')).toBe(true)
+    expect(mediaEditBelongsTo(target, undefined, '/stir_layout_builder/node/2015/paragraphs/420/edit')).toBe(false)
+    expect(mediaEditBelongsTo({ ...target, entityType: 'node', entityId: '2015' }, undefined, '/stir_layout_builder/node/2015/paragraphs/42/edit')).toBe(false)
+  })
+})
+

@@ -25,11 +25,14 @@ export function findElementMediaEdit(
   return null
 }
 
-/** Whether an edit tab's paragraph id or edit link names this target's entity. */
+/**
+ * Whether an edit tab's paragraph id, or the entity its edit link edits (the
+ * one before `/edit`, not a host earlier in the path), is this target's.
+ */
 export function mediaEditBelongsTo(target: MediaEditTarget, id?: number | string, link?: string): boolean {
   if (id !== undefined && id !== null && id !== '') return String(id) === target.entityId
 
-  return Boolean(link && new RegExp(`/${target.entityType}/${target.entityId}(?:/|$|\\?)`).test(link))
+  return Boolean(link && new RegExp(`/${target.entityType}s?/${target.entityId}/edit(?:$|[/?#])`).test(link))
 }
 
 const text = (value: unknown): string =>

@@ -264,7 +264,11 @@ function focusControls(): void {
   shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
 }
 
-defineExpose({ focusControls })
+// Names this text's tab across a re-render, so focus can find the new one
+// after a save replaces the block (see focusEditControls).
+const editKey = computed(() => props.id ? `${props.id}:${props.quickEditLabel ?? ''}` : undefined)
+
+defineExpose({ focusControls, editKey })
 </script>
 
 <template>
@@ -272,6 +276,7 @@ defineExpose({ focusControls })
     v-if="isolatesControls"
     ref="shell"
     :class="['admin-ui-edit-shell', clickToEdit && 'admin-ui-click-edit']"
+    :data-stir-edit="editKey"
     @click="handleContentClick"
   >
     <slot

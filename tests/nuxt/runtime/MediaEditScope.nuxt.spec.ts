@@ -27,7 +27,7 @@ describe('the images tab from the renderer', () => {
   it('gives an element\'s own tab the images target Drupal sends beside its field', async () => {
     const wrapper = await render({
       element: 'paragraph-hero',
-      props: { id: 7, editLink: '/paragraph/7/edit', mediaMediaEdit: target },
+      props: { id: 7, editLink: '/stir_layout_builder/node/2015/paragraphs/7/edit', mediaMediaEdit: target },
       slots: {},
     })
 
@@ -37,7 +37,7 @@ describe('the images tab from the renderer', () => {
   it('does not hand it on to elements nested inside', async () => {
     const wrapper = await render({
       element: 'paragraph-hero',
-      props: { id: 7, editLink: '/paragraph/7/edit', mediaMediaEdit: target },
+      props: { id: 7, editLink: '/stir_layout_builder/node/2015/paragraphs/7/edit', mediaMediaEdit: target },
       slots: {
         footer: [{ element: 'paragraph-text', props: { id: 8, editLink: '/paragraph/8/edit', text: '<p>Inside</p>' } }],
       },
@@ -47,7 +47,7 @@ describe('the images tab from the renderer', () => {
   })
 
   it('shows no images tab without a target', async () => {
-    const wrapper = await render({ element: 'paragraph-hero', props: { id: 7, editLink: '/paragraph/7/edit' }, slots: {} })
+    const wrapper = await render({ element: 'paragraph-hero', props: { id: 7, editLink: '/stir_layout_builder/node/2015/paragraphs/7/edit' }, slots: {} })
 
     expect(wrapper.find('[aria-label="Change the images in this block"]').exists()).toBe(false)
   })
@@ -61,7 +61,7 @@ describe('the images tab from the renderer', () => {
   it('keeps a Hero\'s image for editors', async () => {
     const wrapper = await render({
       element: 'paragraph-hero',
-      props: { id: 7, editLink: '/paragraph/7/edit', mediaMediaEdit: target },
+      props: { id: 7, editLink: '/stir_layout_builder/node/2015/paragraphs/7/edit', mediaMediaEdit: target },
       slots: { media: [image(1)] },
     })
 
@@ -72,7 +72,7 @@ describe('the images tab from the renderer', () => {
   it('keeps both of a Media block\'s images for editors', async () => {
     const wrapper = await render({
       element: 'paragraph-media',
-      props: { id: 9, editLink: '/paragraph/9/edit', mediaMediaEdit: { ...target, entityId: '9' } },
+      props: { id: 9, editLink: '/stir_layout_builder/node/2015/paragraphs/9/edit', mediaMediaEdit: { ...target, entityId: '9' } },
       slots: { media: [image(2), image(3)] },
     })
     const shown = srcs(wrapper)
