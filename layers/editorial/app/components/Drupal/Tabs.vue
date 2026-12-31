@@ -358,6 +358,8 @@ const links = computed(() => {
 
   return [...baseLinks, ...tasks, [accountItem]]
 })
+
+const { enabled: editPanelEnabled } = useEditPanel()
 </script>
 
 <template>
@@ -397,6 +399,9 @@ const links = computed(() => {
       </div>
     </div>
   </UTheme>
+  <!-- One panel for every Full edit tab on the page; off unless the site
+       turns on stirTheme.editPanel. -->
+  <LazyEditPanel v-if="editPanelEnabled" />
   <!-- Outside the bar's theme, whose navigation styles are for a top bar. -->
   <DrupalAdminMenu
     v-if="hasAdminMenuAccess"

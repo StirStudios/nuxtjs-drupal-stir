@@ -18,6 +18,8 @@ export default defineAppConfig({
 
   stirTheme: {
     showPdf: false,
+    // Drupal's edit forms in a panel over the page (needs Stir Tools' embed).
+    editPanel: false,
     showBreadcrumbs: false,
 
     // Choices editors make in Drupal's Surface and Variant fields. Projects

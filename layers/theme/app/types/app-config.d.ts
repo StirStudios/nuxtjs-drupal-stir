@@ -620,6 +620,12 @@ type StirThemePresentationConfig = {
 type StirThemeConfig = {
   presentation?: StirThemePresentationConfig
   showPdf?: boolean
+  /**
+   * Opens Drupal's edit forms in a panel over the page instead of leaving it.
+   * Needs Drupal's embedded form display; where it doesn't load, the tab
+   * opens the full page as before. Off by default.
+   */
+  editPanel?: boolean
   showBreadcrumbs?: boolean
   loadingIndicator?: string | false
   container?: ClassValue
