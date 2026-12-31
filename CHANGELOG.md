@@ -13,6 +13,17 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Edit one-off dates in place.** New global `EditableDate` wraps a date line;
+  given the `<field>Edit` target Stir Tools sends beside a `stir_smart_date`
+  field (`editorMode: 'date'`), editors change start, end and all-day for each
+  date, add and remove dates, and save with the page refreshed after. A
+  repeating date offers the full form (`editLink`) instead; `empty` shows an
+  "Add date" prompt. Visitors see the slot alone. **New server route:**
+  `/api/entity-dates/{entityType}/{entityId}/{fieldName}` (GET, POST), proxied
+  to Stir Tools' `.../dates`. **New:** `DateEditTarget`, `DateEditItem`,
+  `DateEditResponse`, `normalizeDateEditTarget()`, `dateEditApiPath()`.
+- Edit tabs stay below a drawer's top edge even when its content fits without
+  scrolling, and a tab focused after a save takes its place at once.
 - **Headings and dates of paragraphs edit in place** where Stir Tools sends
   their targets (contract 1.50.0): Feature, Layout and Timeline headings and
   timeline dates; Hero uses Drupal's `headerEdit` when sent. Tab titles and

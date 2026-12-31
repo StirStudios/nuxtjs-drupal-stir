@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "revisionId": 99,
+  "cardinality": -1,
+  "required": false,
+  "recurring": false,
+  "timezone": "America/Los_Angeles",
+  "items": [
+    {
+      "start": "2026-11-05T19:00",
+      "end": "2026-11-05T21:00",
+      "allDay": false,
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "start": "2026-11-07T00:00",
+      "end": "2026-11-08T23:59",
+      "allDay": true,
+      "timezone": "America/Los_Angeles"
+    }
+  ]
+}

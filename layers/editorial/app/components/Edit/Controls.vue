@@ -52,7 +52,8 @@ let lastPosition: { top: string, left: string } | undefined
 // own header and Close button.
 function scrollerOf(element: HTMLElement | null): HTMLElement | null {
   for (let node = element?.parentElement; node; node = node.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight) return node
+    // A drawer's body counts even when its content fits without scrolling.
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node
   }
   return null
 }

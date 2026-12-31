@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-dates.schema.json",
+  "title": "Stir inline date editing response",
+  "description": "Reading or replacing the one-off dates in a field, from /stir-layout-builder/entity/{type}/{id}/{field}/dates. An end equal to its start means there is no end time. Responses are private, no-store.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "revisionId",
+        "cardinality",
+        "required",
+        "recurring",
+        "timezone",
+        "items"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "revisionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Send it back when saving; null for content without revisions."
+        },
+        "cardinality": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "recurring": {
+          "type": "boolean",
+          "description": "The dates repeat, so items is empty and saving is refused."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site's time zone, for new dates."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end",
+              "allDay",
+              "timezone"
+            ],
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                "description": "Clock time in the item's time zone, without an offset."
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
+                "description": "Clock time in the item's time zone, without an offset."
+              },
+              "allDay": {
+                "type": "boolean"
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "message"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

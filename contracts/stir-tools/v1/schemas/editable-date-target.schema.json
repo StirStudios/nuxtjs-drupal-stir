@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stirstudios.dev/contracts/v1/editable-date-target.schema.json",
+  "title": "Stir inline date editing target",
+  "description": "The <name>Edit prop of a Smart Date field shown with stir_smart_date, sent when the visitor may edit it. An empty field sends it without its value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entityType",
+    "entityId",
+    "fieldName",
+    "editorMode",
+    "recurring"
+  ],
+  "properties": {
+    "entityType": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[0-9]+$"
+    },
+    "fieldName": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "editorMode": {
+      "const": "date"
+    },
+    "recurring": {
+      "type": "boolean",
+      "description": "The dates repeat: link to the full Drupal form instead."
+    }
+  }
+}

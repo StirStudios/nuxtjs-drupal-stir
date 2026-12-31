@@ -82,6 +82,9 @@ function create(): EditHover {
 
     clearTimeout(timer)
     active.value = owner
+    // A tab focused right after a refresh may belong to the same block, so
+    // measure again rather than wait for the block to change.
+    measure()
     refreshEditing()
   })
   useEventListener(document, 'focusout', () => queueMicrotask(refreshEditing))

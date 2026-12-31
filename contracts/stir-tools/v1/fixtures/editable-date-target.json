@@ -1,0 +1,7 @@
+{
+  "entityType": "node",
+  "entityId": "42",
+  "fieldName": "field_datetime",
+  "editorMode": "date",
+  "recurring": false
+}
