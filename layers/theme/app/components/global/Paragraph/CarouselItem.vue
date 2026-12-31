@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { cloneVNode, type VNode } from 'vue'
 import { resolveDrupalLink, type DrupalLink } from '#stir/utils/drupalLink'
+import { normalizeMediaEditTarget } from '#stir/utils/mediaEditTarget'
 
 const props = defineProps<{
+  id?: number | string
+  parentUuid?: string
+  editLink?: string
+  mediaMediaEdit?: unknown
   label?: string
   // Sent for editors; the label sits inside the slide's link, so it is
   // edited in the full form.
@@ -26,6 +31,8 @@ const itemClass = computed(() => [
   !props.label?.trim() && '[&>.media]:w-full [&>.media]:[contain-intrinsic-inline-size:11rem]',
 ])
 const ULink = resolveComponent('ULink')
+// The slide's image is changed from its own tab, beside the link, never inside it.
+const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMediaEdit))
 </script>
 
 <template>
@@ -42,4 +49,5 @@ const ULink = resolveComponent('ULink')
     <component :is="node" v-for="(node, index) in media" :key="node.key ?? index" />
     <span v-if="label" class="whitespace-nowrap">{{ label }}</span>
   </component>
+  <EditLink v-if="mediaEditTarget" :id="id" :link="editLink" :media-edit="mediaEditTarget" :parent-uuid="parentUuid" />
 </template>

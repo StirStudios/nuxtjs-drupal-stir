@@ -27,6 +27,11 @@ const orientationOptions = [
   { label: 'Portrait', value: 'portrait' },
   { label: 'Square', value: 'square' },
 ]
+const orientationIcon: Record<MediaImageOrientation, string> = {
+  landscape: 'i-lucide-rectangle-horizontal',
+  portrait: 'i-lucide-rectangle-vertical',
+  square: 'i-lucide-square',
+}
 const orientationLabel: Record<MediaImageOrientation, string> = { landscape: 'Landscape', portrait: 'Portrait', square: 'Square' }
 const items = ref<MediaLibraryItem[]>([])
 const next = ref<number | null>(null)
@@ -175,7 +180,10 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
 </script>
 
 <template>
-  <div ref="root" class="flex min-h-0 flex-1 flex-col gap-3">
+  <!-- Never shorter than its drop area, search and a row of images: on a short
+       screen, or with many chosen images, the window body scrolls instead of
+       letting the library slide under the chosen list. -->
+  <div ref="root" class="flex min-h-[22rem] flex-1 flex-col gap-3">
     <!-- Dropping works anywhere in the window; this area shows where, and its
          button is the way in for keyboard and touch. -->
     <div
@@ -281,12 +289,22 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
             >
               <UIcon class="text-inverted size-4" name="i-lucide-check" />
             </span>
-            <span v-if="item.orientation || (item.bundle === bundle.id && !item.alt)" class="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
-              <span v-if="item.orientation" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">{{ orientationLabel[item.orientation] }}</span>
-              <span v-if="item.bundle === bundle.id && !item.alt" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">No alt text</span>
-            </span>
+            <!-- Only a warning sits on the photo; the orientation is a quiet
+                 caption under it, so the grid stays about the images. -->
+            <UBadge
+              v-if="item.bundle === bundle.id && !item.alt"
+              class="absolute start-1.5 top-1.5 shadow"
+              color="warning"
+              icon="i-lucide-triangle-alert"
+              label="No alt text"
+              size="sm"
+              variant="solid"
+            />
           </span>
-          <span class="text-muted mt-1.5 block truncate text-xs" :title="item.name">{{ item.name }}</span>
+          <span class="mt-1.5 block truncate text-xs text-highlighted" :title="item.name">{{ item.name }}</span>
+          <span v-if="item.orientation" class="text-muted flex items-center gap-1 text-[0.6875rem]">
+            <UIcon class="size-3" :name="orientationIcon[item.orientation]" />{{ orientationLabel[item.orientation] }}
+          </span>
         </button>
       </li>
     </ul>

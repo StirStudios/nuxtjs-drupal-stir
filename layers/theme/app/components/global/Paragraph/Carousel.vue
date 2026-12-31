@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useItemOrder } from '#stir/composables/useItemOrder'
+import { normalizeMediaEditTarget } from '#stir/utils/mediaEditTarget'
 import type { VNode } from 'vue'
 import {
   useIntersectionObserver,
@@ -52,6 +53,7 @@ const props = withDefaults(defineProps<{
 
   editLink?: string
   itemOrder?: boolean
+  mediaMediaEdit?: unknown
 }>(), {
   carouselInterval: undefined,
   direction: undefined,
@@ -63,6 +65,7 @@ const props = withDefaults(defineProps<{
   marqueeDuration: undefined,
   marqueeOrientation: undefined,
   marqueePauseOnHover: true,
+  mediaMediaEdit: undefined,
   parentUuid: undefined,
   presentation: undefined,
   region: undefined,
@@ -72,6 +75,8 @@ const props = withDefaults(defineProps<{
 
 // Drupal's item_order: the tab offers "Reorder items" for the child items.
 useItemOrder(() => props.itemOrder, () => props.id)
+// A carousel of images straight from its own media field gets the images tab.
+const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMediaEdit))
 
 const theme = useAppConfig().stirTheme
 const slots = useSlots()
@@ -293,6 +298,7 @@ function releasePointerArrowFocus(event: PointerEvent) {
     @focusin.capture="restoreFadeViewportPosition"
     @pointerup.capture="releasePointerArrowFocus"
   >
+    <EditLink :id="id" :link="editLink" :media-edit="mediaEditTarget" :parent-uuid="parentUuid" />
     <div ref="carouselRoot" :data-stir-carousel-label="baseLabel">
       <UButton
         v-if="showMotionControl"
