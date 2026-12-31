@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.57.0",
+  "contractVersion": "1.58.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -240,16 +240,6 @@
       "capability": "layout.presentation",
       "schema": "schemas/presentation-catalogue.schema.json",
       "fixtures": ["fixtures/presentation-catalogue.json"]
-    },
-    "layout.editing.embedded": {
-      "capability": "layout.editing",
-      "schema": "schemas/embedded-form-message.schema.json",
-      "fixtures": [
-        "fixtures/embedded-form-ready.json",
-        "fixtures/embedded-form-dirty.json",
-        "fixtures/embedded-form-saved.json",
-        "fixtures/embedded-form-saved-menu.json"
-      ]
     },
     "layout.editing.target": {
       "capability": "layout.editing",
