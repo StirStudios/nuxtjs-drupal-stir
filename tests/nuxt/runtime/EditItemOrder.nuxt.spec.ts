@@ -18,17 +18,19 @@ const editControlsStub = defineComponent({
 })
 
 describe('View item order', () => {
-  it('leaves reordering to the list\'s own tab: a card in an orderable list offers none', async () => {
+  it('offers Reorder on a card\'s tab in an orderable list, not on a block inside the card', async () => {
     const OrderableList = defineComponent({
       components: { EditLink },
       setup: () => useItemOrder(true, 12),
-      template: '<section><EditLink link="https://cms.example/node/4/edit"><article>Card</article></EditLink></section>',
+      template: '<section><EditLink link="https://cms.example/node/4/edit"><article>Card<EditLink :id="9" link="https://cms.example/paragraph/9/edit"><p>Block</p></EditLink></article></EditLink></section>',
     })
     const wrapper = await mountSuspended(OrderableList, {
       global: { stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub } },
     })
+    const tabs = wrapper.findAll('[data-admin-ui-controls]').map(tab => tab.attributes('data-actions'))
 
-    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toBe('full:')
+    expect(tabs).toContain('full:,order:12')
+    expect(tabs).toContain('full:')
   })
 
   it('loads the list and posts every id with the revision it read', async () => {
@@ -107,7 +109,7 @@ describe('Paragraph item order', () => {
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toContain('order:373')
   })
 
-  it('keeps reordering off the items inside the list', async () => {
+  it('offers Reorder on each item\'s tab inside the list', async () => {
     const OrderableList = defineComponent({
       components: { EditLink },
       setup: () => useItemOrder(true, 373),
@@ -117,7 +119,7 @@ describe('Paragraph item order', () => {
       global: { stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub } },
     })
 
-    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toBe('full:')
+    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toContain('order:373')
   })
 
   it('posts no new-item choice for child items', async () => {

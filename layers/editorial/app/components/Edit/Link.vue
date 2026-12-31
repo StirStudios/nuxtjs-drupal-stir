@@ -54,6 +54,13 @@ const requestUrl = useRequestURL()
 const providedLayoutEditLinks = inject(layoutEditLinksKey, null)
 const providedPresentationEditTargets = inject(presentationEditTargetsKey, null)
 const itemOrderParagraphId = inject(drupalViewItemOrderKey, null)
+// The list's tab is hard to reach past its cards, so each card or item tab
+// directly inside an orderable list offers Reorder too. The blocks inside a
+// card do not: its tab already offers it.
+const isListItem = computed(() => itemOrderParagraphId?.value != null
+  && String(props.id) !== String(itemOrderParagraphId.value))
+
+provide(drupalViewItemOrderKey, computed(() => isListItem.value ? null : itemOrderParagraphId?.value ?? null))
 const fallbackLayoutEditLinks = providedLayoutEditLinks
   ? null
   : computed(() => buildLayoutEditLinkIndex(page.value))
@@ -247,11 +254,10 @@ const actions = computed<EditAction[]>(() => {
     })
   }
 
-  // The order belongs to the list, so only the list's own tab offers it, not
-  // the cards or items inside it.
+  // The list's own tab, and each card or item tab directly inside it.
   const orderParagraphId = itemOrderParagraphId?.value ?? null
 
-  if (orderParagraphId !== null && hasLink.value && String(props.id) === String(orderParagraphId)) {
+  if (orderParagraphId !== null && hasLink.value) {
     result.push(createItemOrderAction(orderParagraphId))
   }
 

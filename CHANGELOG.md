@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** in an orderable list (a View or a paragraph's items), each
+  card's or item's edit tab now offers Reorder too, as well as the list's own
+  tab, which is hard to reach past the cards. Blocks inside a card do not
+  repeat it. No site update needed.
 - **Added:** accordion item titles edit in place. When Stir Tools sends
   `headerEdit` for an `accordion_item`, an editor clicks the title to edit it
   (heading mode, so its level is kept), and the toggle beside it still opens
