@@ -17,6 +17,9 @@ defineProps<{
   toMail?: string
   year: number
 }>()
+
+// Drupal's footer menu form, sent only to people who may change it.
+const { data: footerMenuEditLink } = useMenuEditLink('footer')
 </script>
 
 <template>
@@ -31,18 +34,20 @@ defineProps<{
       </span>
     </template>
 
-    <LazyUNavigationMenu
-      v-else-if="atom === 'menu' && menuItems.length"
-      aria-label="Footer Navigation"
-      :class="config.menu"
-      :items="menuItems"
-      :ui="{
-        list: config.menuList,
-        item: config.menuItem,
-        link: config.footerLinks,
-      }"
-      variant="link"
-    />
+    <template v-else-if="atom === 'menu' && menuItems.length">
+      <LazyUNavigationMenu
+        aria-label="Footer Navigation"
+        :class="config.menu"
+        :items="menuItems"
+        :ui="{
+          list: config.menuList,
+          item: config.menuItem,
+          link: config.footerLinks,
+        }"
+        variant="link"
+      />
+      <EditLink v-if="footerMenuEditLink" full-edit-label="Edit menu" :link="footerMenuEditLink" />
+    </template>
 
     <div
       v-else-if="atom === 'socials'"

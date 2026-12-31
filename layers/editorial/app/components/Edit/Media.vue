@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
 import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
-import { pageRefreshKey } from '#stir/utils/pageRefresh'
-import type { PageRefresh } from '#stir/utils/pageRefresh'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 import { focusEditAction } from '../../utils/editActionFocus'
@@ -22,7 +21,7 @@ interface ChosenItem extends MediaLibraryItem {
   altSuggested?: boolean
 }
 
-const refreshRenderedPage = inject<PageRefresh>(pageRefreshKey)
+const refreshRenderedPage = usePageRefresh()
 const toast = useToast()
 const open = ref(false)
 const loading = ref(false)
@@ -127,7 +126,7 @@ async function save(): Promise<void> {
       method: 'POST',
       body: { items: payload(), revisionId: revisionId.value },
     }))
-    await refreshRenderedPage?.()
+    await refreshRenderedPage()
     toast.add({ title: 'Images saved', color: 'success', icon: 'i-lucide-circle-check' })
     open.value = false
     await focusEditAction(props.action)

@@ -260,6 +260,7 @@ const toggleIconClass = computed(() =>
 )
 
 const { data: mainMenu } = await useMenu('main')
+const { data: mainMenuEditLink } = useMenuEditLink('main')
 const splitLogoMarker = computed(() => headerConfigString(theme.navigation?.logoMenuMarker))
 const splitDesktopNavClasses = computed(() =>
   headerClassName(theme.navigation.splitLogo?.desktopNav) || desktop.showFlex,
@@ -516,6 +517,7 @@ watch(menuOpen, (val) => {
         <LazyIconsColorMode v-if="showColorModeToggle" />
 
         <ReuseMenuToggle v-if="!isCenteredToggleLayout && menuToggleSide === 'right'" />
+        <EditLink v-if="mainMenuEditLink" full-edit-label="Edit menu" :link="mainMenuEditLink" />
       </div>
     </UContainer>
   </header>

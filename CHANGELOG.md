@@ -13,6 +13,16 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Edit tabs on menus and blocks.** The header and footer menus show an
+  "Edit menu" tab, linking to Drupal's menu form, when app context carries
+  `menu_edit_links` (Stir Tools contract 1.56.0); only editors fetch it. Placed
+  blocks show the `editLink` Drupal sends, also when sent as finished HTML.
+  New exports: `useMenuEditLink(menu)`, `appContextKey(path)` and
+  `usePageRefresh()`, which runs the page route's refresh (or every fetch
+  outside one). That refresh now also refreshes app context and follows a
+  redirect, so renaming a title that its URL alias comes from lands on the new
+  URL.
+
 - **Added:** in-place link editing. Button, Feature and Carousel Item take a
   `linkEdit` target (Stir Tools' `stir_editable_link` formatter) and show an
   "Edit link" tab with Text and Link boxes; the Link box searches pages by

@@ -2,6 +2,7 @@
 import { useRevealMotionConfig } from '#stir/composables/useRevealMotionConfig'
 import { useRevealMotionScope } from '#stir/composables/useRevealMotionScope'
 import { useOptimizedDrupalHtml } from '#stir/composables/useOptimizedDrupalHtml'
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import type { EditableRichTextProps } from '#stir/types'
 import {
   editableTextScopeKey,
@@ -90,6 +91,7 @@ async function startEditing() {
   isLoadingEditor.value = false
 }
 
+const refreshPage = usePageRefresh()
 const shell = useTemplateRef<{ focusControls?: () => void }>('shell')
 
 function stopEditing() {
@@ -112,7 +114,9 @@ async function handleSaved(value: string) {
   isLoadingEditor.value = true
 
   try {
-    await refreshNuxtData()
+    // The page route's refresh also follows a redirect: a new title can
+    // give the page a new URL.
+    await refreshPage()
   } finally {
     await closeAndRefocus()
   }

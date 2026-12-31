@@ -1,4 +1,4 @@
-import { pageRefreshKey, type PageRefresh } from '#stir/utils/pageRefresh'
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { focusWhenReady } from '../utils/editActionFocus'
 
 /**
@@ -7,10 +7,10 @@ import { focusWhenReady } from '../utils/editActionFocus'
  * field's tab, which the refresh rendered anew (see EditableField).
  */
 export function useFieldSave(fieldId: MaybeRefOrGetter<string>) {
-  const refreshPage = inject<PageRefresh | null>(pageRefreshKey, null)
+  const refreshPage = usePageRefresh()
 
   return async function afterSave(done: () => void): Promise<void> {
-    await (refreshPage ? refreshPage() : refreshNuxtData())
+    await refreshPage()
     done()
     await focusWhenReady(`[data-field-edit="${CSS.escape(toValue(fieldId))}"] [data-admin-ui-controls] button`)
   }

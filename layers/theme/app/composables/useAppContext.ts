@@ -86,3 +86,20 @@ export function useAppRegionBlocks(area: MaybeRefOrGetter<string>, options: AppC
   // rather than throwing once per region.
   return selectAppContext<AppContextBlock[]>(options, payload => payload.blocks?.[toValue(area)] ?? [])
 }
+
+/**
+ * The link to a menu's Drupal form, for people who may change it. Only
+ * editors ask for app context here, so visitors' pages make no extra request.
+ */
+export function useMenuEditLink(menu: 'main' | 'footer') {
+  const { hasEditorialAccess } = usePageContext()
+  const context = selectAppContext<string | undefined>({ immediate: false }, payload => payload.menu_edit_links?.[menu])
+
+  if (import.meta.client) {
+    watch(hasEditorialAccess, (editor) => {
+      if (editor && context.status.value === 'idle') void context.execute()
+    }, { immediate: true })
+  }
+
+  return { data: computed(() => hasEditorialAccess.value ? context.data.value : undefined) }
+}

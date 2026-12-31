@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, ViewItemOrderItem, ViewItemOrderResponse } from '#stir/types'
-import { pageRefreshKey } from '#stir/utils/pageRefresh'
-import type { PageRefresh } from '#stir/utils/pageRefresh'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 import { focusEditAction } from '../../utils/editActionFocus'
@@ -13,7 +12,7 @@ const props = defineProps<{
   action: EditAction
 }>()
 
-const refreshRenderedPage = inject<PageRefresh>(pageRefreshKey)
+const refreshRenderedPage = usePageRefresh()
 const toast = useToast()
 const open = ref(false)
 const loading = ref(false)
@@ -87,7 +86,7 @@ async function save(ids: number[]): Promise<void> {
     })
 
     accept(response)
-    await refreshRenderedPage?.()
+    await refreshRenderedPage()
     toast.add({
       title: ids.length ? 'Order saved' : 'Order reset',
       color: 'success',
