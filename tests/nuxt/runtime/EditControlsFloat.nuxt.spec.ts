@@ -18,7 +18,7 @@ const Block = defineComponent({
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 describe('floating edit controls', () => {
-  it('marks the block, then shows its tab and outline on hover', async () => {
+  it('marks the block, then shows its tab on hover', async () => {
     const wrapper = await mountSuspended(Block, {
       attachTo: document.body,
       global: { stubs: { UTooltip: { template: '<slot />' } } },
@@ -32,7 +32,7 @@ describe('floating edit controls', () => {
     await wait(200)
 
     expect(block.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(true)
-    expect(document.body.querySelector('.admin-ui-outline')).not.toBeNull()
+    expect(document.body.querySelector('.admin-ui-outline')).toBeNull()
 
     wrapper.unmount()
   })
@@ -55,12 +55,12 @@ describe('floating edit controls', () => {
     wrapper.unmount()
   })
 
-  // The browser draws the tab and outline at the block (CSS anchor
-  // positioning): the block's first and last elements are named anchors,
-  // and the tab and outline follow them, with no measuring in script.
+  // The browser draws the tab at the block (CSS anchor positioning): the
+  // block's first and last elements are named anchors, and the tab follows
+  // them, with no measuring in script.
   const anchorsOf = (element: HTMLElement) => element.style.getPropertyValue('anchor-name').split(',').map(name => name.trim()).filter(Boolean)
 
-  it('anchors the tab and outline to the block, and lets go on unmount', async () => {
+  it('anchors the tab to the block, and lets go on unmount', async () => {
     const wrapper = await mountSuspended(Block, {
       attachTo: document.body,
       global: { stubs: { UTooltip: { template: '<slot />' } } },
@@ -72,13 +72,8 @@ describe('floating edit controls', () => {
     expect(name).toMatch(/^--stir-edit-/)
     expect(controls.style.getPropertyValue('position-anchor')).toBe(name)
 
-    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
-    await wait(200)
-
-    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
-
-    expect(outline.style.getPropertyValue('--stir-edit-first')).toBe(name)
-    expect(anchorsOf(block)).toContain(outline.style.getPropertyValue('--stir-edit-last'))
+    expect(controls.style.getPropertyValue('--stir-edit-first')).toBe(name)
+    expect(anchorsOf(block)).toContain(controls.style.getPropertyValue('--stir-edit-last'))
     wrapper.unmount()
     expect(anchorsOf(block)).toEqual([])
   })
@@ -97,11 +92,11 @@ describe('floating edit controls', () => {
     wrapper.unmount()
   })
 
-  // A component with no element of its own: its tab outlines only the
+  // A component with no element of its own: its tab anchors to only the
   // elements it renders, never the element it sits in, and adds no wrapper.
   const fullAction = { key: 'full', ariaLabel: 'Edit', icon: 'i-lucide-square-pen', to: '/node/1/edit', tooltip: 'Edit', variant: 'soft', buttonClass: '' } satisfies EditAction
 
-  it('outlines only the content an edit link wraps, not the page around it', async () => {
+  it('anchors to only the content an edit link wraps, not the page around it', async () => {
     const Link = defineComponent({
       setup: (_, { slots }) => () => [slots.default?.(), h(EditControls, { actions: [fullAction] })],
     })
@@ -119,17 +114,18 @@ describe('floating edit controls', () => {
     expect(document.getElementById('artist')!.hasAttribute('data-stir-editable')).toBe(true)
     expect([...page.children].map(child => child.id).filter(Boolean)).toEqual(['pager', 'media', 'artist'])
 
-    // The outline runs from the first element's top to the last one's bottom.
+    // The tab follows the first element's top and the last one's bottom.
     const [first] = anchorsOf(document.getElementById('media')!)
     const [last] = anchorsOf(document.getElementById('artist')!)
 
     document.getElementById('artist')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
     await wait(200)
 
-    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
+    const controls = page.querySelector<HTMLElement>('[data-admin-ui-controls]')!
 
-    expect(outline.style.getPropertyValue('--stir-edit-first')).toBe(first)
-    expect(outline.style.getPropertyValue('--stir-edit-last')).toBe(last)
+    expect(controls.classList.contains('admin-ui-controls-active')).toBe(true)
+    expect(controls.style.getPropertyValue('--stir-edit-first')).toBe(first)
+    expect(controls.style.getPropertyValue('--stir-edit-last')).toBe(last)
 
     document.getElementById('pager')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
     await wait(400)
@@ -139,7 +135,7 @@ describe('floating edit controls', () => {
     expect(document.getElementById('media')).toBeNull()
   })
 
-  it('outlines a custom block\'s own elements when its tab wraps nothing, not the region', async () => {
+  it('anchors to a custom block\'s own elements when its tab wraps nothing, not the region', async () => {
     const CustomBlock = defineComponent({
       setup: () => () => [h(EditControls, { actions: [fullAction] }), h('section', { id: 'cards' }, 'Cards')],
     })

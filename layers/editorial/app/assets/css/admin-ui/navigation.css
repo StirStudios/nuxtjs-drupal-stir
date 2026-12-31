@@ -40,7 +40,7 @@
   background-color: var(--admin-bg-muted);
 }
 
-/* Edit controls and outline are drawn above the page at their block's place
+/* Edit controls are drawn above the page at their block's place
    (Edit/Controls.vue sets the block's first and last elements as anchors).
    The browser keeps them on the block as it scrolls, resizes or moves. */
 .admin-ui-controls.admin-ui-controls-active,
@@ -57,9 +57,6 @@
   /* The closest the tab may come to the screen's right edge. */
   --stir-edit-edge: 0.5rem;
   --stir-edit-tab-height: 1.875rem;
-  /* How far the outline sits outside the block; the tab rests on its
-     top-right corner. */
-  --stir-edit-outset: 4px;
 }
 
 [data-stir-site-header],
@@ -81,66 +78,30 @@
      cannot anchor to it then, and its own edges (0 and 100%) are the same
      place. */
   .admin-ui-controls {
-    /* On the outline's top-right corner; without room above, just inside
-       it, but never past its bottom edge. A block taller than the screen
-       keeps its tab in view while any of it shows. */
+    /* On the block's top-right corner; without room above, just inside it,
+       but never past its bottom edge. A block taller than the screen keeps
+       its tab in view while any of it shows. */
     top: min(
       max(
         var(--stir-edit-ceiling),
-        calc(anchor(var(--stir-edit-first) top, 0px) - var(--stir-edit-tab-height) - var(--stir-edit-outset))
+        calc(anchor(var(--stir-edit-first) top, 0px) - var(--stir-edit-tab-height))
       ),
-      calc(anchor(var(--stir-edit-last) bottom, 100%) - var(--stir-edit-tab-height) - var(--stir-edit-outset))
+      calc(anchor(var(--stir-edit-last) bottom, 100%) - var(--stir-edit-tab-height))
     );
-    right: max(var(--stir-edit-edge), calc(anchor(var(--stir-edit-first) right, 0px) - var(--stir-edit-outset)));
+    right: max(var(--stir-edit-edge), anchor(var(--stir-edit-first) right, 0px));
     height: var(--stir-edit-tab-height);
   }
 
   .admin-ui-controls-below {
-    top: calc(anchor(var(--stir-edit-last) bottom, 100%) + var(--stir-edit-outset));
-  }
-
-  .admin-ui-outline {
-    top: calc(anchor(var(--stir-edit-first) top, 0px) - var(--stir-edit-outset));
-    right: calc(anchor(var(--stir-edit-first) right, 0px) - var(--stir-edit-outset));
-    bottom: calc(anchor(var(--stir-edit-last) bottom, 0px) - var(--stir-edit-outset));
-    left: calc(anchor(var(--stir-edit-first) left, 0px) - var(--stir-edit-outset));
+    top: anchor(var(--stir-edit-last) bottom, 100%);
   }
 }
 
-/* A browser without anchor positioning shows no floating tab or outline;
-   editors still edit through the admin bar. */
+/* A browser without anchor positioning shows no floating tab; editors still
+   edit through the admin bar. */
 @supports not (anchor-name: --a) {
-  .admin-ui-controls,
-  .admin-ui-outline {
+  .admin-ui-controls {
     display: none;
-  }
-}
-
-.admin-ui-outline {
-  /* Above the page, below the panels a tab opens. */
-  @apply pointer-events-none fixed z-45 rounded-md;
-  border: 2px dashed var(--admin-amber-500);
-  /* A faint tint and a thin dark edge keep it visible on light and dark
-     sections alike. */
-  background-color: color-mix(in srgb, var(--admin-amber-500) 6%, transparent);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
-}
-
-.admin-ui-outline-editing {
-  border-style: solid;
-}
-
-/* Fades in only: it leaves at once, so no faded outline lingers on a block
-   the mouse has left. */
-@media (prefers-reduced-motion: no-preference) {
-  .admin-ui-outline {
-    animation: admin-ui-outline-in 100ms ease-out;
-  }
-}
-
-@keyframes admin-ui-outline-in {
-  from {
-    opacity: 0;
   }
 }
 
@@ -252,8 +213,10 @@
   transition: outline-color 120ms ease;
 }
 
+/* The editing amber, so one colour always means editing whatever the site's own colours are. Page text sits outside
+   the admin scope, hence the fallback. */
 .admin-ui-click-edit:hover {
-  outline-color: color-mix(in oklab, var(--ui-primary) 60%, transparent);
+  outline-color: color-mix(in oklab, var(--admin-amber-500, #f59e0b) 55%, transparent);
 }
 
 .admin-ui-click-edit :is(a, button) {

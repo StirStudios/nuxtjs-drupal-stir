@@ -14,14 +14,14 @@ visitors see it; the pencil button, or Cmd/Ctrl + `.`, folds it away. A
 `stir-admin-dock-open` cookie remembers the choice, so each page arrives
 with the dock already open or folded.
 
-A block's edit actions float in a small tab above its top-right corner, with a
-dashed outline around the block, while the mouse is over it or focus is inside
-it. Only the innermost block shows them, and the outline turns solid while its
-text is being edited. Both are drawn above the page and kept on the block by
-the browser (CSS anchor positioning: `Edit/Controls.vue` names the block's
-first and last elements as anchors, `admin-ui/navigation.css` places the tab
-and outline), so they never cover the block's text, a section that clips
-overflow cannot hide them, and they follow the block as it scrolls, resizes
+A block's edit actions float in a small tab above its top-right corner while
+the mouse is over it or focus is inside it. Only the innermost block shows
+one. Text that can be edited in place shows a faint dashed line on hover;
+blocks get no outline, as the tab's place and labels say which block it edits.
+The tab is drawn above the page and kept on the block by the browser (CSS
+anchor positioning: `Edit/Controls.vue` names the block's first and last
+elements as anchors, `admin-ui/navigation.css` places the tab), so it never covers the block's text, a section that clips
+overflow cannot hide it, and it follows the block as it scrolls, resizes
 or moves with no measuring in script. `useEditHover` only decides which block
 is active. A browser without anchor positioning shows no tabs. The block's own markup and classes are left
 as visitors get them. The block is the element the tab sits in; where the
