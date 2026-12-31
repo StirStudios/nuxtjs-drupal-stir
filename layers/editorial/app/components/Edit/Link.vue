@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ComputedRef } from 'vue'
 import type { EditAction, MediaEditTarget } from '#stir/types'
 import {
   buildLayoutEditLinkIndex,
@@ -123,6 +124,32 @@ const presentationParagraphId = computed(() => {
       )?.paragraphId ?? null
     : null
 })
+
+// A tab never repeats what a tab around it already offers: a field inside a
+// hero gets the hero's own edit link, so its pen and settings would open the
+// same form. Each tab passes down what it and its ancestors offer.
+type OfferedEditActions = { full: Set<string>, presentation: Set<number>, layout: Set<string> }
+const offeredAbove = inject<ComputedRef<OfferedEditActions> | null>('stir-offered-edit-actions', null)
+const offersFull = computed(() => hasLink.value && !offeredAbove?.value.full.has(fullEditLink.value))
+const offersPresentation = computed(() => presentationParagraphId.value !== null
+  && !offeredAbove?.value.presentation.has(presentationParagraphId.value))
+const offersLayout = computed(() => hasLayoutSettings.value
+  && !offeredAbove?.value.layout.has(layoutEditLink.value)
+  && !offeredAbove?.value.full.has(layoutEditLink.value))
+
+provide('stir-offered-edit-actions', computed<OfferedEditActions>(() => {
+  const above = offeredAbove?.value
+  const full = new Set(above?.full)
+  const presentation = new Set(above?.presentation)
+  const layout = new Set(above?.layout)
+
+  if (offersFull.value) full.add(fullEditLink.value)
+  if (offersPresentation.value) presentation.add(presentationParagraphId.value!)
+  if (offersLayout.value) layout.add(layoutEditLink.value)
+
+  return { full, presentation, layout }
+}))
+
 const singleActionLabel = computed(() => 'Edit')
 const actionButtonClass =
   'admin-ui-btn-base admin-ui-btn-neutral admin-ui-btn-soft'
@@ -131,9 +158,9 @@ const actions = computed<EditAction[]>(() => {
   const result: EditAction[] = []
   const hasSingleAction =
       Number(hasQuickEdit.value) +
-      Number(hasLink.value) +
-      Number(presentationParagraphId.value !== null) +
-      Number(hasLayoutSettings.value) ===
+      Number(offersFull.value) +
+      Number(offersPresentation.value) +
+      Number(offersLayout.value) ===
     1
 
   // Changing the images is the quickest edit, so its tab comes first.
@@ -171,7 +198,7 @@ const actions = computed<EditAction[]>(() => {
     })
   }
 
-  if (hasLink.value) {
+  if (offersFull.value) {
     // A named target ("Edit menu") keeps its name, alone or not.
     const tooltip = props.fullEditLabel || (hasSingleAction ? singleActionLabel.value : fullEditLabel.value)
     const ariaLabel = props.fullEditLabel || `${tooltip} this section`
@@ -188,7 +215,7 @@ const actions = computed<EditAction[]>(() => {
     })
   }
 
-  if (presentationParagraphId.value !== null) {
+  if (offersPresentation.value) {
     const tooltip = hasSingleAction ? singleActionLabel.value : 'Quick settings'
     const ariaLabel = `${tooltip} for this section`
 
@@ -199,12 +226,12 @@ const actions = computed<EditAction[]>(() => {
       icon: 'i-lucide-layout-template',
       variant: 'soft',
       buttonClass: actionButtonClass,
-      paragraphId: presentationParagraphId.value,
+      paragraphId: presentationParagraphId.value!,
       fullEditLink: fullEditLink.value,
     })
   }
 
-  if (hasLayoutSettings.value) {
+  if (offersLayout.value) {
     const tooltip = hasSingleAction
       ? singleActionLabel.value
       : layoutEditLabel.value
