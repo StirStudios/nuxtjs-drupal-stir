@@ -3,8 +3,6 @@ import type { DateEditItem, DateEditResponse, DateEditTarget } from '#stir/types
 import { dateEditApiPath } from '#stir/utils/dateEditTarget'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
-import { focusWhenReady } from '../../utils/editActionFocus'
-import { pageRefreshKey, type PageRefresh } from '#stir/utils/pageRefresh'
 
 useAdminUiStyles()
 
@@ -28,9 +26,7 @@ const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 const panel = useTemplateRef<HTMLElement>('panel')
-const refreshPage = inject<PageRefresh | null>(pageRefreshKey, null)
-// The block EditableDate marks, found again after the refresh renders it anew.
-const hostSelector = computed(() => `[data-date-edit="${CSS.escape(`${props.editTarget.entityType}/${props.editTarget.entityId}/${props.editTarget.fieldName}`)}"]`)
+const afterSave = useFieldSave(() => `${props.editTarget.entityType}/${props.editTarget.entityId}/${props.editTarget.fieldName}`)
 
 const canAdd = computed(() => {
   const limit = contract.value?.cardinality ?? 1
@@ -99,11 +95,7 @@ async function save(): Promise<void> {
       method: 'POST',
       body: { revisionId: contract.value.revisionId, items: filled.map(toItem) },
     })
-    // Drupal returns no formatted text, so the page shows the new dates once
-    // its data is fetched again; then focus goes back to the date's tab.
-    await (refreshPage ? refreshPage() : refreshNuxtData())
-    emit('saved')
-    await focusWhenReady(`${hostSelector.value} [data-admin-ui-controls] button`)
+    await afterSave(() => emit('saved'))
   }
   catch (cause) {
     error.value = editErrorMessage(cause, 'Unable to save the dates.')

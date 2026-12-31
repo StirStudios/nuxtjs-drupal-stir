@@ -25,51 +25,28 @@ const { canEditInline } = usePageContext()
 const target = computed(() => normalizeDateEditTarget(props.editTarget))
 const editable = computed(() => Boolean(target.value && !target.value.recurring && canEditInline()))
 const fullFormLink = computed(() => target.value?.recurring && canEditInline() ? props.editLink : undefined)
-const editing = ref(false)
-const shell = useTemplateRef<{ focusControls?: () => void }>('shell')
-// Editors only: the wrapper carries this so the editor finds the date's tab
-// again after a save renders it anew (`contents` keeps it out of the layout;
-// EditLink does not pass attributes on).
-const hostId = computed(() => target.value ? `${target.value.entityType}/${target.value.entityId}/${target.value.fieldName}` : undefined)
-
-// After a save the editor refreshes the page and focuses the new tab itself;
-// after Cancel this block is still here, so its tab takes focus.
-async function close(saved: boolean): Promise<void> {
-  editing.value = false
-  if (saved) return
-  await nextTick()
-  shell.value?.focusControls?.()
-}
+// Names this date on the page, so the editor finds its tab after a save.
+const fieldId = computed(() => target.value ? `${target.value.entityType}/${target.value.entityId}/${target.value.fieldName}` : undefined)
 </script>
 
 <template>
-  <div v-if="editable || fullFormLink" class="contents" :data-date-edit="hostId">
-    <EditLink
-      ref="shell"
-      :click-to-edit="editable && !editing"
-      controls-placement="isolated"
-      :link="fullFormLink"
-      :quick-edit-label="`Edit ${label}`"
-      :show-quick-edit="editable && !editing"
-      @quick-edit="editing = true"
-    >
+  <EditableField
+    click-to-edit
+    :editable="editable"
+    :empty="empty"
+    :field-id="fieldId"
+    :full-form-link="fullFormLink"
+    :label="label"
+  >
+    <template #editor="{ close }">
       <LazyEditDate
-        v-if="editing && target"
+        v-if="target"
         :edit-target="target"
         :label="label"
         @cancel="close(false)"
         @saved="close(true)"
       />
-      <button
-        v-else-if="empty && editable"
-        class="admin-ui text-muted text-sm underline decoration-dotted underline-offset-4"
-        type="button"
-        @click="editing = true"
-      >
-        Add {{ label }}
-      </button>
-      <slot v-else />
-    </EditLink>
-  </div>
-  <slot v-else />
+    </template>
+    <slot />
+  </EditableField>
 </template>

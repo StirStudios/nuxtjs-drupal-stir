@@ -20,7 +20,7 @@ describe('EditableDate', () => {
       slots: { default: '<time>5 November</time>' },
     })
 
-    const host = document.querySelector('[data-date-edit="node/7/field_when"]')
+    const host = document.querySelector('[data-field-edit="node/7/field_when"]')
 
     expect(host).not.toBeNull()
     expect(host!.querySelector('time')?.textContent).toBe('5 November')
@@ -35,7 +35,7 @@ describe('EditableDate', () => {
     })
 
     expect(wrapper.html()).toContain('<time>5 November</time>')
-    expect(wrapper.html()).not.toContain('data-date-edit')
+    expect(wrapper.html()).not.toContain('data-field-edit')
     expect(wrapper.html()).not.toContain('admin-ui')
   })
 })
