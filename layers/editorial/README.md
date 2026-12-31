@@ -20,7 +20,9 @@ it. Only the innermost block shows them, and the outline turns solid while its
 text is being edited. Both are drawn above the page (`Edit/Controls.vue`,
 `useEditHover`), so they never cover the block's text and a section that
 clips overflow cannot hide them. The block's own markup and classes are left
-as visitors get them.
+as visitors get them. The block is the element the tab sits in; where the
+component around the tab has no element of its own (it renders a fragment),
+the block is the elements that component renders, so no wrapper is needed.
 
 Accounts whose Drupal snapshot carries the `adminMenu` capability (core's
 `access administration pages`, Stir Tools contract 1.34.0) get **Drupal**

@@ -42,23 +42,6 @@ describe('BlockContentParagraph (Nuxt runtime)', () => {
     expect(wrapper.findComponent(EditLink).props('link')).toBe('/block/3?destination=/')
   })
 
-  it('outlines only the block: its tab sits inside the block\'s own element', async () => {
-    const block = await mountSuspended(BlockContentParagraph, { props: { id: 3, editLink: '/block/3?destination=/' }, shallow: true })
-    const markup = await mountSuspended(DrupalMarkup, { props: { content: '<p>Contact</p>', editLink: '/block/3?destination=/' }, shallow: true })
-
-    expect(block.element.tagName).toBe('DIV')
-    expect(block.element.contains(block.findComponent(EditLink).element)).toBe(true)
-    expect(markup.element.tagName).toBe('DIV')
-    expect(markup.element.contains(markup.findComponent(EditLink).element)).toBe(true)
-  })
-
-  it('adds no element around HTML that has no tab', async () => {
-    const wrapper = await mountSuspended(DrupalMarkup, { props: { content: '<p>Contact</p>' } })
-
-    expect(wrapper.text()).toBe('Contact')
-    expect(wrapper.findAll('div')).toHaveLength(1)
-  })
-
   it('gives a block sent as finished HTML the edit tab Drupal sends', async () => {
     const wrapper = await mountSuspended(DrupalMarkup, { props: { content: '<p>Contact</p>', editLink: '/block/3?destination=/' }, shallow: true })
 

@@ -120,4 +120,63 @@ describe('floating edit controls', () => {
     expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(0)
     wrapper.unmount()
   })
+  // A component with no element of its own: its tab outlines only the
+  // elements it renders, never the element it sits in, and adds no wrapper.
+  const fullAction = { key: 'full', ariaLabel: 'Edit', icon: 'i-lucide-square-pen', to: '/node/1/edit', tooltip: 'Edit', variant: 'soft', buttonClass: '' } satisfies EditAction
+  const box = (top: number, height: number) => () => ({ top, bottom: top + height, left: 0, right: 400, width: 400, height, x: 0, y: top, toJSON: () => ({}) })
+
+  it('outlines only the content an edit link wraps, not the page around it', async () => {
+    const Link = defineComponent({
+      setup: (_, { slots }) => () => [slots.default?.(), h(EditControls, { actions: [fullAction] })],
+    })
+    const wrapper = await mountSuspended(defineComponent({
+      setup: () => () => h('article', { id: 'page' }, [
+        h('nav', { id: 'pager' }, 'Previous'),
+        h(Link, null, { default: () => [h('div', { id: 'media' }, 'Video'), h('h2', { id: 'artist' }, 'Artist')] }),
+      ]),
+    }), { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
+    const page = document.getElementById('page')!
+
+    expect(page.hasAttribute('data-stir-editable')).toBe(false)
+    expect(document.getElementById('pager')!.hasAttribute('data-stir-editable')).toBe(false)
+    expect(document.getElementById('media')!.hasAttribute('data-stir-editable')).toBe(true)
+    expect(document.getElementById('artist')!.hasAttribute('data-stir-editable')).toBe(true)
+    expect([...page.children].map(child => child.id).filter(Boolean)).toEqual(['pager', 'media', 'artist'])
+
+    document.getElementById('media')!.getBoundingClientRect = box(100, 300)
+    document.getElementById('artist')!.getBoundingClientRect = box(400, 40)
+    document.getElementById('artist')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
+
+    expect(Number.parseFloat(outline.style.top)).toBe(96)
+    expect(Number.parseFloat(outline.style.height)).toBe(348)
+
+    document.getElementById('pager')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(400)
+
+    expect(page.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(false)
+    wrapper.unmount()
+    expect(document.getElementById('media')).toBeNull()
+  })
+
+  it('outlines a custom block\'s own elements when its tab wraps nothing, not the region', async () => {
+    const CustomBlock = defineComponent({
+      setup: () => () => [h(EditControls, { actions: [fullAction] }), h('section', { id: 'cards' }, 'Cards')],
+    })
+    const wrapper = await mountSuspended(defineComponent({
+      setup: () => () => h('main', { id: 'region' }, [h('p', { id: 'intro' }, 'Intro'), h(CustomBlock)]),
+    }), { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
+    const cards = document.getElementById('cards')!
+
+    expect(document.getElementById('region')!.hasAttribute('data-stir-editable')).toBe(false)
+    expect(cards.hasAttribute('data-stir-editable')).toBe(true)
+
+    cards.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    expect(document.querySelector('[data-admin-ui-controls]')?.classList.contains('admin-ui-controls-active')).toBe(true)
+    wrapper.unmount()
+  })
 })

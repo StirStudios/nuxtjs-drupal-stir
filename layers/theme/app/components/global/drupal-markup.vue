@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { FunctionalComponent } from 'vue'
 import { useOptimizedDrupalHtml } from '#stir/composables/useOptimizedDrupalHtml'
 import { editableTextScopeKey } from '#stir/utils/formattedTextEditTarget'
 
@@ -32,26 +31,19 @@ watch(() => props.content, () => {
 defineSlots<{
   default(): unknown
 }>()
-
-// A block Drupal sends as finished HTML still gets its edit tab. The tab
-// outlines the element around it, so a block with a tab gets its own element;
-// without one the outline would cover the whole region.
-const PassThrough: FunctionalComponent = (_, { slots }) => slots.default?.()
-const blockElement = computed(() => props.editLink ? 'div' : PassThrough)
 </script>
 
 <template>
-  <component :is="blockElement">
-    <EditLink v-if="editLink" :link="editLink" />
-    <slot />
-    <EditableRichText
-      v-if="editable && html"
-      :edit-target="editTarget"
-      :text="html"
-      @saved="value => saved = value"
-    >
-      <div v-drupal-markup="trustedHtml" />
-    </EditableRichText>
-    <div v-else-if="trustedHtml" v-drupal-markup="trustedHtml" />
-  </component>
+  <!-- A block Drupal sends as finished HTML still gets its edit tab. -->
+  <EditLink v-if="editLink" :link="editLink" />
+  <slot />
+  <EditableRichText
+    v-if="editable && html"
+    :edit-target="editTarget"
+    :text="html"
+    @saved="value => saved = value"
+  >
+    <div v-drupal-markup="trustedHtml" />
+  </EditableRichText>
+  <div v-else-if="trustedHtml" v-drupal-markup="trustedHtml" />
 </template>

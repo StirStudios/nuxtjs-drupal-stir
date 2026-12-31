@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { EditAction, EditActionKey } from '#stir/types/EditControls'
+import { Fragment, getCurrentInstance, type ComponentInternalInstance } from 'vue'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
+import { registerEditBlock, type EditBlock } from '../../composables/useEditHover'
 
 useAdminUiStyles()
 
@@ -16,27 +18,67 @@ const router = useRouter()
 // above the page: they never cover the block's text, and a section that
 // clips overflow cannot hide them. The block itself gets no wrapper or class.
 const root = useTemplateRef<{ $el: HTMLElement }>('root')
-const anchor = shallowRef<HTMLElement | null>(null)
+const block = shallowRef<EditBlock | null>(null)
+const anchor = computed(() => block.value?.elements[0] ?? null)
 const hover = shallowRef<ReturnType<typeof useEditHover> | null>(null)
 const size = shallowRef({ width: 0, height: 0 })
 const GAP = 6
 const EDGE = 8
+const instance = getCurrentInstance()
+let release: (() => void) | undefined
+
+// The elements a fragment renders between its start and end markers, less
+// the tab and its outline.
+function elementsBetween(start: Node | null, end: Node | null, controls: HTMLElement): HTMLElement[] {
+  const elements: HTMLElement[] = []
+
+  for (let node = start?.nextSibling ?? null; node && node !== end; node = node.nextSibling) {
+    if (node instanceof HTMLElement && !node.contains(controls) && !node.classList.contains('admin-ui-outline')) {
+      elements.push(node)
+    }
+  }
+  return elements
+}
+
+// The block is the element the tab sits in, unless the components around the
+// tab render fragments: then it is the first such fragment's own elements
+// (the edit link's content, or else the elements that come with it, such as a
+// custom block's paragraphs), never the whole region they sit in.
+function blockElementsOf(start: ComponentInternalInstance | null, controls: HTMLElement): HTMLElement[] {
+  for (let node = start?.parent ?? null; node; node = node.parent) {
+    const tree = node.subTree
+
+    // A component whose root is an element holds the tab inside it.
+    if (tree.type !== Fragment) {
+      if (tree.el instanceof Element) break
+      continue
+    }
+    const elements = elementsBetween(tree.el as Node | null, tree.anchor as Node | null, controls)
+
+    if (elements.length) return elements
+  }
+  return controls.parentElement ? [controls.parentElement] : []
+}
 
 onMounted(() => {
   const el = root.value?.$el
 
-  anchor.value = el?.parentElement ?? null
-  if (anchor.value) anchor.value.dataset.stirEditable = ''
+  if (el) {
+    const elements = blockElementsOf(instance, el)
+
+    if (elements.length) {
+      block.value = { elements, controls: el }
+      release = registerEditBlock(block.value)
+    }
+    size.value = { width: el.offsetWidth, height: el.offsetHeight }
+  }
   hover.value = useEditHover()
-  if (el) size.value = { width: el.offsetWidth, height: el.offsetHeight }
 })
 
-onBeforeUnmount(() => {
-  if (anchor.value) delete anchor.value.dataset.stirEditable
-})
+onBeforeUnmount(() => release?.())
 
 const isActive = computed(() =>
-  Boolean(anchor.value) && hover.value?.active.value === anchor.value,
+  Boolean(block.value) && hover.value?.active.value === block.value,
 )
 const activeRect = computed(() =>
   isActive.value ? hover.value?.rect.value ?? null : null,

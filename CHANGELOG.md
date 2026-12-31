@@ -13,10 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
-- **Fixed:** a custom block in a region outlines only itself. `BlockContentParagraph`
-  now renders its own `<div>`, and `drupal-markup` adds one only when the block
-  has an edit tab, so the tab no longer outlines the whole region (often all of
-  `<main>`). Markup without a tab is unchanged.
+- **Changed:** an edit tab outlines only what its own component renders. A
+  component without an element of its own (a fragment, such as
+  `BlockContentParagraph`, or an `EditLink` wrapping content beside other
+  markup) is outlined as the elements it renders, not the element it sits in,
+  so a custom block no longer outlines the whole region (often all of `<main>`).
+  No wrapper element is added. A component whose root is an element is
+  outlined as before. `useEditHover().active` is now an `EditBlock`
+  (`{ elements, controls }`) rather than an element.
 - **Removed:** a full page no longer draws its own edit tab and outline
   around the whole page from `DrupalNodeDisplay`; the admin bar's Edit opens
   the page. Teasers, sections and fields keep their tabs. Sites that compose
