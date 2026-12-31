@@ -6,8 +6,11 @@ import {
 } from '../../../foundation/server/utils/stirDrupalApi'
 import type { FormattedTextRouteTarget } from './formattedTextApi'
 
-/** Phase 1 offers images only; Drupal checks the type again. */
-export const MEDIA_EDIT_BUNDLES = ['image'] as const
+/**
+ * A media type's machine name. Names differ per site, so any is passed on:
+ * Drupal decides which types may be listed, chosen or uploaded.
+ */
+const MEDIA_BUNDLE_PATTERN = /^[a-z0-9_]{1,32}$/
 
 /**
  * The most one upload may send through Nitro. The body is streamed on, so this
@@ -21,7 +24,7 @@ export const MEDIA_UPLOAD_TIMEOUT_MS = 120_000
 export function parseMediaBundle(value: unknown): string {
   const bundle = typeof value === 'string' ? value.trim() : ''
 
-  if (!(MEDIA_EDIT_BUNDLES as readonly string[]).includes(bundle)) {
+  if (!MEDIA_BUNDLE_PATTERN.test(bundle)) {
     throw createError({ statusCode: 400, statusMessage: 'Unsupported media type.' })
   }
 

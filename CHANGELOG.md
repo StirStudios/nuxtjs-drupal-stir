@@ -21,7 +21,9 @@ untouched do not need one.
   (`image` or `video`) and `upload`, and `mediaFieldDescription()` takes the
   field's noun and whether it uploads; both default to images, as before.
   `mediaFieldNoun()` is new. Needs Stir Tools contract 1.62.0; an older Stir
-  Tools still offers images only.
+  Tools still offers images only. The media library and upload routes now
+  pass on any media type name, not only `image`; Drupal decides which types
+  may be used.
 
 - **Changed:** the main menu's edit tab sits on the menu, not under the whole
   header bar, so it no longer lands at the screen's edge on top of a hero's

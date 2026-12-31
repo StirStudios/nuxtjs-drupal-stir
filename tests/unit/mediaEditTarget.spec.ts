@@ -9,7 +9,7 @@ import {
   mediaFileProblem,
   normalizeMediaEditTarget,
 } from '../../layers/theme/app/utils/mediaEditTarget'
-import { createUpstreamMediaEditError, parseMediaOrientation } from '../../layers/editorial/server/utils/mediaEditApi'
+import { createUpstreamMediaEditError, parseMediaBundle, parseMediaOrientation } from '../../layers/editorial/server/utils/mediaEditApi'
 import { readContractJson } from '../contracts/contractFiles'
 
 const image = { id: 'image', label: 'Image', kind: 'image' as const, upload: true, extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
@@ -73,6 +73,13 @@ describe('media edit targets', () => {
 })
 
 describe('media edit upstream errors', () => {
+  it('passes on any media type name and leaves the type to Drupal', () => {
+    expect(parseMediaBundle('image')).toBe('image')
+    expect(parseMediaBundle('bunny_video')).toBe('bunny_video')
+    expect(() => parseMediaBundle('../image')).toThrow('Unsupported media type.')
+    expect(() => parseMediaBundle(undefined)).toThrow('Unsupported media type.')
+  })
+
   const item = { mid: 3, bundle: 'image', name: 'Beach', thumb: '/t.jpg', alt: 'A beach' }
 
   it('keeps a duplicate upload\'s existing item', () => {
