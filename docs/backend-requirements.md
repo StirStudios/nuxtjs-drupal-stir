@@ -23,6 +23,14 @@ The minimal preset removes editorial, Webform, account and privacy-popup capabil
 
 To run a real Stir site, arrange access to the private backend and its configuration, or supply an independently implemented compatible backend. No automatic access, public backend distribution or support commitment is implied by this repository. The Nuxt layer is licensed under [GPL-2.0-or-later](../LICENSE); adopting it does not grant access to Stir Tools.
 
+## Editing blocks and menus from the site
+
+Editors reach blocks and menus from edit tabs on the site. What each needs from Drupal:
+
+- **A block's edit tab.** Stir Tools sends `editLink` on every placed content block, only to people who may update it. Nothing to configure.
+- **Editing text and images inside a block** (click to edit, the images window). The block type must render as Custom Elements so its paragraphs reach the site: in `core.entity_view_display.block_content.<type>.default` set `third_party_settings.custom_elements.enabled: true`, and mark the paragraph field `is_slot: true` in the matching `entity_ce_display`. Without it the block arrives as finished HTML: it still gets its edit tab, but its text has no inline editors. This works for blocks in any region the site shows. Saves make a new block revision under the block's own update access.
+- **Menu edit tabs.** `/api/app-context` carries `menu_edit_links: {main?, footer?}` (contract 1.56.0): links to Drupal's menu form for people who may change that menu, back to the current page. Only editors fetch it.
+
 ## Contract reference
 
 The checked-in [contract snapshot](../contracts/stir-tools/README.md) contains schemas and examples. Its [manifest](../contracts/stir-tools/v1/manifest.json) records provider modules and the contract version. These files are build/test reference material, not an implementation of the Drupal endpoints. Backend and frontend versions need compatible contracts; they need not share release numbers.
