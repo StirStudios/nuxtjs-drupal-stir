@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EditAction } from '#stir/types'
+import type { EditAction, MediaEditTarget } from '#stir/types'
 import {
   buildLayoutEditLinkIndex,
   buildPresentationEditTargetIndex,
@@ -24,6 +24,8 @@ const props = defineProps<{
   quickEditLabel?: string
   fullEditLabel?: string
   controlsPlacement?: 'sibling' | 'slot' | 'isolated'
+  /** Drupal's media edit target for this block's media field. */
+  mediaEdit?: MediaEditTarget | null
 }>()
 
 const emit = defineEmits<{
@@ -187,6 +189,18 @@ const actions = computed<EditAction[]>(() => {
       buttonClass: actionButtonClass,
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,
+    })
+  }
+
+  if (props.mediaEdit) {
+    result.push({
+      key: 'media',
+      tooltip: 'Change images',
+      ariaLabel: 'Change the images in this block',
+      icon: 'i-lucide-images',
+      variant: 'soft',
+      buttonClass: actionButtonClass,
+      mediaEdit: props.mediaEdit,
     })
   }
 

@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import {
+  entityMediaApiPath,
+  mediaAcceptList,
+  mediaFieldLimit,
+  mediaFileProblem,
+  normalizeMediaEditTarget,
+} from '../../layers/theme/app/utils/mediaEditTarget'
+import { createUpstreamMediaEditError } from '../../layers/editorial/server/utils/mediaEditApi'
+
+const image = { id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
+const target = { entityType: 'paragraph', entityId: '12', fieldName: 'field_media', cardinality: -1, bundles: [image] }
+
+describe('media edit targets', () => {
+  it('reads a valid target and builds its save path', () => {
+    const normalized = normalizeMediaEditTarget(target)
+
+    expect(normalized).toEqual(target)
+    expect(entityMediaApiPath(normalized!)).toBe('/api/entity-media/paragraph/12/field_media')
+    expect(mediaFieldLimit(normalized!)).toBe(Number.POSITIVE_INFINITY)
+    expect(mediaFieldLimit({ ...normalized!, cardinality: 1 })).toBe(1)
+  })
+
+  it('refuses malformed targets, so no control shows', () => {
+    expect(normalizeMediaEditTarget(null)).toBeNull()
+    expect(normalizeMediaEditTarget({ ...target, entityId: '1/../2' })).toBeNull()
+    expect(normalizeMediaEditTarget({ ...target, cardinality: 0 })).toBeNull()
+    expect(normalizeMediaEditTarget({ ...target, bundles: [{ id: 'Bad Id' }] })).toBeNull()
+  })
+
+  it('checks a file against the media type before sending it', () => {
+    expect(mediaAcceptList(image)).toBe('.jpg,.png')
+    expect(mediaFileProblem({ name: 'a.JPG', size: 10 }, image)).toBe('')
+    expect(mediaFileProblem({ name: 'a.svg', size: 10 }, image)).toMatch('not an allowed file type')
+    expect(mediaFileProblem({ name: 'a.png', size: 2 * 1024 * 1024 }, image)).toMatch('larger than 1 MB')
+  })
+})
+
+describe('media edit upstream errors', () => {
+  const item = { mid: 3, bundle: 'image', name: 'Beach', thumb: '/t.jpg', alt: 'A beach' }
+
+  it('keeps a duplicate upload\'s existing item', () => {
+    const error = createUpstreamMediaEditError(
+      { statusCode: 409, data: { ok: false, duplicate: true, message: 'Already in the library.', item } },
+      'Unable to upload the file.',
+    )
+
+    expect(error.statusCode).toBe(409)
+    expect(error.statusMessage).toBe('Already in the library.')
+    expect(error.data).toEqual({ duplicate: true, item })
+  })
+
+  it('passes Drupal\'s wording for client errors and hides server errors', () => {
+    expect(createUpstreamMediaEditError({ statusCode: 422, data: { message: 'Add alt text.' } }, 'Fallback').statusMessage)
+      .toBe('Add alt text.')
+    const server = createUpstreamMediaEditError({ statusCode: 500, data: { message: 'Stack trace' } }, 'Fallback')
+
+    expect(server.statusCode).toBe(502)
+    expect(server.statusMessage).toBe('Fallback')
+  })
+})

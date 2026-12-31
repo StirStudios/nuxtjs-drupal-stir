@@ -13,6 +13,19 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Editors change a Media block's images on the page.** When Stir Tools sends
+  a `mediaMediaEdit` target (only to users who may edit the block, create
+  image media and open the media library), the block's edit tab gains
+  "Change images": upload, search the library, replace or add images, remove
+  them and edit alt text. Uploading a file already in the library is stopped
+  and the existing image is offered instead. Needs the matching Stir Tools
+  routes; without them nothing shows. **New server routes:**
+  `POST /api/media/upload/:mediaType` (streamed to Drupal, one file),
+  `GET /api/media/library`, and `GET|POST /api/entity-media/:entityType/:entityId/:fieldName`.
+  **New:** `EditMedia`, `EditMediaLibrary`, `#stir/utils/mediaEditTarget`,
+  `MediaEdit*` types, an `'media'` edit action key, and `timeoutMs` and a
+  `ReadableStream` body in `stirDrupalApiRequest()` options.
+
 - **Social links in rich text show their platform's icon.** Links to
   Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, Vimeo, X (and Twitter)
   and YouTube (including youtu.be) get `stir-social-link stir-social-link-<name>`

@@ -137,6 +137,11 @@ const handleActionClick = (action: EditAction) => {
           v-else-if="action.key === 'order'"
           :action="action"
         />
+        <LazyEditMedia
+          v-else-if="action.key === 'media' && action.mediaEdit"
+          :action="action"
+          :target="action.mediaEdit"
+        />
         <UTooltip
           v-else
           :text="action.tooltip"

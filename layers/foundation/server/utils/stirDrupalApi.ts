@@ -38,7 +38,8 @@ export interface StirDrupalHeaderOptions {
 
 export type StirDrupalRequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
-  body?: FormData | Record<string, unknown>
+  /** A `ReadableStream` is passed on unread, such as an upload. */
+  body?: FormData | Record<string, unknown> | ReadableStream<Uint8Array>
   query?: Record<string, unknown>
   /** Extra request headers; the API key, cookie and CSRF token win. */
   headers?: Record<string, string>
@@ -50,6 +51,8 @@ export type StirDrupalRequestOptions = {
   ignoreResponseError?: boolean
   /** `stream` passes a file's body on unread, such as a PDF. */
   responseType?: 'stream'
+  /** Longer than the configured Drupal timeout, for slow work such as an upload. */
+  timeoutMs?: number
 }
 
 const FORWARDED_CACHE_HEADERS = ['cache-control', 'etag', 'last-modified'] as const
@@ -626,7 +629,9 @@ export async function stirDrupalApiFetch<T>(
     assertStirSameOrigin(event)
   }
 
-  const { baseUrl, apiKey, requestTimeoutMs } = getStirDrupalApiConfig()
+  const config = getStirDrupalApiConfig()
+  const { baseUrl, apiKey } = config
+  const requestTimeoutMs = Math.max(config.requestTimeoutMs, options.timeoutMs ?? 0)
   const cookie = options.forwardCookies
     ? getStirForwardedCookie(event)
     : undefined

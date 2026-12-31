@@ -1,0 +1,91 @@
+import type { MediaEditBundle, MediaEditTarget } from '#stir/types'
+
+const text = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+
+function normalizeBundle(value: unknown): MediaEditBundle | null {
+  if (!value || typeof value !== 'object') return null
+
+  const bundle = value as Record<string, unknown>
+  const id = text(bundle.id)
+  const maxBytes = Number(bundle.maxBytes)
+
+  if (!/^[a-z0-9_]+$/.test(id)) return null
+
+  return {
+    id,
+    label: text(bundle.label) || id,
+    extensions: text(bundle.extensions).toLowerCase(),
+    maxBytes: Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : 0,
+    altRequired: bundle.altRequired === true,
+  }
+}
+
+/**
+ * Reads the `<field>MediaEdit` target Stir Tools sends beside a media field
+ * to people who may change it. Anything malformed means no edit control.
+ */
+export function normalizeMediaEditTarget(value: unknown): MediaEditTarget | null {
+  if (!value || typeof value !== 'object') return null
+
+  const target = value as Record<string, unknown>
+  const entityType = text(target.entityType)
+  const entityId = text(target.entityId)
+  const fieldName = text(target.fieldName)
+  const cardinality = Number(target.cardinality)
+  const bundles = (Array.isArray(target.bundles) ? target.bundles : [])
+    .map(normalizeBundle)
+    .filter((bundle): bundle is MediaEditBundle => bundle !== null)
+
+  if (
+    !/^[a-z0-9_]+$/.test(entityType)
+    || !/^\d+$/.test(entityId)
+    || !/^[a-z0-9_]+$/.test(fieldName)
+    || !Number.isInteger(cardinality)
+    || (cardinality < 1 && cardinality !== -1)
+    || bundles.length === 0
+  ) {
+    return null
+  }
+
+  return { entityType, entityId, fieldName, cardinality, bundles }
+}
+
+export function entityMediaApiPath(target: MediaEditTarget): string {
+  return ['/api/entity-media', target.entityType, target.entityId, target.fieldName].join('/')
+}
+
+export function mediaUploadApiPath(bundle: string): string {
+  return `/api/media/upload/${bundle}`
+}
+
+/** The file input's `accept` list from Drupal's extensions, such as `.jpg,.png`. */
+export function mediaAcceptList(bundle: MediaEditBundle): string {
+  return bundle.extensions.split(/\s+/).filter(Boolean).map(extension => `.${extension}`).join(',')
+}
+
+/** Why a file cannot be uploaded to this media type, checked before sending it. */
+export function mediaFileProblem(file: { name: string, size: number }, bundle: MediaEditBundle): string {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const allowed = bundle.extensions.split(/\s+/).filter(Boolean)
+
+  if (allowed.length && !allowed.includes(extension)) {
+    return `${file.name} is not an allowed file type (${allowed.join(', ')}).`
+  }
+  if (bundle.maxBytes && file.size > bundle.maxBytes) {
+    return `${file.name} is larger than ${formatMediaBytes(bundle.maxBytes)}.`
+  }
+
+  return ''
+}
+
+export function formatMediaBytes(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${Math.round(bytes / (1024 * 1024))} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+/** The most items the field takes; Infinity when unlimited. */
+export function mediaFieldLimit(target: MediaEditTarget): number {
+  return target.cardinality === -1 ? Number.POSITIVE_INFINITY : target.cardinality
+}

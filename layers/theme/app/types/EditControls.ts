@@ -1,4 +1,6 @@
-export type EditActionKey = 'quick' | 'full' | 'presentation' | 'layout' | 'order'
+import type { MediaEditTarget } from './MediaEdit'
+
+export type EditActionKey = 'quick' | 'full' | 'presentation' | 'layout' | 'order' | 'media'
 
 export interface EditAction {
   key: EditActionKey
@@ -14,4 +16,5 @@ export interface EditAction {
   rel?: 'noopener noreferrer'
   paragraphId?: number
   fullEditLink?: string
+  mediaEdit?: MediaEditTarget
 }

@@ -4,6 +4,7 @@ import type { EditAction, ViewItemOrderItem, ViewItemOrderResponse } from '#stir
 import { pageRefreshKey } from '#stir/utils/pageRefresh'
 import type { PageRefresh } from '#stir/utils/pageRefresh'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
+import { editErrorMessage } from '../../utils/editErrorMessage'
 
 useAdminUiStyles()
 
@@ -47,14 +48,6 @@ function accept(response: ViewItemOrderResponse): void {
   newItems.value = response.newItems
 }
 
-function messageOf(cause: unknown, fallback: string): string {
-  const data = (cause as { data?: { message?: unknown } })?.data
-
-  if (typeof data?.message === 'string' && data.message) return data.message
-
-  return cause instanceof Error && cause.message ? cause.message : fallback
-}
-
 async function load(): Promise<void> {
   loading.value = true
   error.value = ''
@@ -64,7 +57,7 @@ async function load(): Promise<void> {
     accept(await $fetch<ViewItemOrderResponse>(endpoint.value))
   }
   catch (cause) {
-    error.value = messageOf(cause, 'Unable to load the items.')
+    error.value = editErrorMessage(cause, 'Unable to load the items.')
   }
   finally {
     loading.value = false
@@ -102,7 +95,7 @@ async function save(ids: number[]): Promise<void> {
     open.value = false
   }
   catch (cause) {
-    error.value = messageOf(cause, 'Unable to save the order.')
+    error.value = editErrorMessage(cause, 'Unable to save the order.')
   }
   finally {
     saving.value = false
