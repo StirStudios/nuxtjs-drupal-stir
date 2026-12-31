@@ -103,7 +103,7 @@ async function save(): Promise<void> {
     // its data is fetched again; then focus goes back to the date's tab.
     await (refreshPage ? refreshPage() : refreshNuxtData())
     emit('saved')
-    await focusWhenReady(`${hostSelector.value} > [data-admin-ui-controls] button`)
+    await focusWhenReady(`${hostSelector.value} [data-admin-ui-controls] button`)
   }
   catch (cause) {
     error.value = editErrorMessage(cause, 'Unable to save the dates.')
