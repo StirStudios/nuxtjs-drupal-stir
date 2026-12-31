@@ -132,6 +132,7 @@ watch(
   <EditLink
     :id="id"
     ref="shell"
+    :click-to-edit="canInlineEdit && !isEditing && !isLoadingEditor"
     controls-placement="isolated"
     :link="editLink"
     :parent-uuid="parentUuid"

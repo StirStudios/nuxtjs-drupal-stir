@@ -174,3 +174,20 @@
   background-color: var(--admin-bg);
   color: var(--admin-text);
 }
+
+/* Text an editor can click to edit: a text cursor and a quiet outline on hover. */
+.admin-ui-click-edit {
+  cursor: text;
+  border-radius: 0.25rem;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 120ms ease;
+}
+
+.admin-ui-click-edit:hover {
+  outline-color: color-mix(in oklab, var(--ui-primary) 60%, transparent);
+}
+
+.admin-ui-click-edit :is(a, button) {
+  cursor: pointer;
+}

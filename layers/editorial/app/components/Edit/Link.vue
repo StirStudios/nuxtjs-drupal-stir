@@ -21,6 +21,8 @@ const props = defineProps<{
   link?: string
   layoutLink?: string
   showQuickEdit?: boolean
+  /** With isolated controls: a click on the content itself starts the quick edit. */
+  clickToEdit?: boolean
   quickEditDisabled?: boolean
   quickEditLabel?: string
   fullEditLabel?: string
@@ -235,6 +237,17 @@ const handleActionSelect = (key: EditAction['key']) => {
 
 const shell = useTemplateRef<HTMLElement>('shell')
 
+// A click on the text opens its editor. A click that follows a link, presses
+// a control, ends a text selection or carries a modifier is left alone, so
+// editors can still use the page; the tab stays for keyboard users.
+function handleContentClick(event: MouseEvent) {
+  if (!props.clickToEdit || event.defaultPrevented || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if ((event.target as Element | null)?.closest('a, button, input, select, textarea, label, summary, [role="button"], [contenteditable="true"]')) return
+  if (window.getSelection()?.toString()) return
+  emit('quick-edit')
+}
+
 /** Focuses this block's edit tab, so keyboard work carries on there. */
 function focusControls(): void {
   shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
@@ -247,7 +260,8 @@ defineExpose({ focusControls })
   <div
     v-if="isolatesControls"
     ref="shell"
-    class="admin-ui-edit-shell"
+    :class="['admin-ui-edit-shell', clickToEdit && 'admin-ui-click-edit']"
+    @click="handleContentClick"
   >
     <slot
       :actions="actions"
