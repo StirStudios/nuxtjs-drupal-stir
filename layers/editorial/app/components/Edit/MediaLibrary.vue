@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { refDebounced } from '@vueuse/core'
+import { refDebounced, useEventListener } from '@vueuse/core'
 import type { MediaImageShape, MediaEditBundle, MediaLibraryItem, MediaLibraryPage, MediaUploadDuplicate, MediaUploadResponse } from '#stir/types'
 import { formatMediaBytes, mediaAcceptList, mediaFileProblem, mediaUploadApiPath } from '#stir/utils/mediaEditTarget'
 import { editErrorMessage } from '../../utils/editErrorMessage'
@@ -116,6 +116,42 @@ async function upload(files: File[]): Promise<void> {
   }
 }
 
+// While the window is open, a file dragged anywhere is the window's: dropped
+// inside it, it uploads; dropped elsewhere (the overlay) it is ignored, so the
+// browser never opens it in place of the page and loses the editor's changes.
+// A counter, not dragleave alone, so moving over thumbnails cannot stick.
+const root = useTemplateRef<HTMLElement>('root')
+let dragDepth = 0
+const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files')
+
+if (import.meta.client) {
+  useEventListener(document, 'dragenter', (event: DragEvent) => {
+    if (!carriesFiles(event)) return
+    dragDepth += 1
+    dragging.value = !props.full
+  })
+  useEventListener(document, 'dragleave', (event: DragEvent) => {
+    if (!carriesFiles(event)) return
+    dragDepth = Math.max(0, dragDepth - 1)
+    if (dragDepth === 0) dragging.value = false
+  })
+  useEventListener(document, 'dragover', (event: DragEvent) => {
+    if (carriesFiles(event)) event.preventDefault()
+  })
+  useEventListener(document, 'drop', (event: DragEvent) => {
+    if (!carriesFiles(event)) return
+    event.preventDefault()
+    dragDepth = 0
+    dragging.value = false
+
+    const dialog = root.value?.closest('[role="dialog"]')
+
+    if (dialog && event.target instanceof Node && dialog.contains(event.target)) {
+      onFiles(event.dataTransfer?.files)
+    }
+  })
+}
+
 function onFiles(list: FileList | null | undefined): void {
   if (props.full) return
   if (list?.length) void upload(Array.from(list))
@@ -125,13 +161,7 @@ defineExpose({ duplicate, error, items, pick, shape, upload })
 </script>
 
 <template>
-  <div
-    class="flex min-h-0 flex-1 flex-col gap-3"
-    @dragenter.prevent="dragging = !full"
-    @dragleave.self="dragging = false"
-    @dragover.prevent
-    @drop.prevent="dragging = false; onFiles($event.dataTransfer?.files)"
-  >
+  <div ref="root" class="flex min-h-0 flex-1 flex-col gap-3">
     <!-- Dropping works anywhere in the window; this area shows where, and its
          button is the way in for keyboard and touch. -->
     <div

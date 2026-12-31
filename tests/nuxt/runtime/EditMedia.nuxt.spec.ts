@@ -135,18 +135,58 @@ describe('Media library picker', () => {
     expect(uploads).toBe(0)
   })
 
-  it('uploads a file dropped on the panel and picks it', async () => {
+  const dragEvent = (type: string, files: File[] = []) => {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+
+    Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], files } })
+    return event
+  }
+
+  it('uploads a file dropped anywhere in the window, ignores drops outside it, and never sticks highlighted', async () => {
+    let uploads = 0
+
     registerEndpoint('/api/media/upload/image', {
       method: 'POST',
-      handler: () => ({ ok: true, item: image(5, ''), altSource: 'none' }),
+      handler: () => {
+        uploads += 1
+        return { ok: true, item: image(5, ''), altSource: 'none' }
+      },
     })
-    const wrapper = await mountLibrary()
+    const dialog = document.createElement('div')
+    const title = document.createElement('h2')
 
-    await wrapper.trigger('drop', { dataTransfer: { files: [new File(['x'], 'beach.jpg')] } })
-    await new Promise(resolve => setTimeout(resolve, 0))
+    dialog.setAttribute('role', 'dialog')
+    dialog.append(title)
+    document.body.append(dialog)
+    const wrapper = await mountSuspended(EditMediaLibrary, { attachTo: dialog, props: { bundle, chosen: [] } })
+    const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+    // Into the window, across a thumbnail and out again: the highlight clears.
+    document.body.dispatchEvent(dragEvent('dragenter'))
+    title.dispatchEvent(dragEvent('dragenter'))
     await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('Drop to upload')
+    title.dispatchEvent(dragEvent('dragleave'))
+    document.body.dispatchEvent(dragEvent('dragleave'))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).not.toContain('Drop to upload')
 
+    // On the overlay: the browser is stopped and nothing uploads.
+    const outside = dragEvent('drop', [new File(['x'], 'beach.jpg')])
+
+    document.body.dispatchEvent(outside)
+    await settle()
+    expect(outside.defaultPrevented).toBe(true)
+    expect(uploads).toBe(0)
+
+    // On the window's title, outside the library itself: it uploads.
+    title.dispatchEvent(dragEvent('drop', [new File(['x'], 'beach.jpg')]))
+    await settle()
+    expect(uploads).toBe(1)
     expect(wrapper.emitted('pick')?.[0]).toEqual([image(5, ''), false])
+
+    wrapper.unmount()
+    dialog.remove()
   })
 
   it('offers the stored image instead of uploading a duplicate', async () => {
