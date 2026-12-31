@@ -27,6 +27,7 @@ const error = ref('')
 const uploading = ref<string[]>([])
 const duplicate = ref<MediaLibraryItem | null>(null)
 const announcement = ref('')
+const dragging = ref(false)
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
 async function load(page = 0): Promise<void> {
@@ -103,6 +104,7 @@ async function upload(files: File[]): Promise<void> {
 }
 
 function onFiles(list: FileList | null | undefined): void {
+  if (props.full) return
   if (list?.length) void upload(Array.from(list))
   if (fileInput.value) fileInput.value.value = ''
 }
@@ -112,24 +114,34 @@ defineExpose({ duplicate, error, items, pick, upload })
 <template>
   <div
     class="flex min-h-0 flex-1 flex-col gap-3"
+    @dragenter.prevent="dragging = !full"
+    @dragleave.self="dragging = false"
     @dragover.prevent
-    @drop.prevent="onFiles($event.dataTransfer?.files)"
+    @drop.prevent="dragging = false; onFiles($event.dataTransfer?.files)"
   >
-    <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
-    <div class="flex flex-wrap items-center gap-2">
-      <UInput
-        v-model="query"
-        aria-label="Search the media library"
-        class="min-w-48 flex-1"
-        icon="i-lucide-search"
-        placeholder="Search the library"
-        type="search"
-      />
+    <!-- Dropping works anywhere in the window; this area shows where, and its
+         button is the way in for keyboard and touch. -->
+    <div
+      :class="[
+        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed px-4 py-3 transition-colors',
+        dragging ? 'border-primary bg-primary/10' : 'border-default',
+        full && 'opacity-50',
+      ]"
+    >
+      <UIcon class="text-muted size-6 shrink-0" name="i-lucide-image-up" />
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-highlighted">
+          {{ full ? 'This field is full' : dragging ? 'Drop to upload' : 'Drop images here to upload' }}
+        </p>
+        <p class="text-muted text-xs">
+          {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }}</template>
+        </p>
+      </div>
       <UButton
         color="neutral"
         :disabled="full"
         icon="i-lucide-upload"
-        label="Upload"
+        label="Choose files"
         :loading="uploading.length > 0"
         variant="outline"
         @click="fileInput?.click()"
@@ -144,9 +156,16 @@ defineExpose({ duplicate, error, items, pick, upload })
         @change="onFiles(($event.target as HTMLInputElement).files)"
       >
     </div>
-    <p class="text-muted text-xs">
-      {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes"> up to {{ formatMediaBytes(bundle.maxBytes) }}</template>. Or drop files anywhere here.
-    </p>
+
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
+    <UInput
+      v-model="query"
+      aria-label="Search the media library"
+      class="w-full"
+      icon="i-lucide-search"
+      placeholder="Search the library"
+      type="search"
+    />
 
     <UAlert
       v-if="duplicate"
