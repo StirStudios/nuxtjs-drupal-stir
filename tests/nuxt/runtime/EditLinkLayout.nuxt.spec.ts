@@ -108,12 +108,34 @@ describe('EditLink layout contract', () => {
       },
       props: {
         id: 244,
-        link: 'https://cms.example/paragraph/244/edit',
+        link: 'https://cms.example/block/244?destination=/about',
       },
     })
 
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-action-keys'))
       .toBe('full')
+  })
+
+  it('offers no Full edit for a section, which is edited in place', async () => {
+    const wrapper = await mountSuspended(EditLink, {
+      global: {
+        provide: {
+          [presentationEditTargetsKey as symbol]: computed(() => new Map()),
+        },
+        stubs: {
+          EditControls: editControlsStub,
+          LazyEditControls: editControlsStub,
+        },
+      },
+      props: {
+        id: 244,
+        link: 'https://cms.example/paragraph/244/edit',
+        showQuickEdit: true,
+      },
+    })
+
+    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-action-keys'))
+      .toBe('quick')
   })
 
   it('keeps media quick settings separate from parent Layout editing', async () => {
@@ -142,7 +164,7 @@ describe('EditLink layout contract', () => {
     })
 
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-action-keys'))
-      .toBe('full,presentation,layout')
+      .toBe('presentation,layout')
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-action-paragraph-ids'))
       .toBe('presentation:42,layout:9')
   })

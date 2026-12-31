@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
+
 // Tells a visitor they are seeing an upcoming update, not Live, with a way
 // back: a client who followed a review link, or an editor working in the
 // update. Renders nothing on Live.
@@ -12,6 +14,17 @@ const releaseDate = computed(() => {
     ? new Date(publishOn * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : ''
 })
+
+// Other bottom-docked chrome (the admin dock) sits above this bar: its height
+// goes in --stir-preview-bar-height on the page root.
+const bar = ref<HTMLElement | null>(null)
+const { height } = useElementSize(bar, undefined, { box: 'border-box' })
+
+watchEffect(() => {
+  if (!import.meta.client) return
+  document.documentElement.style.setProperty('--stir-preview-bar-height', `${state.value ? height.value : 0}px`)
+})
+onBeforeUnmount(() => document.documentElement.style.removeProperty('--stir-preview-bar-height'))
 
 const leaving = ref(false)
 const failed = ref(false)
@@ -37,6 +50,7 @@ async function returnToLive() {
        editorial layer is optional, so it can't use the admin-ui stylesheet. -->
   <aside
     v-if="state"
+    ref="bar"
     aria-label="Upcoming update"
     class="fixed inset-x-0 bottom-0 z-[70] border-t-4 border-amber-400 bg-zinc-900 font-admin text-sm leading-5 font-normal tracking-normal text-white normal-case shadow-lg"
   >

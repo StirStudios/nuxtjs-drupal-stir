@@ -100,10 +100,10 @@ const navigateAdminLink = (event: Event, destination: string) => {
 
   originalEvent.preventDefault()
 
-  if (!import.meta.client) return
-  // The page's Edit task opens in the side panel, like the page's edit tabs.
-  if (/\/edit$/.test(new URL(destination, requestUrl.origin).pathname) && editPanel.open(destination)) return
-  window.location.assign(destination)
+  // The bar's tasks always open full Drupal, never the edit panel.
+  if (import.meta.client) {
+    window.location.assign(destination)
+  }
 }
 
 const getAdminLinkSelectHandler = (destination: string) => {
@@ -360,13 +360,12 @@ const links = computed(() => {
   return [...baseLinks, ...tasks, [accountItem]]
 })
 
-const editPanel = useEditPanel()
-const editPanelEnabled = editPanel.enabled
+const { enabled: editPanelEnabled } = useEditPanel()
 </script>
 
 <template>
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
-    <div class="admin-ui admin-ui-scope admin-ui-dock fixed inset-x-0 bottom-4 z-60 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center rounded-full p-1 shadow-xl">
+    <div class="admin-ui admin-ui-scope admin-ui-dock fixed inset-x-0 bottom-[calc(1rem+var(--stir-preview-bar-height,0px))] z-60 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center rounded-full p-1 shadow-xl">
       <UTooltip :kbds="['meta', '.']" :text="dockOpen ? 'Hide admin tools' : 'Show admin tools'">
         <UButton
           aria-controls="stir-admin-dock-tools"

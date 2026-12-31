@@ -70,6 +70,10 @@ const fullEditLink = computed(() => {
   return link ? withEditorDestination(link, frontendReturnUrl.value) : ''
 })
 const hasLink = computed(() => fullEditLink.value.length > 0)
+// Sections (paragraphs) are edited in place on the page, so they offer no
+// Full edit; blocks, menus and cards keep theirs.
+const offersFullEdit = computed(() => hasLink.value
+  && !/\/paragraphs?\/\d+\/edit(?:$|[/?#])/.test(props.link ?? ''))
 
 const layoutEditTarget = computed(() => {
   const explicitLink =
@@ -131,7 +135,7 @@ const actions = computed<EditAction[]>(() => {
   const result: EditAction[] = []
   const hasSingleAction =
       Number(hasQuickEdit.value) +
-      Number(hasLink.value) +
+      Number(offersFullEdit.value) +
       Number(presentationParagraphId.value !== null) +
       Number(hasLayoutSettings.value) ===
     1
@@ -171,7 +175,7 @@ const actions = computed<EditAction[]>(() => {
     })
   }
 
-  if (hasLink.value) {
+  if (offersFullEdit.value) {
     // A named target ("Edit menu") keeps its name, alone or not.
     const tooltip = props.fullEditLabel || (hasSingleAction ? singleActionLabel.value : fullEditLabel.value)
     const ariaLabel = props.fullEditLabel || `${tooltip} this section`
