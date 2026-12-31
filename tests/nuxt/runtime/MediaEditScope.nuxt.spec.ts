@@ -50,4 +50,51 @@ describe('the images tab from the renderer', () => {
 
     expect(wrapper.find('[aria-label="Change the images in this block"]').exists()).toBe(false)
   })
+
+  // An editor's payload with real images: the images tab must not change what
+  // the components draw from their slots.
+  const image = (n: number) => ({ element: 'media-image', props: { src: `/files/${n}.jpg`, alt: `Image ${n}`, width: 1600, height: 900 } })
+  const srcs = (wrapper: Awaited<ReturnType<typeof render>>) =>
+    wrapper.findAll('img').map(img => img.attributes('src') ?? '').filter(Boolean)
+
+  it('keeps a Hero\'s image for editors', async () => {
+    const wrapper = await render({
+      element: 'paragraph-hero',
+      props: { id: 7, editLink: '/paragraph/7/edit', mediaMediaEdit: target },
+      slots: { media: [image(1)] },
+    })
+
+    expect(srcs(wrapper).some(src => src.includes('/files/1.jpg'))).toBe(true)
+    expect(wrapper.find('[aria-label="Change the images in this block"]').exists()).toBe(true)
+  })
+
+  it('keeps both of a Media block\'s images for editors', async () => {
+    const wrapper = await render({
+      element: 'paragraph-media',
+      props: { id: 9, editLink: '/paragraph/9/edit', mediaMediaEdit: { ...target, entityId: '9' } },
+      slots: { media: [image(2), image(3)] },
+    })
+    const shown = srcs(wrapper)
+
+    expect(shown.some(src => src.includes('/files/2.jpg'))).toBe(true)
+    expect(shown.some(src => src.includes('/files/3.jpg'))).toBe(true)
+    expect(wrapper.findAll('img').every(img => Boolean(img.attributes('src')))).toBe(true)
+  })
+
+  it('keeps a carousel\'s slides and each slide\'s images tab', async () => {
+    const slide = (n: number) => ({
+      element: 'paragraph-carousel-item',
+      props: { id: 20 + n, editLink: `/paragraph/${20 + n}/edit`, mediaMediaEdit: { ...target, entityId: String(20 + n) } },
+      slots: { media: [image(n)] },
+    })
+    const wrapper = await render({
+      element: 'paragraph-carousel',
+      props: { id: 19, editLink: '/paragraph/19/edit' },
+      slots: { items: [slide(4), slide(5)] },
+    })
+    const shown = srcs(wrapper)
+
+    expect(shown.some(src => src.includes('/files/4.jpg'))).toBe(true)
+    expect(shown.some(src => src.includes('/files/5.jpg'))).toBe(true)
+  })
 })

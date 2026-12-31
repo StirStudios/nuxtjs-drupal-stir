@@ -1,6 +1,6 @@
 import type { Component, HydrationStrategy, PropType, Ref, VNode } from 'vue'
-import { defineAsyncComponent, defineComponent, Fragment, hydrateOnInteraction, hydrateOnVisible, provide } from 'vue'
-import { mediaEditScopeKey, normalizeMediaEditTarget } from '../utils/mediaEditTarget'
+import { defineAsyncComponent, defineComponent, Fragment, hydrateOnInteraction, hydrateOnVisible } from 'vue'
+import { drupalElementProps } from '../utils/mediaEditTarget'
 import type { UseFetchOptions } from '#app'
 import type { DrupalMenuTreeItem } from '../utils/navigation'
 import { NuxtErrorBoundary } from '#components'
@@ -116,17 +116,12 @@ export function useDrupalElements() {
       return [name, () => renderCustomElementsToVNodes(slot, inBoundary, target, teaser)]
     }))
 
-    // Stir Tools sends `<slot>MediaEdit` beside an images field to people who
-    // may change it. The element's edit tab picks it up; its slots start a new
-    // scope so nested elements never inherit it.
-    const mediaEdit = Object.entries(props).find(([key]) => key.endsWith('MediaEdit'))?.[1]
+    // Marks the element for its edit tab, which reads its `<slot>MediaEdit`
+    // from here (see findElementMediaEdit). No wrapper node: components read
+    // their slot nodes directly.
+    drupalElementProps.add(props)
 
-    if (mediaEdit === undefined) return h(component, props, slots)
-
-    const scopedSlots = Object.fromEntries(Object.entries(slots).map(([name, render]) =>
-      [name, () => h(MediaEditScope, { target: null }, { default: render })]))
-
-    return h(MediaEditScope, { target: mediaEdit }, { default: () => h(component, props, scopedSlots) })
+    return h(component, props, slots)
   }
 
   function renderCustomElements(content: DrupalElementContent): VNode | null {
@@ -193,16 +188,6 @@ const containsElement = (content: DrupalElementContent, elements: string[]): boo
   return elements.includes(content.element ?? '')
     || Object.values(content.slots ?? {}).some(slot => containsElement(slot, elements))
 }
-
-const MediaEditScope = defineComponent({
-  name: 'DrupalMediaEditScope',
-  props: { target: { type: [Object, null] as PropType<unknown>, required: false } },
-  setup(props, { slots }) {
-    provide(mediaEditScopeKey, normalizeMediaEditTarget(props.target))
-
-    return () => slots.default?.()
-  },
-})
 
 const DrupalSectionBody = defineComponent({
   name: 'DrupalSectionBody',

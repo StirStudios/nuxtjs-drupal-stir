@@ -8,7 +8,7 @@ import {
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
 import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
-import { mediaEditScopeKey, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
+import { findElementMediaEdit, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -39,7 +39,7 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-const scopedMediaEdit = inject(mediaEditScopeKey, null)
+const scopedMediaEdit = findElementMediaEdit(getCurrentInstance())
 // Text editors inside a block (isolated controls) keep to their text.
 const mediaEdit = computed(() => props.mediaEdit !== undefined
   ? props.mediaEdit

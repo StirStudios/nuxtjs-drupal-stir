@@ -1,12 +1,28 @@
-import type { InjectionKey } from 'vue'
+import type { ComponentInternalInstance } from 'vue'
 import type { MediaEditBundle, MediaEditTarget } from '#stir/types'
 
+/** The props of every element the Drupal renderer draws. */
+export const drupalElementProps = new WeakSet<object>()
+
 /**
- * The images field Drupal lets the current user change for the element being
- * rendered. The renderer provides it from any `<slot>MediaEdit` prop, so the
- * element's own edit tab offers "Change images" whatever the component.
+ * The images field Drupal lets the current user change for the element an
+ * edit tab belongs to: the nearest Drupal element above the tab, from its
+ * `<slot>MediaEdit` prop. Nested elements are their own nearest element, so
+ * they never take their parent's.
  */
-export const mediaEditScopeKey: InjectionKey<MediaEditTarget | null> = Symbol('stir-media-edit')
+export function findElementMediaEdit(instance: ComponentInternalInstance | null): MediaEditTarget | null {
+  for (let current = instance?.parent; current; current = current.parent) {
+    const props = current.vnode.props
+
+    if (props && drupalElementProps.has(props)) {
+      const value = Object.entries(props).find(([key]) => key.endsWith('MediaEdit'))?.[1]
+
+      return normalizeMediaEditTarget(value)
+    }
+  }
+
+  return null
+}
 
 const text = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
