@@ -209,7 +209,7 @@ describe('Media library picker', () => {
     expect(wrapper.emitted('pick')?.[0]).toEqual([image(9), false])
   })
 
-  it('labels each image\'s shape and missing alt text, and filters by shape', async () => {
+  it('labels each image\'s orientation and missing alt text, and filters by orientation', async () => {
     const queries: Record<string, unknown>[] = []
 
     registerEndpoint('/api/media/library', {
@@ -218,7 +218,7 @@ describe('Media library picker', () => {
         const { getQuery } = await import('h3')
 
         queries.push(getQuery(event))
-        return { items: [{ ...image(4, ''), shape: 'portrait' }], next: null }
+        return { items: [{ ...image(4, ''), orientation: 'portrait' }], next: null }
       },
     })
     const wrapper = await mountLibrary()
@@ -227,9 +227,9 @@ describe('Media library picker', () => {
     expect(wrapper.text()).toContain('Portrait')
     expect(wrapper.text()).toContain('No alt text')
 
-    ;(wrapper.vm as unknown as { shape: string }).shape = 'square'
+    ;(wrapper.vm as unknown as { orientation: string }).orientation = 'square'
     await new Promise(resolve => setTimeout(resolve, 50))
-    expect(queries.at(-1)).toMatchObject({ bundle: 'image', shape: 'square' })
+    expect(queries.at(-1)).toMatchObject({ bundle: 'image', orientation: 'square' })
   })
 
   it('picks nothing new once the field is full', async () => {

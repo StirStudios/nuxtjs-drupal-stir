@@ -28,8 +28,8 @@ export function parseMediaBundle(value: unknown): string {
   return bundle
 }
 
-/** Stir Gin's image shapes; anything else means no shape filter. */
-export function parseMediaShape(value: unknown): string {
+/** Stir Gin's image orientations; anything else means no orientation filter. */
+export function parseMediaOrientation(value: unknown): string {
   return value === 'landscape' || value === 'portrait' || value === 'square' ? value : ''
 }
 

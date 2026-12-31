@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { refDebounced, useEventListener } from '@vueuse/core'
-import type { MediaImageShape, MediaEditBundle, MediaLibraryItem, MediaLibraryPage, MediaUploadDuplicate, MediaUploadResponse } from '#stir/types'
+import type { MediaImageOrientation, MediaEditBundle, MediaLibraryItem, MediaLibraryPage, MediaUploadDuplicate, MediaUploadResponse } from '#stir/types'
 import { formatMediaBytes, mediaAcceptList, mediaFileProblem, mediaUploadApiPath } from '#stir/utils/mediaEditTarget'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 
@@ -20,14 +20,14 @@ const emit = defineEmits<{
 
 const query = ref('')
 const debouncedQuery = refDebounced(query, 250)
-const shape = ref<MediaImageShape | 'all'>('all')
-const shapeOptions = [
-  { label: 'All shapes', value: 'all' },
+const orientation = ref<MediaImageOrientation | 'all'>('all')
+const orientationOptions = [
+  { label: 'All orientations', value: 'all' },
   { label: 'Landscape', value: 'landscape' },
   { label: 'Portrait', value: 'portrait' },
   { label: 'Square', value: 'square' },
 ]
-const shapeLabel: Record<MediaImageShape, string> = { landscape: 'Landscape', portrait: 'Portrait', square: 'Square' }
+const orientationLabel: Record<MediaImageOrientation, string> = { landscape: 'Landscape', portrait: 'Portrait', square: 'Square' }
 const items = ref<MediaLibraryItem[]>([])
 const next = ref<number | null>(null)
 const loading = ref(false)
@@ -48,7 +48,7 @@ async function load(page = 0): Promise<void> {
         bundle: props.bundle.id,
         page,
         ...(debouncedQuery.value ? { q: debouncedQuery.value } : {}),
-        ...(shape.value !== 'all' ? { shape: shape.value } : {}),
+        ...(orientation.value !== 'all' ? { orientation: orientation.value } : {}),
       },
     })
 
@@ -64,7 +64,7 @@ async function load(page = 0): Promise<void> {
   }
 }
 
-watch([debouncedQuery, shape], () => load(0), { immediate: true })
+watch([debouncedQuery, orientation], () => load(0), { immediate: true })
 
 function pick(item: MediaLibraryItem, altSuggested = false): void {
   if (props.full && !props.chosen.includes(item.mid)) return
@@ -157,7 +157,7 @@ function onFiles(list: FileList | null | undefined): void {
   if (list?.length) void upload(Array.from(list))
   if (fileInput.value) fileInput.value.value = ''
 }
-defineExpose({ duplicate, error, items, pick, shape, upload })
+defineExpose({ duplicate, error, items, pick, orientation, upload })
 </script>
 
 <template>
@@ -210,7 +210,7 @@ defineExpose({ duplicate, error, items, pick, shape, upload })
         placeholder="Search the library"
         type="search"
       />
-      <USelect v-model="shape" aria-label="Image shape" class="w-36" :items="shapeOptions" />
+      <USelect v-model="orientation" aria-label="Image orientation" class="w-36" :items="orientationOptions" />
     </div>
 
     <UAlert
@@ -254,8 +254,8 @@ defineExpose({ duplicate, error, items, pick, shape, upload })
             >
               <UIcon class="text-inverted size-4" name="i-lucide-check" />
             </span>
-            <span v-if="item.shape || (item.bundle === bundle.id && !item.alt)" class="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
-              <span v-if="item.shape" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">{{ shapeLabel[item.shape] }}</span>
+            <span v-if="item.orientation || (item.bundle === bundle.id && !item.alt)" class="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
+              <span v-if="item.orientation" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">{{ orientationLabel[item.orientation] }}</span>
               <span v-if="item.bundle === bundle.id && !item.alt" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">No alt text</span>
             </span>
           </span>

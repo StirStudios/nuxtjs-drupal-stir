@@ -26,7 +26,7 @@ export interface MediaEditTarget {
   bundles: MediaEditBundle[]
 }
 
-export type MediaImageShape = 'landscape' | 'portrait' | 'square'
+export type MediaImageOrientation = 'landscape' | 'portrait' | 'square'
 
 /**
  * A media item as the library, upload and field routes return it. `thumb` is
@@ -42,7 +42,7 @@ export interface MediaLibraryItem {
   height?: number
   alt?: string
   /** Stir Gin's orientation rule, worked out by Drupal; images only. */
-  shape?: MediaImageShape
+  orientation?: MediaImageOrientation
 }
 
 export interface MediaLibraryPage {
