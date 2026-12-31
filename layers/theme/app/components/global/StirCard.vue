@@ -114,7 +114,7 @@ const theme = {
       },
       compact: {},
     },
-    cancelled: { true: { root: 'opacity-70', title: 'line-through', compactTitle: 'line-through' } },
+    cancelled: { true: { root: 'opacity-70', compact: 'opacity-70', title: 'line-through', compactTitle: 'line-through' } },
     dimmed: { true: { root: 'opacity-40 grayscale' } },
     highlighted: { true: { root: 'z-10 ring-2 ring-primary' } },
   },

@@ -76,6 +76,7 @@ describe('StirCard', () => {
     expect(wrapper.text()).toContain('9:00')
     expect(wrapper.text()).toContain('With Ana')
     expect(wrapper.text()).toContain('Cancelled')
+    expect(wrapper.get('article').classes()).toContain('opacity-70')
   })
 
   it('anchors each card\'s edit tab to its own article, not to the shared parent', async () => {

@@ -42,7 +42,13 @@ function onKeydown(event: KeyboardEvent): void {
   emit('close')
 }
 
-onMounted(() => panel.value?.querySelector<HTMLElement>('input')?.focus())
+// The current address is selected, so typing a search replaces it.
+onMounted(() => {
+  const input = panel.value?.querySelector<HTMLInputElement>('input')
+
+  input?.focus()
+  input?.select()
+})
 defineExpose({ address })
 </script>
 
