@@ -10,6 +10,7 @@
       "thumb": "https://cms.example.com/sites/default/files/styles/media_library/public/beach.jpg",
       "width": 1600,
       "height": 900,
+      "orientation": "landscape",
       "alt": "A beach"
     },
     {

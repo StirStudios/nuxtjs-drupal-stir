@@ -7,7 +7,7 @@ import {
   mediaFileProblem,
   normalizeMediaEditTarget,
 } from '../../layers/theme/app/utils/mediaEditTarget'
-import { createUpstreamMediaEditError } from '../../layers/editorial/server/utils/mediaEditApi'
+import { createUpstreamMediaEditError, parseMediaOrientation } from '../../layers/editorial/server/utils/mediaEditApi'
 import { readContractJson } from '../contracts/contractFiles'
 
 const image = { id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
@@ -78,6 +78,14 @@ describe('Stir Tools media contract fixtures', () => {
     const target = readContractJson('fixtures/editable-media-target.json')
 
     expect(normalizeMediaEditTarget(target)).toEqual(target)
+  })
+
+  it('sends only the image orientations the library labels and filters by', () => {
+    const library = readContractJson('fixtures/editable-media-library.json') as { items: { orientation?: string }[] }
+    const orientations = library.items.map(item => item.orientation).filter(Boolean)
+
+    expect(orientations.length).toBeGreaterThan(0)
+    expect(orientations.every(value => parseMediaOrientation(value) === value)).toBe(true)
   })
 
   it('keeps Drupal\'s duplicate answer for the panel', () => {

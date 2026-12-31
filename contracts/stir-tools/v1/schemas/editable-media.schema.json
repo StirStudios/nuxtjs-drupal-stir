@@ -63,6 +63,14 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
+              },
               "alt": {
                 "type": "string"
               }
@@ -115,6 +123,14 @@
             "height": {
               "type": "integer",
               "minimum": 0
+            },
+            "orientation": {
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
             },
             "alt": {
               "type": "string"
@@ -172,6 +188,14 @@
               "height": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "orientation": {
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "square"
+                ],
+                "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
               },
               "alt": {
                 "type": "string"
@@ -238,6 +262,14 @@
             "height": {
               "type": "integer",
               "minimum": 0
+            },
+            "orientation": {
+              "enum": [
+                "landscape",
+                "portrait",
+                "square"
+              ],
+              "description": "Left out when the size is unknown. Up to 5% longer on one side is square."
             },
             "alt": {
               "type": "string"
