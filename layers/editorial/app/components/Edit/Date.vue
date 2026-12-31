@@ -3,6 +3,8 @@ import type { DateEditItem, DateEditResponse, DateEditTarget } from '#stir/types
 import { dateEditApiPath } from '#stir/utils/dateEditTarget'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
+import { focusWhenReady } from '../../utils/editActionFocus'
+import { pageRefreshKey, type PageRefresh } from '#stir/utils/pageRefresh'
 
 useAdminUiStyles()
 
@@ -26,6 +28,9 @@ const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 const panel = useTemplateRef<HTMLElement>('panel')
+const refreshPage = inject<PageRefresh | null>(pageRefreshKey, null)
+// The block EditableDate marks, found again after the refresh renders it anew.
+const hostSelector = computed(() => `[data-date-edit="${CSS.escape(`${props.editTarget.entityType}/${props.editTarget.entityId}/${props.editTarget.fieldName}`)}"]`)
 
 const canAdd = computed(() => {
   const limit = contract.value?.cardinality ?? 1
@@ -94,7 +99,11 @@ async function save(): Promise<void> {
       method: 'POST',
       body: { revisionId: contract.value.revisionId, items: filled.map(toItem) },
     })
+    // Drupal returns no formatted text, so the page shows the new dates once
+    // its data is fetched again; then focus goes back to the date's tab.
+    await (refreshPage ? refreshPage() : refreshNuxtData())
     emit('saved')
+    await focusWhenReady(`${hostSelector.value} > [data-admin-ui-controls] button`)
   }
   catch (cause) {
     error.value = editErrorMessage(cause, 'Unable to save the dates.')
@@ -128,17 +137,21 @@ defineExpose({ rows, save, load })
         <fieldset
           v-for="(row, index) in rows"
           :key="index"
-          class="flex flex-wrap items-end gap-2"
+          class="space-y-2"
         >
           <legend class="sr-only">{{ rows.length > 1 ? `${label} ${index + 1}` : label }}</legend>
-          <UFormField class="min-w-0 flex-1 basis-40" label="Start">
-            <UInput v-model="row.start" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
-          </UFormField>
-          <UFormField class="min-w-0 flex-1 basis-40" label="End (optional)">
-            <UInput v-model="row.end" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
-          </UFormField>
+          <!-- A full date and time needs about 14rem, so the boxes wrap before
+               they would cut it off. -->
+          <div class="flex flex-wrap gap-2">
+            <UFormField class="min-w-0 flex-1 basis-56" label="Start">
+              <UInput v-model="row.start" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
+            </UFormField>
+            <UFormField class="min-w-0 flex-1 basis-56" label="End (optional)">
+              <UInput v-model="row.end" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
+            </UFormField>
+          </div>
+          <div class="flex items-center justify-between gap-2">
           <UCheckbox
-            class="pb-2"
             label="All day"
             :model-value="row.allDay"
             @update:model-value="value => setAllDay(row, value === true)"
@@ -152,6 +165,7 @@ defineExpose({ rows, save, load })
             variant="ghost"
             @click="rows.splice(index, 1)"
           />
+          </div>
         </fieldset>
 
         <UButton

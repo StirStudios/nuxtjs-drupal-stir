@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { normalizeDateEditTarget } from '#stir/utils/dateEditTarget'
-import { pageRefreshKey, type PageRefresh } from '#stir/utils/pageRefresh'
 
 /**
  * Wraps a date line so editors can change its one-off dates in place. Pass the
@@ -23,18 +22,19 @@ const props = withDefaults(defineProps<{
 })
 
 const { canEditInline } = usePageContext()
-const refreshPage = inject<PageRefresh | null>(pageRefreshKey, null)
 const target = computed(() => normalizeDateEditTarget(props.editTarget))
 const editable = computed(() => Boolean(target.value && !target.value.recurring && canEditInline()))
 const fullFormLink = computed(() => target.value?.recurring && canEditInline() ? props.editLink : undefined)
 const editing = ref(false)
 const shell = useTemplateRef<{ focusControls?: () => void }>('shell')
+// Lets the editor find this date's tab again after a save refreshes the page.
+const hostId = computed(() => target.value ? `${target.value.entityType}/${target.value.entityId}/${target.value.fieldName}` : undefined)
 
+// After a save the editor refreshes the page and focuses the new tab itself;
+// after Cancel this block is still here, so its tab takes focus.
 async function close(saved: boolean): Promise<void> {
   editing.value = false
-  // Drupal returns no formatted text, so the page shows the new dates once
-  // its data is fetched again.
-  if (saved) await (refreshPage ? refreshPage() : refreshNuxtData())
+  if (saved) return
   await nextTick()
   shell.value?.focusControls?.()
 }
@@ -45,6 +45,7 @@ async function close(saved: boolean): Promise<void> {
     v-if="editable || fullFormLink"
     ref="shell"
     controls-placement="isolated"
+    :data-date-edit="hostId"
     :link="fullFormLink"
     :quick-edit-label="`Edit ${label}`"
     :show-quick-edit="editable && !editing"

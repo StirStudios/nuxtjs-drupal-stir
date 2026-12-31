@@ -15,22 +15,27 @@ export function editActionId(action: EditAction): string {
  * gone and focus would fall to the page.
  */
 export async function focusEditAction(action: EditAction): Promise<void> {
-  const selector = `[data-edit-action="${CSS.escape(editActionId(action))}"]`
+  await focusWhenReady(`[data-edit-action="${CSS.escape(editActionId(action))}"]`)
+}
 
+/**
+ * Focuses the first element matching `selector` once it is in place. A drawer
+ * or dialog may swap in its refreshed content a moment later, and move focus
+ * itself as it does, so the element is kept focused until it has held for a
+ * few frames, for up to about a second.
+ */
+export async function focusWhenReady(selector: string): Promise<void> {
   await nextTick()
-  // A drawer or dialog may swap in its refreshed content a moment later, and
-  // move focus itself as it does. Keep the tab focused until it has held for
-  // a few frames, for up to about a second.
   let held = 0
 
   for (let frame = 0; frame < 60 && held < 5; frame += 1) {
-    const button = document.querySelector<HTMLElement>(selector)
+    const element = document.querySelector<HTMLElement>(selector)
 
-    if (button && document.activeElement !== button) {
-      button.focus()
+    if (element && document.activeElement !== element) {
+      element.focus()
       held = 0
     }
-    else if (button) {
+    else if (element) {
       held += 1
     }
     await new Promise(resolve => requestAnimationFrame(resolve))
