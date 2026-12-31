@@ -32,11 +32,12 @@ interface PanelVm {
 let field = 0
 
 // Each test gets its own field path, so endpoints never leak between tests.
-async function mountPanel(cardinality: number, items: MediaLibraryItem[], post?: (body: unknown) => unknown, limit?: number) {
+async function mountPanel(cardinality: number, items: MediaLibraryItem[], post?: (body: unknown) => unknown, limit?: number, minimum?: number) {
   field += 1
   const target: MediaEditTarget = {
     entityType: 'paragraph', entityId: '7', fieldName: `field_media_${field}`, cardinality, bundles: [bundle],
     ...(limit ? { limit } : {}),
+    ...(minimum ? { minimum } : {}),
   }
   const path = `/api/entity-media/paragraph/7/field_media_${field}`
   const posted: unknown[] = []
@@ -81,6 +82,18 @@ describe('Media edit panel', () => {
     vm.remove(2)
     await vm.save()
     expect(posted).toEqual([{ items: [{ mid: 1 }, { mid: 3 }], revisionId: 40 }])
+  })
+
+  it('removes no image below the minimum, but still adds', async () => {
+    const { vm } = await mountPanel(-1, [image(1), image(2)], undefined, undefined, 2)
+
+    vm.remove(1)
+    vm.pick(image(2), false)
+    expect(vm.items.map(item => item.mid)).toEqual([1, 2])
+
+    vm.pick(image(3), false)
+    vm.remove(1)
+    expect(vm.items.map(item => item.mid)).toEqual([2, 3])
   })
 
   it('saves images in the order the editor sets', async () => {

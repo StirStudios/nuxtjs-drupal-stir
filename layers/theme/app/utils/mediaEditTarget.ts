@@ -49,6 +49,7 @@ export function normalizeMediaEditTarget(value: unknown): MediaEditTarget | null
   }
 
   const limit = Number(target.limit)
+  const minimum = Number(target.minimum)
 
   return {
     entityType,
@@ -57,6 +58,7 @@ export function normalizeMediaEditTarget(value: unknown): MediaEditTarget | null
     cardinality,
     bundles,
     ...(Number.isInteger(limit) && limit > 0 ? { limit } : {}),
+    ...(Number.isInteger(minimum) && minimum > 0 ? { minimum } : {}),
   }
 }
 
@@ -102,9 +104,13 @@ export function mediaFieldLimit(target: MediaEditTarget): number {
 }
 
 /** The window's description, saying how many images it takes. */
-export function mediaFieldDescription(limit: number): string {
+export function mediaFieldDescription(limit: number, minimum = 0): string {
+  const atLeast = minimum > 1 ? ` Needs at least ${minimum}.` : ''
+
   if (limit === 1) return 'Shows one image. Upload one or choose it from the library.'
-  if (Number.isFinite(limit)) return `Shows up to ${limit} images. Upload them or choose them from the library.`
+  if (Number.isFinite(limit) && minimum > 1 && minimum === limit) return `Needs exactly ${limit} images. Upload them or choose them from the library.`
+  if (Number.isFinite(limit)) return `Shows up to ${limit} images.${atLeast} Upload them or choose them from the library.`
+  if (minimum > 1) return `Needs at least ${minimum} images. Upload them or choose them from the library.`
 
   return 'Upload images or choose them from the library.'
 }

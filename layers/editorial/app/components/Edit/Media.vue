@@ -42,6 +42,10 @@ const modalUi = {
 // Phase 1 offers images; Drupal sends only the types this person may add.
 const bundle = computed(() => props.target.bundles[0]!)
 const limit = computed(() => mediaFieldLimit(props.target))
+// Below the minimum an image can be swapped or added but not removed; a field
+// that already holds fewer keeps them (the reverse of the limit rule).
+const minimum = computed(() => props.target.minimum ?? 0)
+const atMinimum = computed(() => items.value.length <= minimum.value)
 const single = computed(() => limit.value === 1)
 // A one-image field swaps its image on each pick. One that already holds more
 // than its limit (a Hero whose card shows the first and page the last) keeps
@@ -108,6 +112,7 @@ function move(index: number, by: -1 | 1): void {
 }
 
 function remove(mid: number): void {
+  if (atMinimum.value) return
   items.value = items.value.filter(item => item.mid !== mid)
 }
 
@@ -148,7 +153,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
     <ClientOnly>
       <UModal
-        :description="mediaFieldDescription(limit)"
+        :description="mediaFieldDescription(limit, minimum)"
         :open="open"
         :title="single ? 'Change image' : 'Change images'"
         :ui="modalUi"
@@ -162,13 +167,20 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
           <!-- No scroll box of its own: with many images the window body
                scrolls, so no chosen image hides under the upload area. -->
           <section v-else aria-labelledby="media-edit-chosen" class="shrink-0 space-y-3 rounded-lg border border-default bg-elevated/50 p-3">
-            <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
+            <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page<template v-if="items.length > 1"> ({{ items.length }})</template></h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
             <UAlert
               v-else-if="items.length > limit"
               color="warning"
               :description="`This field takes ${limit === 1 ? 'one image' : `${limit} images`} but holds ${items.length}. You can remove images, not add them.`"
               icon="i-lucide-eye-off"
+              variant="subtle"
+            />
+            <UAlert
+              v-else-if="items.length < minimum"
+              color="info"
+              :description="`This field needs at least ${minimum} images. Add ${minimum - items.length} more.`"
+              icon="i-lucide-info"
               variant="subtle"
             />
             <VueDraggable
@@ -217,7 +229,9 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                     v-if="!replaces"
                     :aria-label="`Remove ${item.name}`"
                     color="neutral"
+                    :disabled="atMinimum"
                     icon="i-lucide-x"
+                    :title="atMinimum ? `Needs at least ${minimum} ${minimum === 1 ? 'image' : 'images'}` : undefined"
                     variant="ghost"
                     @click="remove(item.mid)"
                   />

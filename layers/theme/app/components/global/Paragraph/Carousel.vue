@@ -76,7 +76,11 @@ const props = withDefaults(defineProps<{
 // Drupal's item_order: the tab offers "Reorder items" for the child items.
 useItemOrder(() => props.itemOrder, () => props.id)
 // A carousel of images straight from its own media field gets the images tab.
-const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMediaEdit))
+// One built from slides shows the slides instead, so each slide has its own.
+const mediaEditTarget = computed(() =>
+  (slots.items?.() ?? []).length || (props.items?.length ?? 0) > 0
+    ? null
+    : normalizeMediaEditTarget(props.mediaMediaEdit))
 
 const theme = useAppConfig().stirTheme
 const slots = useSlots()

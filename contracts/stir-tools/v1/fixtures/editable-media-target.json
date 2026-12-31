@@ -3,6 +3,7 @@
   "entityId": "42",
   "fieldName": "field_media",
   "cardinality": -1,
+  "minimum": 1,
   "limit": 1,
   "bundles": [
     {

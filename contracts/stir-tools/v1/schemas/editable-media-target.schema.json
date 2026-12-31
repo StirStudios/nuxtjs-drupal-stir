@@ -30,10 +30,15 @@
       "minimum": -1,
       "description": "How many items the field holds; -1 for any number."
     },
+    "minimum": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The fewest items this content takes; left out when it has no minimum. Content that already holds fewer may still be edited, but not lose any."
+    },
     "limit": {
       "type": "integer",
       "minimum": 1,
-      "description": "How many items this content should hold, when fewer than the field can. Content that already holds more may keep them, but saving more is refused."
+      "description": "The most items this content takes; left out when only the field's own cardinality limits it. Content that already holds more may be edited, but not gain any."
     },
     "bundles": {
       "type": "array",

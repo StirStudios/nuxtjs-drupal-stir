@@ -19,10 +19,12 @@ export interface MediaEditTarget {
   /** Drupal storage cardinality; -1 is unlimited. */
   cardinality: number
   /**
-   * How many the page shows (the formatter's limit), when fewer than the field
-   * stores: a banner on an unlimited field takes one. Absent means no limit.
+   * The most items this field takes, set per type in Stir Tools (a Hero takes
+   * 1), when fewer than it stores. Absent means no limit.
    */
   limit?: number
+  /** The fewest items it needs, set the same way. Absent means none. */
+  minimum?: number
   bundles: MediaEditBundle[]
 }
 

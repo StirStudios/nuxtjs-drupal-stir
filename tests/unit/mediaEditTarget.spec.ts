@@ -32,6 +32,11 @@ describe('media edit targets', () => {
     expect(normalizeMediaEditTarget({ ...target, limit: 0 })).not.toHaveProperty('limit')
     expect(mediaFieldDescription(1)).toMatch('Shows one image')
     expect(mediaFieldDescription(3)).toMatch('up to 3 images')
+    expect(mediaFieldDescription(Number.POSITIVE_INFINITY, 2)).toMatch('Needs at least 2 images')
+    expect(mediaFieldDescription(4, 2)).toMatch('up to 4 images. Needs at least 2.')
+    expect(mediaFieldDescription(3, 3)).toMatch('Needs exactly 3 images')
+    expect(normalizeMediaEditTarget({ ...target, minimum: 2 })?.minimum).toBe(2)
+    expect(normalizeMediaEditTarget({ ...target, minimum: 0 })).not.toHaveProperty('minimum')
   })
 
   it('refuses malformed targets, so no control shows', () => {
