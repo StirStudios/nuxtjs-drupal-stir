@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import EditRichTextLink from '../../../layers/editorial/app/components/Edit/RichTextLink.vue'
 
-const button = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, label: string) =>
+const button = (wrapper: { findAll: (selector: 'button') => { text: () => string, trigger: (event: string) => Promise<void> }[] }, label: string) =>
   wrapper.findAll('button').find(item => item.text() === label)!
 
 describe('Edit/RichTextLink', () => {
