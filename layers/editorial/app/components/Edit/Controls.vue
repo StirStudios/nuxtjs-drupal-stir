@@ -43,8 +43,9 @@ const activeRect = computed(() =>
 )
 
 // Above the block's top-right corner, or just inside it (or below, where the
-// block asks) when there is no room above; kept on screen sideways. Once the block lets go the tab keeps
-// its last place, so it and any closing panel fade out where they were.
+// block asks) when there is no room above; kept on screen sideways. Once the
+// block lets go the tab keeps its last place, so it and any closing panel fade
+// out where they were.
 let lastPosition: { top: string, left: string } | undefined
 
 // The top edge the tab must stay below: the screen, or the scrolling panel
@@ -63,7 +64,7 @@ const scroller = computed(() => isActive.value ? scrollerOf(anchor.value ?? null
 // header's resting height (`--ui-header-height`), shown or hidden by scroll
 // alike: crossing the header to reach the tab would make the header active.
 function headerCeiling(): number {
-  if (scroller.value || anchor.value?.closest('header')) return 0
+  if (scroller.value || anchor.value?.closest('[data-stir-site-header]')) return 0
   const height = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height'))
 
   return Number.isFinite(height) ? height + EDGE : 0
@@ -76,10 +77,10 @@ const position = computed(() => {
 
   const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE, headerCeiling())
   const above = rect.top - size.value.height - GAP
-  // A block taller than the screen keeps its tab at the top of the screen
-  // while any of it shows, never past its own bottom edge.
   // A block that asks for it (`data-stir-edit-below`, such as the header
-  // bar, whose own buttons fill its corners) gets the tab just below.
+  // bar, whose own buttons fill its corners) gets the tab just below. A block
+  // taller than the screen keeps its tab at the top of the screen while any
+  // of it shows, never past its own bottom edge.
   const below = anchor.value?.hasAttribute('data-stir-edit-below') === true
   const top = above >= ceiling
     ? above

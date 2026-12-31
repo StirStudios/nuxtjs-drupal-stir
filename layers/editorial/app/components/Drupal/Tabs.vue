@@ -100,7 +100,6 @@ const navigateAdminLink = (event: Event, destination: string) => {
 
   originalEvent.preventDefault()
 
-  // The bar's tasks always open full Drupal, never the edit panel.
   if (import.meta.client) {
     window.location.assign(destination)
   }

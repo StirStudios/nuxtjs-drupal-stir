@@ -407,6 +407,7 @@ watch(menuOpen, (val) => {
     :class="headerClasses"
     data-slot="root"
     :data-stir-edit-below="mainMenuEditLink ? '' : undefined"
+    data-stir-site-header
   >
     <UContainer
       :class="headerContainerClasses"
