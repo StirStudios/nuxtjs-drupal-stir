@@ -139,6 +139,8 @@ const hasImage = () => filled(slots.image?.())
 const lines = computed(() => (props.meta ?? []).map(line => line?.trim()).filter((line): line is string => Boolean(line)))
 const state = computed(() => [props.cancelled && 'cancelled', props.dimmed && 'dimmed', props.highlighted && 'highlighted'].filter(Boolean).join(' ') || undefined)
 const heading = computed(() => `h${props.headingLevel}`)
+// Each layout's article holds its own edit tab as its last child, so the tab
+// anchors to this card, not to whatever holds it.
 const canHover = useMediaQuery('(hover: hover) and (pointer: fine)')
 
 function onClick(event: MouseEvent): void {
@@ -148,81 +150,81 @@ function onClick(event: MouseEvent): void {
 </script>
 
 <template>
-  <EditLink :link="editLink">
-    <UPopover
-      v-if="layout === 'compact'"
-      :content="{ side: 'right', align: 'start', sideOffset: 8 }"
-      mode="hover"
-      :open="canHover ? undefined : false"
-      :open-delay="300"
-    >
-      <article :class="cls('compact')" :data-state="state">
-        <slot name="compact-top" />
-        <component :is="heading" :class="cls('compactTitle')">
-          <a
-            v-if="to"
-            class="after:absolute after:inset-0"
-            v-bind="linkAttrs"
-            :href="to"
-            @click="onClick"
-          >{{ title }}</a>
-          <template v-else>{{ title }}</template>
-        </component>
-        <slot name="compact">
-          <p v-for="line in lines" :key="line" class="text-muted">{{ line }}</p>
-        </slot>
-        <p v-if="cancelled" class="mt-1 font-semibold text-error uppercase">Cancelled</p>
-      </article>
-
-      <template #content>
-        <div :class="cls('popover')">
-          <div :class="cls('popoverMedia')">
-            <slot v-if="hasImage()" name="image" />
-            <slot v-else name="placeholder" />
-          </div>
-          <div :class="cls('popoverBody')">
-            <p class="font-semibold text-highlighted" :class="{ 'line-through': cancelled }">{{ title }}</p>
-            <p v-if="eyebrow" class="text-muted">{{ eyebrow }}</p>
-            <p v-for="line in lines" :key="line" class="text-muted">{{ line }}</p>
-            <p v-if="note" class="font-semibold text-error">{{ note }}</p>
-          </div>
-        </div>
-      </template>
-    </UPopover>
-
-    <article v-else :class="cls('root')" :data-layout="layout" :data-state="state">
-      <div :class="cls('media')">
-        <slot v-if="hasImage()" name="image" />
-        <slot v-else name="placeholder" />
-      </div>
-
-      <a
-        v-if="to"
-        :aria-label="title"
-        :class="cls('link')"
-        v-bind="linkAttrs"
-        :href="to"
-        @click="onClick"
-      />
-
-      <div :class="cls('top')">
-        <div :class="cls('badges')"><slot name="badges" /></div>
-        <div :class="cls('badgesEnd')">
-          <UBadge v-if="cancelled" color="error" label="Cancelled" />
-          <slot name="badges-end" />
-        </div>
-      </div>
-
-      <div :class="cls('body')">
-        <slot name="details">
-          <p v-if="eyebrow || slots.eyebrow" :class="cls('eyebrow')"><slot name="eyebrow">{{ eyebrow }}</slot></p>
-          <component :is="heading" :class="cls('title')">{{ title }}</component>
-          <p v-for="line in lines" :key="line" :class="cls('meta')">{{ line }}</p>
-          <p v-if="note" :class="cls('note')">{{ note }}</p>
-          <slot name="description" />
-          <p v-if="cta" :class="cls('cta')">{{ cta }}</p>
-        </slot>
-      </div>
+  <UPopover
+    v-if="layout === 'compact'"
+    :content="{ side: 'right', align: 'start', sideOffset: 8 }"
+    mode="hover"
+    :open="canHover ? undefined : false"
+    :open-delay="300"
+  >
+    <article :class="cls('compact')" :data-state="state">
+      <slot name="compact-top" />
+      <component :is="heading" :class="cls('compactTitle')">
+        <a
+          v-if="to"
+          class="after:absolute after:inset-0"
+          v-bind="linkAttrs"
+          :href="to"
+          @click="onClick"
+        >{{ title }}</a>
+        <template v-else>{{ title }}</template>
+      </component>
+      <!-- A given compact slot replaces the lines even if it renders nothing. -->
+      <slot v-if="slots.compact" name="compact" />
+      <p v-for="line in lines" v-else :key="line" class="text-muted">{{ line }}</p>
+      <p v-if="cancelled" class="mt-1 font-semibold text-error uppercase">Cancelled</p>
+      <EditLink :link="editLink" />
     </article>
-  </EditLink>
+
+    <template #content>
+      <div :class="cls('popover')">
+        <div :class="cls('popoverMedia')">
+          <slot v-if="hasImage()" name="image" />
+          <slot v-else name="placeholder" />
+        </div>
+        <div :class="cls('popoverBody')">
+          <p class="font-semibold text-highlighted" :class="{ 'line-through': cancelled }">{{ title }}</p>
+          <p v-if="eyebrow" class="text-muted">{{ eyebrow }}</p>
+          <p v-for="line in lines" :key="line" class="text-muted">{{ line }}</p>
+          <p v-if="note" class="font-semibold text-error">{{ note }}</p>
+        </div>
+      </div>
+    </template>
+  </UPopover>
+
+  <article v-else :class="cls('root')" :data-layout="layout" :data-state="state">
+    <div :class="cls('media')">
+      <slot v-if="hasImage()" name="image" />
+      <slot v-else name="placeholder" />
+    </div>
+
+    <a
+      v-if="to"
+      :aria-label="title"
+      :class="cls('link')"
+      v-bind="linkAttrs"
+      :href="to"
+      @click="onClick"
+    />
+
+    <div :class="cls('top')">
+      <div :class="cls('badges')"><slot name="badges" /></div>
+      <div :class="cls('badgesEnd')">
+        <UBadge v-if="cancelled" color="error" label="Cancelled" />
+        <slot name="badges-end" />
+      </div>
+    </div>
+
+    <div :class="cls('body')">
+      <slot name="details">
+        <p v-if="eyebrow || slots.eyebrow" :class="cls('eyebrow')"><slot name="eyebrow">{{ eyebrow }}</slot></p>
+        <component :is="heading" :class="cls('title')">{{ title }}</component>
+        <p v-for="line in lines" :key="line" :class="cls('meta')">{{ line }}</p>
+        <p v-if="note" :class="cls('note')">{{ note }}</p>
+        <slot name="description" />
+        <p v-if="cta" :class="cls('cta')">{{ cta }}</p>
+      </slot>
+    </div>
+    <EditLink :link="editLink" />
+  </article>
 </template>

@@ -77,4 +77,30 @@ describe('StirCard', () => {
     expect(wrapper.text()).toContain('With Ana')
     expect(wrapper.text()).toContain('Cancelled')
   })
+
+  it('anchors each card\'s edit tab to its own article, not to the shared parent', async () => {
+    const wrapper = await mountSuspended({
+      components: { StirCard },
+      template: `<section>
+        <StirCard title="A" layout="compact" edit-link="/node/1/edit" />
+        <StirCard title="B" layout="compact" edit-link="/node/2/edit" />
+        <StirCard title="C" edit-link="/node/3/edit" />
+      </section>`,
+    }, { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
+    const controls = [...wrapper.element.querySelectorAll('[data-admin-ui-controls]')]
+
+    expect(controls).toHaveLength(3)
+    for (const control of controls) expect(control.parentElement?.tagName).toBe('ARTICLE')
+    expect(new Set(controls.map(control => control.parentElement)).size).toBe(3)
+    wrapper.unmount()
+  })
+
+  it('lets a given compact slot replace the lines even when it renders nothing', async () => {
+    const wrapper = await mountSuspended(StirCard, {
+      props: { title: 'A', layout: 'compact', meta: ['$20'] },
+      slots: { compact: '<p v-if="false">x</p>' },
+    })
+
+    expect(wrapper.text()).not.toContain('$20')
+  })
 })
