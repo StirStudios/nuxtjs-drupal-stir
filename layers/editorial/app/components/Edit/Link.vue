@@ -9,7 +9,7 @@ import {
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
 import { focusWhenReady } from '../../utils/editActionFocus'
-import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
+import { createItemOrderAction, drupalViewItemOrderKey, editActionButtonClass } from '#stir/utils/drupalViewContext'
 import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
@@ -151,8 +151,7 @@ provide('stir-offered-edit-actions', computed<OfferedEditActions>(() => {
 }))
 
 const singleActionLabel = computed(() => 'Edit')
-const actionButtonClass =
-  'admin-ui-btn-base admin-ui-btn-neutral admin-ui-btn-soft'
+const actionButtonClass = editActionButtonClass
 
 const actions = computed<EditAction[]>(() => {
   const result: EditAction[] = []

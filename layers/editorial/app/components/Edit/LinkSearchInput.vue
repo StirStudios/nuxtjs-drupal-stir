@@ -58,7 +58,7 @@ function useTyped(typed: string): void {
   if (uri) address.value = { uri, label: uri }
 }
 
-defineExpose({ close: () => { open.value = false }, useTyped })
+defineExpose({ close: () => { open.value = false } })
 </script>
 
 <template>

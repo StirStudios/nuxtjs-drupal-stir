@@ -67,11 +67,7 @@ const teaserImage = computed(() => {
         : post.value.title || props.title || ''),
   }
 })
-const teaserImageProps = computed<Record<string, unknown>>(() => {
-  const image = teaserImage.value
-
-  return image && typeof image === 'object' ? image : {}
-})
+const teaserImageProps = computed<Record<string, unknown>>(() => teaserImage.value ?? {})
 
 const layout = computed(() => {
   if (titleOverlay.value) return 'wide'
@@ -108,7 +104,7 @@ const date = computed(() => {
       <time :datetime="date.iso">{{ date.label }}</time>
     </template>
     <template v-if="teaserImage" #image>
-      <MediaImage v-bind="teaserImageProps" :rounded-class="'rounded-none'" />
+      <MediaImage v-bind="teaserImageProps" rounded-class="rounded-none" />
     </template>
     <template v-if="showDescription && trustedDescription && !titleOverlay" #description>
       <div class="mt-1 text-base text-pretty text-muted" v-html="trustedDescription" />

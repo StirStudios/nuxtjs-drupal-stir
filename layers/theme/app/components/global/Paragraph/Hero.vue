@@ -32,7 +32,7 @@ const props = defineProps<{
   siteSlogan?: string
   header?: string
   headerEdit?: unknown
-  /** Read by the renderer, which gives the edit tab its images target. */
+  /** Declared so it stays out of the attributes; the edit tab reads it from the vnode for its images target. */
   mediaMediaEdit?: unknown
   classes?: string
 }>()

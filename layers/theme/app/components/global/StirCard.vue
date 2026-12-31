@@ -120,6 +120,8 @@ const theme = {
   },
 }
 
+// In the template each article holds its own edit tab as its last child, so
+// the tab anchors to this card, not to whatever holds it.
 // Listings often bind whole data rows, so only a site's styling hooks reach
 // the article: class, style, id and data-* attributes.
 const attrs = useAttrs()
@@ -145,8 +147,6 @@ const hasImage = () => filled(slots.image?.())
 const lines = computed(() => (props.meta ?? []).map(line => line?.trim()).filter((line): line is string => Boolean(line)))
 const state = computed(() => [props.cancelled && 'cancelled', props.dimmed && 'dimmed', props.highlighted && 'highlighted'].filter(Boolean).join(' ') || undefined)
 const heading = computed(() => `h${props.headingLevel}`)
-// Each layout's article holds its own edit tab as its last child, so the tab
-// anchors to this card, not to whatever holds it.
 const canHover = useMediaQuery('(hover: hover) and (pointer: fine)')
 
 function onClick(event: MouseEvent): void {

@@ -102,7 +102,7 @@ async function save(): Promise<void> {
 }
 
 onMounted(load)
-defineExpose({ rows, save, load })
+defineExpose({ rows, save })
 </script>
 
 <template>

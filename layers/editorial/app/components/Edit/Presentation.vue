@@ -7,8 +7,7 @@ import type {
   ParagraphPresentationKey,
   ParagraphPresentationResponse,
 } from '#stir/types'
-import { pageRefreshKey } from '#stir/utils/pageRefresh'
-import type { PageRefresh } from '#stir/utils/pageRefresh'
+import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import {
   areParagraphLayoutMappingsValid,
   createParagraphLayoutMappings,
@@ -18,7 +17,7 @@ const props = defineProps<{
   action: EditAction
 }>()
 
-const refreshRenderedPage = inject<PageRefresh>(pageRefreshKey)
+const refreshRenderedPage = usePageRefresh()
 const toast = useToast()
 const open = ref(false)
 const quickSettingsHeading = ref<HTMLElement | null>(null)
@@ -112,10 +111,6 @@ function cloneValue(
 }
 
 async function refreshPageAfterSave(): Promise<void> {
-  if (!refreshRenderedPage) {
-    throw new Error('Unable to refresh the rendered page.')
-  }
-
   await refreshRenderedPage()
 }
 

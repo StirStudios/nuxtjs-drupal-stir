@@ -32,7 +32,7 @@ const sourceTextRef = computed(() => props.sourceText)
 const isHeading = computed(() => props.editTarget.editorMode === 'heading')
 // Headings are short too: one line, saved with Enter, level kept.
 const isLine = computed(() => isHeading.value || props.editTarget.editorMode === 'line')
-const isPlainText = computed(() => isHeading.value || isLine.value || props.editTarget.editorMode === 'plain')
+const isPlainText = computed(() => isLine.value || props.editTarget.editorMode === 'plain')
 const fieldLabel = computed(() => `Edit ${props.label || (isHeading.value ? 'heading' : 'text')}`)
 const plainTextValue = ref(isHeading.value ? headingTextForEditing(props.sourceText) : props.sourceText)
 
