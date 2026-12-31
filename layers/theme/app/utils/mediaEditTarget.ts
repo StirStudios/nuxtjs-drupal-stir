@@ -158,6 +158,23 @@ export function mediaFieldNoun(target: MediaEditTarget): MediaFieldNoun {
 }
 
 /**
+ * The media tab's label and the window's title: Change image, Change videos,
+ * or Change media for a field that takes both.
+ */
+export function mediaFieldAction(target: MediaEditTarget): { title: string, ariaLabel: string } {
+  const single = mediaFieldLimit(target) === 1
+  const { one, many } = mediaFieldNoun(target)
+
+  if (one === 'media item') {
+    return { title: 'Change media', ariaLabel: single ? 'Change this media' : 'Change the media in this block' }
+  }
+
+  return single
+    ? { title: `Change ${one}`, ariaLabel: `Change this ${one}` }
+    : { title: `Change ${many}`, ariaLabel: `Change the ${many} in this block` }
+}
+
+/**
  * The window's description, saying how many items it takes and where they come
  * from: uploaded or from the library, or the library alone for videos.
  */

@@ -3,6 +3,7 @@ import {
   entityMediaApiPath,
   mediaAcceptList,
   mediaEditBelongsTo,
+  mediaFieldAction,
   mediaFieldDescription,
   mediaFieldLimit,
   mediaFieldNoun,
@@ -51,6 +52,9 @@ describe('media edit targets', () => {
     expect(mediaFieldNoun({ ...target, bundles: [image, video] })).toEqual({ one: 'media item', many: 'media items' })
     expect(mediaFieldDescription(1, 0, mediaFieldNoun(videos!), false)).toBe('Shows one video. Choose it from the library.')
     expect(mediaFieldDescription(3, 0, mediaFieldNoun(videos!), false)).toBe('Shows up to 3 videos. Choose them from the library.')
+    expect(mediaFieldAction(videos!)).toEqual({ title: 'Change video', ariaLabel: 'Change this video' })
+    expect(mediaFieldAction(target)).toEqual({ title: 'Change images', ariaLabel: 'Change the images in this block' })
+    expect(mediaFieldAction({ ...target, cardinality: 1, bundles: [image, video] })).toEqual({ title: 'Change media', ariaLabel: 'Change this media' })
     // Stir Tools before contract 1.62.0 sent images without a kind.
     const { kind: _kind, upload: _upload, ...older } = image
 

@@ -3,7 +3,7 @@ import { usePageRefresh } from '#stir/composables/usePageRefresh'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
 import { getDrupalOrigin, toDrupalUrl } from '#stir/utils/drupalUrl'
-import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit, mediaFieldNoun } from '#stir/utils/mediaEditTarget'
+import { entityMediaApiPath, mediaFieldAction, mediaFieldDescription, mediaFieldLimit, mediaFieldNoun } from '#stir/utils/mediaEditTarget'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 import { focusEditAction } from '../../utils/editActionFocus'
@@ -183,7 +183,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
       <UModal
         :description="mediaFieldDescription(limit, minimum, noun, uploads)"
         :open="open"
-        :title="`Change ${single ? noun.one : noun.many}`"
+        :title="mediaFieldAction(target).title"
         :ui="modalUi"
         @update:open="handleOpen"
       >
@@ -273,6 +273,24 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                 </template>
               </EditSortableItem>
             </VueDraggable>
+            <!-- A one-item field shows the item it holds, which each pick
+                 replaces, with Drupal's form for the rest of it. -->
+            <div v-else-if="items[0]" class="flex items-center gap-3">
+              <img v-if="items[0].thumb" alt="" class="h-16 w-24 shrink-0 rounded-md object-cover" decoding="async" :src="items[0].thumb">
+              <span v-else class="bg-elevated flex h-16 w-24 shrink-0 items-center justify-center rounded-md">
+                <UIcon class="text-muted size-6" name="i-lucide-file" />
+              </span>
+              <p class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted" :title="items[0].name">{{ items[0].name }}</p>
+              <UButton
+                :aria-label="`Edit ${items[0].name} in Drupal (opens in a new tab)`"
+                color="neutral"
+                icon="i-lucide-pencil"
+                size="xs"
+                target="_blank"
+                :to="drupalEditUrl(items[0])"
+                variant="ghost"
+              />
+            </div>
             <p aria-live="polite" class="sr-only">{{ announcement }}</p>
           </section>
 
@@ -296,31 +314,17 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
         </template>
 
         <template #footer>
-          <!-- The image being described sits by Save, wherever the body is
-               scrolled: the grid or the library. -->
-          <div v-if="selected" class="flex w-full items-start gap-3">
-            <img v-if="selected.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" decoding="async" :src="selected.thumb">
-            <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center rounded-md">
-              <UIcon class="text-muted size-6" name="i-lucide-file" />
-            </span>
+          <!-- An image's alt text sits by Save, wherever the body is scrolled.
+               A one-item field shows its image above, so only the field is here;
+               in a longer one the picked tile is named beside it. Videos have
+               no alt text, so they need nothing here. -->
+          <div v-if="selected && isImage(selected)" class="flex w-full items-start gap-3">
+            <img v-if="!replaces && selected.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" decoding="async" :src="selected.thumb">
             <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex items-center gap-1">
-                <p class="truncate text-sm font-medium text-highlighted">{{ selected.name }}</p>
-                <UButton
-                  v-if="replaces"
-                  :aria-label="`Edit ${selected.name} in Drupal (opens in a new tab)`"
-                  color="neutral"
-                  icon="i-lucide-pencil"
-                  size="xs"
-                  target="_blank"
-                  :to="drupalEditUrl(selected)"
-                  variant="ghost"
-                />
-              </div>
+              <p v-if="!replaces" class="truncate text-sm font-medium text-highlighted">{{ selected.name }}</p>
               <UFormField
-                v-if="isImage(selected)"
                 :help="selected.altSuggested ? 'Suggested automatically. Check it describes the image.' : undefined"
-                label="Alt text"
+                :label="replaces ? `Alt text for ${selected.name}` : 'Alt text'"
                 :required="Boolean(bundleOf(selected)?.altRequired) && sendsAlt(selected)"
                 size="sm"
               >

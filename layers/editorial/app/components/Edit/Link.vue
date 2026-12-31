@@ -10,7 +10,7 @@ import {
 } from '#stir/utils/layoutEditLinks'
 import { focusWhenReady } from '../../utils/editActionFocus'
 import { createItemOrderAction, drupalViewItemOrderKey, editActionButtonClass } from '#stir/utils/drupalViewContext'
-import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldLimit, mediaFieldNoun } from '#stir/utils/mediaEditTarget'
+import { findElementMediaEdit, mediaEditBelongsTo, mediaFieldAction } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -171,14 +171,14 @@ const actions = computed<EditAction[]>(() => {
 
   // Changing the images or video is the quickest edit, so its tab comes first.
   if (mediaEdit.value) {
-    const single = mediaFieldLimit(mediaEdit.value) === 1
-    const noun = mediaFieldNoun(mediaEdit.value)
+    const { title, ariaLabel } = mediaFieldAction(mediaEdit.value)
 
     result.push({
       key: 'media',
-      tooltip: `Change ${single ? noun.one : noun.many}`,
-      ariaLabel: single ? `Change this ${noun.one}` : `Change the ${noun.many} in this block`,
-      icon: noun.one === 'video' ? 'i-lucide-film' : 'i-lucide-images',
+      tooltip: title,
+      ariaLabel,
+      // One icon for every media tab; the label says what it changes.
+      icon: 'i-lucide-image-play',
       variant: 'soft',
       buttonClass: actionButtonClass,
       mediaEdit: mediaEdit.value,

@@ -23,7 +23,10 @@ untouched do not need one.
   `mediaFieldNoun()` is new. Needs Stir Tools contract 1.62.0; an older Stir
   Tools still offers images only. The media library and upload routes now
   pass on any media type name, not only `image`; Drupal decides which types
-  may be used.
+  may be used. Every media tab has one icon, and its label says what it
+  changes: Change image, Change video, or Change media for a field that takes
+  both (`mediaFieldAction()`). A one-item field shows its item under "On the
+  page"; the bar by Save appears only for an image's alt text.
 
 - **Changed:** the main menu's edit tab sits on the menu, not under the whole
   header bar, so it no longer lands at the screen's edge on top of a hero's
