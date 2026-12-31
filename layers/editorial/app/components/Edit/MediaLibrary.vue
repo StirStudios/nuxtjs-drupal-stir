@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { refDebounced } from '@vueuse/core'
-import type { MediaEditBundle, MediaLibraryItem, MediaLibraryPage, MediaUploadDuplicate, MediaUploadResponse } from '#stir/types'
+import type { MediaImageShape, MediaEditBundle, MediaLibraryItem, MediaLibraryPage, MediaUploadDuplicate, MediaUploadResponse } from '#stir/types'
 import { formatMediaBytes, mediaAcceptList, mediaFileProblem, mediaUploadApiPath } from '#stir/utils/mediaEditTarget'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 
@@ -20,6 +20,14 @@ const emit = defineEmits<{
 
 const query = ref('')
 const debouncedQuery = refDebounced(query, 250)
+const shape = ref<MediaImageShape | 'all'>('all')
+const shapeOptions = [
+  { label: 'All shapes', value: 'all' },
+  { label: 'Landscape', value: 'landscape' },
+  { label: 'Portrait', value: 'portrait' },
+  { label: 'Square', value: 'square' },
+]
+const shapeLabel: Record<MediaImageShape, string> = { landscape: 'Landscape', portrait: 'Portrait', square: 'Square' }
 const items = ref<MediaLibraryItem[]>([])
 const next = ref<number | null>(null)
 const loading = ref(false)
@@ -36,7 +44,12 @@ async function load(page = 0): Promise<void> {
 
   try {
     const result = await $fetch<MediaLibraryPage>('/api/media/library', {
-      query: { bundle: props.bundle.id, page, ...(debouncedQuery.value ? { q: debouncedQuery.value } : {}) },
+      query: {
+        bundle: props.bundle.id,
+        page,
+        ...(debouncedQuery.value ? { q: debouncedQuery.value } : {}),
+        ...(shape.value !== 'all' ? { shape: shape.value } : {}),
+      },
     })
 
     items.value = page === 0 ? result.items : [...items.value, ...result.items]
@@ -51,7 +64,7 @@ async function load(page = 0): Promise<void> {
   }
 }
 
-watch(debouncedQuery, () => load(0), { immediate: true })
+watch([debouncedQuery, shape], () => load(0), { immediate: true })
 
 function pick(item: MediaLibraryItem, altSuggested = false): void {
   if (props.full && !props.chosen.includes(item.mid)) return
@@ -108,7 +121,7 @@ function onFiles(list: FileList | null | undefined): void {
   if (list?.length) void upload(Array.from(list))
   if (fileInput.value) fileInput.value.value = ''
 }
-defineExpose({ duplicate, error, items, pick, upload })
+defineExpose({ duplicate, error, items, pick, shape, upload })
 </script>
 
 <template>
@@ -158,14 +171,17 @@ defineExpose({ duplicate, error, items, pick, upload })
     </div>
 
     <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
-    <UInput
-      v-model="query"
-      aria-label="Search the media library"
-      class="w-full"
-      icon="i-lucide-search"
-      placeholder="Search the library"
-      type="search"
-    />
+    <div class="flex flex-wrap gap-2">
+      <UInput
+        v-model="query"
+        aria-label="Search the media library"
+        class="min-w-48 flex-1"
+        icon="i-lucide-search"
+        placeholder="Search the library"
+        type="search"
+      />
+      <USelect v-model="shape" aria-label="Image shape" class="w-36" :items="shapeOptions" />
+    </div>
 
     <UAlert
       v-if="duplicate"
@@ -177,7 +193,7 @@ defineExpose({ duplicate, error, items, pick, upload })
     />
     <UAlert v-if="error" color="error" :description="error" icon="i-lucide-circle-alert" />
 
-    <div class="min-h-32 flex-1 space-y-3 overflow-y-auto p-1">
+    <div class="min-h-48 flex-1 space-y-3 overflow-y-auto p-1">
     <ul aria-label="Media library" class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
       <li v-for="name in uploading" :key="`uploading-${name}`">
         <div class="bg-elevated flex aspect-square flex-col items-center justify-center gap-1 rounded-md p-2 text-center">
@@ -201,11 +217,17 @@ defineExpose({ duplicate, error, items, pick, upload })
           >
             <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" loading="lazy" :src="item.thumb">
             <UIcon v-else class="text-muted size-8" name="i-lucide-file" />
-            <UIcon
+            <!-- An icon is a mask, so the badge's background is its own span. -->
+            <span
               v-if="chosen.includes(item.mid)"
-              class="bg-primary text-inverted absolute end-1.5 top-1.5 size-5 rounded-full"
-              name="i-lucide-check"
-            />
+              class="bg-primary absolute end-1.5 top-1.5 flex size-6 items-center justify-center rounded-full shadow ring-2 ring-white"
+            >
+              <UIcon class="text-inverted size-4" name="i-lucide-check" />
+            </span>
+            <span v-if="item.shape || (item.bundle === bundle.id && !item.alt)" class="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
+              <span v-if="item.shape" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">{{ shapeLabel[item.shape] }}</span>
+              <span v-if="item.bundle === bundle.id && !item.alt" class="rounded bg-black/70 px-1.5 py-0.5 text-[0.6875rem] font-medium text-white">No alt text</span>
+            </span>
           </span>
           <span class="text-muted mt-1.5 block truncate text-xs" :title="item.name">{{ item.name }}</span>
         </button>

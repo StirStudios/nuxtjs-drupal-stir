@@ -28,6 +28,11 @@ export function parseMediaBundle(value: unknown): string {
   return bundle
 }
 
+/** Stir Gin's image shapes; anything else means no shape filter. */
+export function parseMediaShape(value: unknown): string {
+  return value === 'landscape' || value === 'portrait' || value === 'square' ? value : ''
+}
+
 export function buildMediaUploadPath(ceApiEndpoint: string, bundle: string): string {
   return `${ceApiEndpoint}/stir-layout-builder/media/upload/${bundle}`
 }

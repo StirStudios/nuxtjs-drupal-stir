@@ -32,8 +32,9 @@ const saved = ref('')
 const revisionId = ref<number | null>(null)
 const modalUi = {
   content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-2xl lg:max-w-4xl`,
-  // Header and footer stay on screen; only the library grid scrolls.
-  body: 'flex min-h-0 flex-col gap-4 overflow-hidden',
+  // Header and footer stay on screen. The library grid scrolls by itself;
+  // on a short screen, where the grid would get too little room, the body does.
+  body: 'flex min-h-0 flex-col gap-4 overflow-y-auto',
   footer: 'justify-end gap-2',
 }
 
@@ -140,7 +141,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
           </div>
 
-          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[25dvh] shrink-0 space-y-2 overflow-y-auto p-1">
+          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[min(25dvh,12rem)] shrink-0 space-y-2 overflow-y-auto p-1">
             <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
             <UAlert

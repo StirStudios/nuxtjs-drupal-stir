@@ -26,6 +26,8 @@ export interface MediaEditTarget {
   bundles: MediaEditBundle[]
 }
 
+export type MediaImageShape = 'landscape' | 'portrait' | 'square'
+
 /**
  * A media item as the library, upload and field routes return it. `thumb` is
  * absent when Drupal has no real picture; `width`, `height` and `alt` come
@@ -39,6 +41,8 @@ export interface MediaLibraryItem {
   width?: number
   height?: number
   alt?: string
+  /** Stir Gin's orientation rule, worked out by Drupal; images only. */
+  shape?: MediaImageShape
 }
 
 export interface MediaLibraryPage {

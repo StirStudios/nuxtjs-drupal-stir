@@ -169,6 +169,29 @@ describe('Media library picker', () => {
     expect(wrapper.emitted('pick')?.[0]).toEqual([image(9), false])
   })
 
+  it('labels each image\'s shape and missing alt text, and filters by shape', async () => {
+    const queries: Record<string, unknown>[] = []
+
+    registerEndpoint('/api/media/library', {
+      method: 'GET',
+      handler: async (event) => {
+        const { getQuery } = await import('h3')
+
+        queries.push(getQuery(event))
+        return { items: [{ ...image(4, ''), shape: 'portrait' }], next: null }
+      },
+    })
+    const wrapper = await mountLibrary()
+
+    await new Promise(resolve => setTimeout(resolve, 300))
+    expect(wrapper.text()).toContain('Portrait')
+    expect(wrapper.text()).toContain('No alt text')
+
+    ;(wrapper.vm as unknown as { shape: string }).shape = 'square'
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(queries.at(-1)).toMatchObject({ bundle: 'image', shape: 'square' })
+  })
+
   it('picks nothing new once the field is full', async () => {
     const wrapper = await mountLibrary({ full: true })
 
