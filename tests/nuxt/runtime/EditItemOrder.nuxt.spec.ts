@@ -3,7 +3,7 @@ import { computed, defineComponent } from 'vue'
 import { describe, expect, it } from 'vitest'
 import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 import EditItemOrder from '../../../layers/editorial/app/components/Edit/ItemOrder.vue'
-import { drupalViewItemOrderKey } from '../../../layers/theme/app/utils/drupalViewContext'
+import { useItemOrder } from '../../../layers/theme/app/composables/useItemOrder'
 
 const editControlsStub = defineComponent({
   props: { actions: { type: Array, default: () => [] } },
@@ -17,24 +17,16 @@ const editControlsStub = defineComponent({
   template: '<div data-admin-ui-controls :data-actions="keys" />',
 })
 
-const mountCard = (itemOrder: number | null) => mountSuspended(EditLink, {
-  global: {
-    provide: { [drupalViewItemOrderKey as symbol]: computed(() => itemOrder) },
-    stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub },
-  },
-  props: { link: 'https://cms.example/node/4/edit' },
-  slots: { default: '<article>Card</article>' },
-})
-
 describe('View item order', () => {
-  it('offers reordering on each card of a list Drupal marks orderable', async () => {
-    const wrapper = await mountCard(12)
-
-    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toBe('full:,order:12')
-  })
-
-  it('leaves cards of other lists alone', async () => {
-    const wrapper = await mountCard(null)
+  it('leaves reordering to the list\'s own tab: a card in an orderable list offers none', async () => {
+    const OrderableList = defineComponent({
+      components: { EditLink },
+      setup: () => useItemOrder(true, 12),
+      template: '<section><EditLink link="https://cms.example/node/4/edit"><article>Card</article></EditLink></section>',
+    })
+    const wrapper = await mountSuspended(OrderableList, {
+      global: { stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub } },
+    })
 
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toBe('full:')
   })
@@ -113,6 +105,19 @@ describe('Paragraph item order', () => {
     })
 
     expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toContain('order:373')
+  })
+
+  it('keeps reordering off the items inside the list', async () => {
+    const OrderableList = defineComponent({
+      components: { EditLink },
+      setup: () => useItemOrder(true, 373),
+      template: '<section><EditLink :id="374" link="https://cms.example/paragraph/374/edit"><article>Item</article></EditLink></section>',
+    })
+    const wrapper = await mountSuspended(OrderableList, {
+      global: { stubs: { EditControls: editControlsStub, LazyEditControls: editControlsStub } },
+    })
+
+    expect(wrapper.get('[data-admin-ui-controls]').attributes('data-actions')).toBe('full:')
   })
 
   it('posts no new-item choice for child items', async () => {

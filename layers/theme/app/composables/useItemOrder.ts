@@ -4,8 +4,8 @@ import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupa
 /**
  * A list Drupal lets the current user reorder: a View, or a paragraph's child
  * items (Timeline, Accordion, Carousel, Tabs). Drupal marks it with
- * `item_order`. The list's own edit tab, and the tabs inside it, then offer
- * "Reorder items".
+ * `item_order`. The list's own edit tab then offers "Reorder items"; the
+ * cards and items inside it do not.
  */
 export function useItemOrder(
   enabled: MaybeRefOrGetter<unknown>,

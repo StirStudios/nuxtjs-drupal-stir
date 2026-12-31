@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** "Reorder items" shows only on the list's own tab (a View
+  section, Timeline, Accordion, Tabs or Carousel), not on each card or item
+  inside it.
 - **Changed:** inline text and quick settings send the revision they were
   read from, and Drupal refuses a save from a stale one with 409 (Stir Tools
   contract 1.59.0). The editor shows Drupal's message and keeps what was
