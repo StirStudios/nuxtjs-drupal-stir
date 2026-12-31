@@ -146,7 +146,9 @@ onMounted(async () => {
   if (import.meta.client) {
     const handleKeydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Cancel the edit only, not a drawer or dialog the text sits in.
         event.preventDefault()
+        event.stopPropagation()
         cancelEditing()
 
         return

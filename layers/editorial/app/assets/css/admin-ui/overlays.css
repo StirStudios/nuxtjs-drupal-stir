@@ -122,6 +122,13 @@ a.admin-ui-help-button {
   @media print {
     display: none;
   }
+
+  /* On a phone a dialog's buttons reach the corner, so it steps aside. */
+  @media (width < 40rem) {
+    body:has([role='dialog'][data-state='open']) & {
+      display: none;
+    }
+  }
 }
 
 @media (max-width: 639px) {

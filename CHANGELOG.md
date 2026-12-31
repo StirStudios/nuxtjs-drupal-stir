@@ -13,6 +13,20 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Drupal text edits in place without site code.** When Stir Tools sends a
+  `<slot>Edit` target beside a text slot (stir_text, only to users who may
+  edit it), the renderer passes it to that slot's `drupal-markup`, which turns
+  into an inline editor for those users. The vnode type and `content` prop
+  are unchanged, so site code that reads slots behaves as before; visitors'
+  output is unchanged. Text in teaser cards (`type: 'teaser'`) stays as it
+  is, and markup inside a hand-wired `EditableRichText` is not made editable a
+  second time. **New:** `EditableText` (`value`, `editTarget`, `label`, `as`)
+  for short values such as a price, which shows editors an "Add <label>"
+  prompt when empty; `editableTextScopeKey`; `EditableRichText` emits `saved`
+  and exposes `startEditing`. Escape in the inline editor no longer closes the
+  drawer or dialog around it, and the help button steps aside on phones while
+  a dialog is open. Sites that pass `<field>Edit` to `EditableRichText` by
+  hand can drop that code for plain text slots.
 - **Editors can reorder a View's items from the page.** When Drupal marks a
   View element `item_order: true` (Stir Tools sends it only to users who may
   edit the View paragraph, and only for a list that can be ordered), the View

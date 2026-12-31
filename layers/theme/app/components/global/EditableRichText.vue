@@ -4,11 +4,17 @@ import { useRevealMotionScope } from '#stir/composables/useRevealMotionScope'
 import { useOptimizedDrupalHtml } from '#stir/composables/useOptimizedDrupalHtml'
 import type { EditableRichTextProps } from '#stir/types'
 import {
+  editableTextScopeKey,
   formattedTextApiPath,
   normalizeFormattedTextEditTarget,
 } from '#stir/utils/formattedTextEditTarget'
 
 const props = defineProps<EditableRichTextProps>()
+const emit = defineEmits<{
+  saved: [value: string]
+}>()
+
+provide(editableTextScopeKey, true)
 
 const attrs = useAttrs()
 const { canEditInline } = usePageContext()
@@ -92,6 +98,7 @@ function stopEditing() {
 
 async function handleSaved(value: string) {
   renderedText.value = value
+  emit('saved', value)
   isLoadingEditor.value = true
 
   try {
@@ -100,6 +107,8 @@ async function handleSaved(value: string) {
     stopEditing()
   }
 }
+
+defineExpose({ startEditing })
 
 watch(
   () => props.text,
