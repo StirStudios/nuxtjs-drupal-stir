@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** a nested edit tab drops Full edit, Quick settings and Layout
+  settings that a tab around it already offers, so a hero's fields show no
+  second pen. Images, quick edit and ordering stay.
 - **Fixed:** in a workspace preview the admin dock and bottom toasts sit
   above the preview bar instead of under it. The bar publishes its height as
   `--stir-preview-bar-height` on the page root.
