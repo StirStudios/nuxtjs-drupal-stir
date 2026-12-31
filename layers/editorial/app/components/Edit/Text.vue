@@ -30,7 +30,8 @@ const { y } = useWindowScroll()
 
 const sourceTextRef = computed(() => props.sourceText)
 const isHeading = computed(() => props.editTarget.editorMode === 'heading')
-const isLine = computed(() => props.editTarget.editorMode === 'line')
+// Headings are short too: one line, saved with Enter, level kept.
+const isLine = computed(() => isHeading.value || props.editTarget.editorMode === 'line')
 const isPlainText = computed(() => isHeading.value || isLine.value || props.editTarget.editorMode === 'plain')
 const fieldLabel = computed(() => `Edit ${props.label || (isHeading.value ? 'heading' : 'text')}`)
 const plainTextValue = ref(isHeading.value ? headingTextForEditing(props.sourceText) : props.sourceText)
@@ -93,7 +94,8 @@ async function saveInline() {
       throw new Error(response?.message || 'Save failed.')
     }
 
-    closeEditor('saved', valueToSave)
+    // Show what the page shows: a heading without its stored level.
+    closeEditor('saved', isHeading.value ? plainTextValue.value : valueToSave)
   } catch (error) {
     saveError.value =
       error instanceof Error ? error.message : 'Failed to save paragraph text.'

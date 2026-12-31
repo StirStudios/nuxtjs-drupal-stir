@@ -138,3 +138,38 @@ describe('child items of a paragraph', () => {
     expect(wrapper.text()).not.toContain('Present')
   })
 })
+
+describe('heading editing', () => {
+  it('edits on one line, keeps the stored level, and shows the heading without it', async () => {
+    const { registerEndpoint } = await import('@nuxt/test-utils/runtime')
+    const { default: EditText } = await import('../../../layers/editorial/app/components/Edit/Text.vue')
+    const posted: unknown[] = []
+
+    registerEndpoint('/api/formatted-text/paragraph/369/field_header', {
+      method: 'POST',
+      handler: async (event) => {
+        const { readBody } = await import('h3')
+
+        posted.push(await readBody(event))
+        return { ok: true }
+      },
+    })
+
+    const wrapper = await mountSuspended(EditText, {
+      props: {
+        editTarget: { entityType: 'paragraph', entityId: '369', fieldName: 'field_header', editorMode: 'heading' },
+        label: 'heading',
+        sourceText: 'h4|Founded',
+      },
+    })
+    const input = wrapper.get('input[aria-label="Edit heading"]')
+
+    expect((input.element as HTMLInputElement).value).toBe('Founded')
+    await input.setValue('Opened')
+    await input.trigger('keydown', { key: 'Enter' })
+    await new Promise(resolve => setTimeout(resolve, 50))
+
+    expect(JSON.stringify(posted[0])).toContain('h4|Opened')
+    expect(wrapper.emitted('saved')?.[0]).toEqual(['Opened'])
+  })
+})
