@@ -17,8 +17,13 @@ untouched do not need one.
   and listing cards share one component. Its markup changes: the
   `ui.blogPost` theme no longer applies (restyle with `ui.stirCard`), the
   card is rounded with `stirTheme.media.rounded` and the image inside it is
-  not, and a title overlay uses the wide card's scrim. `StirCard` gains
-  `stacked` and `row` layouts and `eyebrow` and `description` slots.
+  not, and a title overlay stays centred on an even tint. Its parts carry
+  `data-slot` names (`root`, `media`, `body`, `eyebrow`, `title`); a site
+  that styled the old image box through `[data-slot='header']`, such as a
+  fixed slider height, targets `[data-slot='root']` instead, since the
+  photo now fills the card. `StirCard` gains `stacked` and `row` layouts,
+  `eyebrow` and `description` slots, and passes a site's `class`, `style`,
+  `id` and `data-*` attributes to its article.
 - **Fixed:** saving rich text no longer rewrites its links. TipTap's Link
   added `target="_blank"` and `rel="noopener noreferrer nofollow"` to every
   link, untouched ones included; links now keep exactly what was stored, and

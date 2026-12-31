@@ -104,4 +104,22 @@ describe('StirCard', () => {
 
     expect(wrapper.text()).not.toContain('$20')
   })
+
+  it('passes a site\'s class and attributes to the article and names its parts', async () => {
+    const card = await mountSuspended(StirCard, {
+      props: { title: 'Card title', layout: 'wide' },
+      attrs: { class: 'site-hook', id: 'card-1' },
+    })
+    const compact = await mountSuspended(StirCard, {
+      props: { title: 'Card title', layout: 'compact' },
+      attrs: { class: 'site-hook' },
+    })
+
+    expect(card.get('article').classes()).toContain('site-hook')
+    expect(card.get('article').attributes('id')).toBe('card-1')
+    expect(card.get('article').attributes('data-slot')).toBe('root')
+    expect(card.find('[data-slot="media"]').exists()).toBe(true)
+    expect(card.get('[data-slot="title"]').text()).toBe('Card title')
+    expect(compact.get('article').classes()).toContain('site-hook')
+  })
 })

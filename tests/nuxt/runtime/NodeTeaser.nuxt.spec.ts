@@ -50,4 +50,17 @@ describe('NodeTeaser (Nuxt runtime)', () => {
     expect(blank.find('time').exists()).toBe(false)
     expect(hidden.find('time').exists()).toBe(false)
   })
+
+  it('centres an overlaid title on an even tint over a square-cornered photo', async () => {
+    const wrapper = await mountSuspended(NodeTeaser, {
+      props: { teaser: {}, title: 'Card title', titleOverlay: true },
+    })
+    const article = wrapper.get('article')
+    const body = wrapper.get('h2').element.parentElement!
+
+    expect(article.classes()).toContain('rounded-none')
+    expect(body.className).toContain('justify-center')
+    expect(body.className).toContain('bg-black/50')
+    expect(body.className).not.toContain('bg-linear-to-t')
+  })
 })

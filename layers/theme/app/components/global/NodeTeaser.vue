@@ -78,6 +78,10 @@ const layout = computed(() => {
 
   return orientation.value === 'horizontal' ? 'row' : 'stacked'
 })
+// A title over the photo sits centred on an even tint, as the teaser always had.
+const cardUi = computed(() => titleOverlay.value
+  ? { root: 'rounded-none', body: 'inset-0 items-center justify-center bg-none bg-black/50 pt-4 text-center', eyebrow: 'sr-only' }
+  : { root: stirTheme.media.rounded })
 const date = computed(() => {
   const value = showDate.value ? post.value.date : ''
   const parsed = value ? new Date(value) : null
@@ -98,7 +102,7 @@ const date = computed(() => {
     :layout="layout"
     :title="post.title || ''"
     :to="post.to"
-    :ui="{ root: stirTheme.media.rounded }"
+    :ui="cardUi"
   >
     <template v-if="date" #eyebrow>
       <time :datetime="date.iso">{{ date.label }}</time>

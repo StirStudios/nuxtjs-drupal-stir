@@ -120,6 +120,12 @@ const theme = {
   },
 }
 
+// Listings often bind whole data rows, so only a site's styling hooks reach
+// the article: class, style, id and data-* attributes.
+const attrs = useAttrs()
+const hooks = computed(() => Object.fromEntries(Object.entries(attrs)
+  .filter(([key]) => key === 'class' || key === 'style' || key === 'id' || key.startsWith('data-'))))
+
 const appConfig = useAppConfig()
 const override = (appConfig.ui as Record<string, unknown> | undefined)?.stirCard as Partial<typeof theme> | undefined
 const ui = computed(() => tv({ extend: tv(theme), ...override })({
@@ -157,9 +163,9 @@ function onClick(event: MouseEvent): void {
     :open="canHover ? undefined : false"
     :open-delay="300"
   >
-    <article :class="cls('compact')" :data-state="state">
+    <article v-bind="hooks" :class="cls('compact')" data-slot="compact" :data-state="state">
       <slot name="compact-top" />
-      <component :is="heading" :class="cls('compactTitle')">
+      <component :is="heading" :class="cls('compactTitle')" data-slot="compactTitle">
         <a
           v-if="to"
           class="after:absolute after:inset-0"
@@ -192,8 +198,8 @@ function onClick(event: MouseEvent): void {
     </template>
   </UPopover>
 
-  <article v-else :class="cls('root')" :data-layout="layout" :data-state="state">
-    <div :class="cls('media')">
+  <article v-else v-bind="hooks" :class="cls('root')" :data-layout="layout" data-slot="root" :data-state="state">
+    <div :class="cls('media')" data-slot="media">
       <slot v-if="hasImage()" name="image" />
       <slot v-else name="placeholder" />
     </div>
@@ -215,10 +221,10 @@ function onClick(event: MouseEvent): void {
       </div>
     </div>
 
-    <div :class="cls('body')">
+    <div :class="cls('body')" data-slot="body">
       <slot name="details">
-        <p v-if="eyebrow || slots.eyebrow" :class="cls('eyebrow')"><slot name="eyebrow">{{ eyebrow }}</slot></p>
-        <component :is="heading" :class="cls('title')">{{ title }}</component>
+        <p v-if="eyebrow || slots.eyebrow" :class="cls('eyebrow')" data-slot="eyebrow"><slot name="eyebrow">{{ eyebrow }}</slot></p>
+        <component :is="heading" :class="cls('title')" data-slot="title">{{ title }}</component>
         <p v-for="line in lines" :key="line" :class="cls('meta')">{{ line }}</p>
         <p v-if="note" :class="cls('note')">{{ note }}</p>
         <slot name="description" />
