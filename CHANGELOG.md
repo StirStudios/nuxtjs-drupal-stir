@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Removed:** a full page no longer draws its own edit tab and outline
+  around the whole page from `DrupalNodeDisplay`; the admin bar's Edit opens
+  the page. Teasers, sections and fields keep their tabs. Sites that compose
+  `DrupalNodeDisplay` need no change; a site that relied on the page tab to
+  reach Full edit uses the admin bar instead.
 - **Changed:** "Reorder items" shows only on the list's own tab (a View
   section, Timeline, Accordion, Tabs or Carousel), not on each card or item
   inside it.
