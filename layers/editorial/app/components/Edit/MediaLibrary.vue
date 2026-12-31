@@ -180,17 +180,20 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
          button is the way in for keyboard and touch. -->
     <div
       :class="[
-        'flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-center transition-colors',
-        dragging ? 'border-primary bg-primary/10' : 'border-accented hover:border-primary/60',
+        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed px-4 py-2.5 transition-colors',
+        dragging ? 'border-primary bg-primary/10' : 'border-accented',
         full && 'opacity-50',
       ]"
     >
-      <span class="bg-elevated flex size-10 items-center justify-center rounded-full">
-        <UIcon class="text-highlighted size-5" name="i-lucide-image-up" />
-      </span>
-      <p class="text-sm font-medium text-highlighted">
-        {{ full ? 'This field is full' : 'Drag images anywhere into this window' }}
-      </p>
+      <UIcon class="text-highlighted size-5 shrink-0" name="i-lucide-image-up" />
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium text-highlighted">
+          {{ full ? 'This field is full' : 'Drag images anywhere into this window' }}
+        </p>
+        <p class="text-muted text-xs">
+          {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }} each</template>
+        </p>
+      </div>
       <UButton
         color="neutral"
         :disabled="full"
@@ -201,9 +204,6 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
         variant="solid"
         @click="fileInput?.click()"
       />
-      <p class="text-muted text-xs">
-        {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }} each</template>
-      </p>
       <input
         ref="fileInput"
         :accept="mediaAcceptList(bundle)"

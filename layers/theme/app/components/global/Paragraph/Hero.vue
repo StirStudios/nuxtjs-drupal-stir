@@ -15,6 +15,7 @@ import { resolveBooleanProp } from '#stir/utils/nuxtUiProps'
 import { normalizeDrupalMediaType } from '../../../utils/drupalMediaTypes'
 import { coverHeightCss, sectionHeroMediaKey } from '#stir/utils/imageDelivery'
 import { resolveHeadingTag } from '#stir/utils/headingTag'
+import { normalizeMediaEditTarget } from '#stir/utils/mediaEditTarget'
 import type { AlignConfig } from '#stir/utils/gridClasses'
 
 const props = defineProps<{
@@ -32,6 +33,7 @@ const props = defineProps<{
   siteSlogan?: string
   header?: string
   headerEdit?: unknown
+  mediaMediaEdit?: unknown
   classes?: string
 }>()
 
@@ -75,6 +77,7 @@ const owningPage = inject(drupalPageKey, null)
 const page = owningPage ?? getPage()
 const { isFront, canEditInline } = usePageContext(page)
 const canEdit = computed(() => Boolean(props.id) && canEditInline(props.editLink))
+const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMediaEdit))
 const { hero: heroTheme } = useAppConfig().stirTheme
 const headerMode = useHeaderMode()
 // A fixed header sits over the page, so the plain spacing clears it; a sticky
@@ -217,6 +220,7 @@ provideRevealMotionScope(() => undefined)
     v-slot="{ actions, hasActions, selectAction }"
     controls-placement="slot"
     :link="editLink"
+    :media-edit="mediaEditTarget"
   >
     <template v-if="mode === 'simple'">
       <div v-if="classes" :class="classes">
