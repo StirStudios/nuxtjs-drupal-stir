@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Added:** `StirCard`, one listing card for every site: square, wide
+  (16:9) or compact (a calendar cell with a hover popover), one real link
+  over the card with `linkAttrs` and a preventable `click`, ready-made
+  `eyebrow`, `meta`, `note` and `cta` lines, `cancelled`, `dimmed` and
+  `highlighted` states, `image`, `placeholder`, `badges`, `badges-end`,
+  `compact-top`, `compact` and `details` slots, and edit tabs on every
+  layout. Restyle it with `appConfig.ui.stirCard` or its `ui` prop.
 - **Changed:** the rich text editor's link button opens the same Link box
   as a block's link (search pages by title, or type an address) instead of
   the browser's prompt. A picked page is stored as its `/node/ID` path, so
