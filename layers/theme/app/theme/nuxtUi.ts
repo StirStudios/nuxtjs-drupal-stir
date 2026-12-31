@@ -114,6 +114,15 @@ export const nuxtUiTheme = {
     },
   },
 
+  // Bottom toasts sit above the workspace preview bar, which publishes its
+  // height (0 when it is not shown).
+  toaster: {
+    compoundVariants: [{
+      position: ['bottom-left', 'bottom-center', 'bottom-right'],
+      class: { viewport: 'bottom-[calc(1rem+var(--stir-preview-bar-height,0px))]' },
+    }] as { position: string[], class: { viewport: string } }[],
+  },
+
   textarea: {
     variants: {
       variant: {

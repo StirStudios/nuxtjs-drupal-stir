@@ -13,8 +13,8 @@ untouched do not need one.
 
 ## Unreleased
 
-- **Fixed:** in a workspace preview the admin dock sits above the preview
-  bar instead of under it. The bar publishes its height as
+- **Fixed:** in a workspace preview the admin dock and bottom toasts sit
+  above the preview bar instead of under it. The bar publishes its height as
   `--stir-preview-bar-height` on the page root.
 - **Changed:** `NodeTeaser` renders through `StirCard`, so blog teasers
   and listing cards share one component. Its markup changes: the
