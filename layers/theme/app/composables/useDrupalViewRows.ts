@@ -19,8 +19,17 @@ export interface NormalizedDynamicDrupalViewRow {
   node: unknown
 }
 
-export function normalizeDynamicDrupalViewRows(rows: unknown[] | null): NormalizedDynamicDrupalViewRow[] {
+/**
+ * A row keeps its key across pages only when Drupal names the item: its uuid
+ * or id. A row without one is keyed by its place in this response
+ * (`response`), so the next page remounts it instead of patching it; a card
+ * from the server-rendered page may not have hydrated yet, and an unhydrated
+ * card never shows new props.
+ */
+export function normalizeDynamicDrupalViewRows(rows: unknown[] | null, response = 0): NormalizedDynamicDrupalViewRow[] {
   if (!rows) return []
+
+  const placeKey = (index: number) => `${response}-${index}`
 
   return rows.map((row, index) => {
     if (
@@ -40,13 +49,13 @@ export function normalizeDynamicDrupalViewRows(rows: unknown[] | null): Normaliz
       }
 
       return {
-        key: String(node.props?.uuid || node.props?.id || index),
+        key: String(node.props?.uuid || node.props?.id || placeKey(index)),
         node: patched,
       }
     }
 
     return {
-      key: String(index),
+      key: placeKey(index),
       node: row,
     }
   })
@@ -61,7 +70,8 @@ export function useDrupalViewRenderedRows(options: {
   resolveSlotRows: () => VNode[]
 }) {
   const hasDynamicRows = computed(() => options.dynamicRows.value !== null)
-  const dynamicRenderedRows = computed(() => normalizeDynamicDrupalViewRows(options.dynamicRows.value))
+  let response = 0
+  const dynamicRenderedRows = computed(() => normalizeDynamicDrupalViewRows(options.dynamicRows.value, ++response))
 
   function getStaticRows(rowOptions: { teaser?: boolean } = { teaser: true }) {
     const rows = options.resolveSlotRows()

@@ -32,6 +32,8 @@ const props = defineProps<{
   siteSlogan?: string
   header?: string
   headerEdit?: unknown
+  /** The page title's edit target, sent when the hero shows the node's title. */
+  titleEdit?: unknown
   /** Declared so it stays out of the attributes; the edit tab reads it from the vnode for its images target. */
   mediaMediaEdit?: unknown
   classes?: string
@@ -291,6 +293,7 @@ provideRevealMotionScope(() => undefined)
                 :page-title="pageTitleEffective"
                 :site-slogan="siteSlogan || page?.site_info?.slogan"
                 :subtitle="heroSubtitle"
+                :title-edit="titleEdit"
               />
 
             </slot>

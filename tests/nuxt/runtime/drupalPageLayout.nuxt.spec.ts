@@ -78,4 +78,26 @@ describe('Drupal page layout on client navigation', () => {
     expect(confirmed).toEqual([['/layout-fast', 'clear']])
     expect(router.currentRoute.value.meta.layout).toBe('clear')
   })
+
+  it('keeps the layout of a page whose query changes, without asking Drupal again', async () => {
+    const router = useRouter()
+    const requests = drupalPages({ '/layout-paged': 'links' })
+
+    await router.push('/layout-paged')
+
+    // A View pager, filter or sort changes only the query: the page stays on
+    // screen and fetches its View itself.
+    const confirmed: unknown[] = []
+    const stop = router.afterEach(to => confirmed.push([to.fullPath, to.meta.layout]))
+
+    await router.push('/layout-paged?podcasts_p42_page=1')
+    await router.replace('/layout-paged?podcasts_p42_page=2#list')
+    stop()
+
+    expect(confirmed).toEqual([
+      ['/layout-paged?podcasts_p42_page=1', 'links'],
+      ['/layout-paged?podcasts_p42_page=2#list', 'links'],
+    ])
+    expect(requests).toEqual(['/layout-paged'])
+  })
 })

@@ -24,6 +24,12 @@
   text-transform: none;
 }
 
+/* A site that centres its headings (`h2 { text-align: center }`) must not
+   centre a panel's title. */
+.admin-ui :where(h1, h2, h3, h4, h5, h6):not(:where(.admin-editor-prose *, .ProseMirror *)) {
+  text-align: start;
+}
+
 /* Undoes a site's unlayered `.light button` focus and hover colours (same
    specificity, loads later), so admin buttons keep their Nuxt UI colours. */
 .admin-ui-scope button {

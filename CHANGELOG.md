@@ -13,6 +13,41 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** paging a View whose rows Drupal sends without a `uuid` or `id`
+  (node teasers) showed the first page's cards again. Such rows are now
+  replaced on each page; rows with a `uuid` or `id` stay mounted.
+  `normalizeDynamicDrupalViewRows()` takes an optional response number, and
+  a row without an id is keyed `<response>-<index>` instead of `<index>`.
+- **Changed:** in the browser, a navigation that changes only a Drupal page's
+  query or hash (a View's pager, filter or sort) keeps the page's layout and
+  no longer fetches the whole page from Drupal in route middleware. That
+  fetch was never used, since the page stays on screen, and it held up the
+  URL change. Navigating to another page still fetches it once, as before.
+- **Fixed:** paging a Drupal View no longer flickers. The cards on screen
+  stay until the next page arrives and are then replaced once; cards the new
+  page shares with the old one stay mounted. The skeleton (or a site's
+  `#skeleton` slot) now shows only while a View with no rows loads, and the
+  View's `<section>` carries `aria-busy` while it loads. A pager click asks
+  Drupal for the View once: the link's own navigation no longer starts a
+  second request. The same holds for filter and sort changes.
+- **Changed:** an edit tab rests on its outline's top-right corner, with no
+  gap. Inside a carousel, the tabs of slides beside the one in view stay on
+  their own slides.
+- **Fixed:** a site that centres its headings no longer centres the title of
+  an editing panel, such as Change image.
+- **Added:** a hero that shows the page's title (its own header is empty)
+  edits that title from Quick edit, when Drupal sends `titleEdit` for the
+  hero (Stir Tools contract 1.60.0). Without it, Quick edit still edits the
+  hero's header.
+- **Changed:** the browser now keeps each edit tab and its outline on their
+  block (CSS anchor positioning) instead of script measuring the block on
+  every scroll, resize and animation. Tabs no longer drift when a parent
+  moves, such as a modal opening or a carousel sliding, and a slide's tab sits
+  in the slide's corner. The block's markup is unchanged. `useEditHover` no
+  longer returns `rect`. Browsers without anchor positioning (older than
+  Chrome 125, Safari 26, Firefox 147) show no edit tabs.
+- **Fixed:** CI's inventory check no longer fails after a local perf run: the
+  inventory reads the committed file list and perf report.
 - **Changed:** in an orderable list (a View or a paragraph's items), each
   card's or item's edit tab now offers Reorder too, as well as the list's own
   tab, which is hard to reach past the cards. Blocks inside a card do not

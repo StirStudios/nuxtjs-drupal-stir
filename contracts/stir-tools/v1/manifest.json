@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.59.0",
+  "contractVersion": "1.60.0",
   "producer": "stirstudios/stir_tools",
   "platformRequirements": {
     "drupalCore": "^11",
@@ -244,7 +244,7 @@
     "layout.editing.target": {
       "capability": "layout.editing",
       "schema": "schemas/editable-text-target.schema.json",
-      "fixtures": ["fixtures/editable-text-target.json", "fixtures/editable-heading-target.json"]
+      "fixtures": ["fixtures/editable-text-target.json", "fixtures/editable-heading-target.json", "fixtures/editable-title-target.json"]
     },
     "layout.editing.text": {
       "capability": "layout.editing",

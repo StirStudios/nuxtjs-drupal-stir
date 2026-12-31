@@ -89,6 +89,10 @@ export function useDrupalViewControls(
   let activeRequestId = 0
   let activeAbortController: AbortController | null = null
   let suppressNextRouteRefresh = false
+  // The Drupal query of the last page asked for. A pager link both reports
+  // its page and navigates, so the route change that follows the request
+  // must not ask again.
+  let requestedQuery: string | null = null
   let initialViewResolved = false
 
   const legacyQueryNamespace = computed(() => resolveLegacyDrupalViewQueryNamespace({
@@ -499,6 +503,10 @@ export function useDrupalViewControls(
     return query
   }
 
+  function viewQueryString(page: number): string {
+    return buildDrupalViewSearchParams(buildQueryParams(page)).toString()
+  }
+
   function pageLink(page: number) {
     const pageIndex = Math.max(0, page - 1)
 
@@ -592,7 +600,7 @@ export function useDrupalViewControls(
 
     const page = routePage !== null && routePage > 0 ? routePage : 0
 
-    const queryString = buildDrupalViewSearchParams(buildQueryParams(page)).toString()
+    const queryString = viewQueryString(page)
     const key = `drupal-view:${resolvedQueryNamespace.value}:${route.path}:${queryString}`
     const requestFetch = useRequestFetch() as ViewPageFetcher
     const { data, error } = await useAsyncData(
@@ -614,6 +622,7 @@ export function useDrupalViewControls(
 
     const requestId = ++activeRequestId
 
+    requestedQuery = viewQueryString(page)
     activeAbortController?.abort()
     activeAbortController = new AbortController()
 
@@ -755,6 +764,8 @@ export function useDrupalViewControls(
       if (!managedRouteQueryChanged(fullPath, oldFullPath)) return
 
       const page = applyRouteStateToControls()
+
+      if (viewQueryString(page) === requestedQuery) return
 
       void refreshView(page)
     },

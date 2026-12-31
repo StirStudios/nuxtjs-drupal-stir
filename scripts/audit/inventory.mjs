@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,26 +10,34 @@ function normalize(path) {
   return path.replaceAll('\\', '/')
 }
 
-function walk(path, predicate = () => true) {
-  if (!existsSync(path)) return []
+// The inventory describes what is committed, read from git's index, so it
+// is the same here as in CI: another session's uncommitted files and a local
+// perf run never change it.
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+// Sorted folder by folder, as a directory walk lists them.
+function byFolder(a, b) {
+  const left = a.split('/')
+  const right = b.split('/')
 
-  const files = []
-
-  for (const entry of readdirSync(path).sort()) {
-    if (['.git', '.nuxt', '.output', 'coverage', 'node_modules'].includes(entry)) {
-      continue
-    }
-
-    const absolute = resolve(path, entry)
-
-    if (statSync(absolute).isDirectory()) {
-      files.push(...walk(absolute, predicate))
-    } else if (predicate(absolute)) {
-      files.push(normalize(relative(root, absolute)))
-    }
+  for (let index = 0; index < Math.min(left.length, right.length); index++) {
+    if (left[index] !== right[index]) return left[index] < right[index] ? -1 : 1
   }
+  return left.length - right.length
+}
+const tracked = git('ls-files', '--cached', '-z').split('\0').filter(Boolean).sort(byFolder)
 
-  return files
+function walk(path, predicate = () => true) {
+  const prefix = normalize(relative(root, path))
+
+  return tracked.filter(file => (!prefix || file.startsWith(`${prefix}/`)) && predicate(resolve(root, file)))
+}
+
+function indexed(path) {
+  try {
+    return git('show', `:${path}`)
+  } catch {
+    return null
+  }
 }
 
 function layerFiles(segment, extensions) {
@@ -81,10 +90,8 @@ const publicContractsPath = resolve(root, 'docs/public-contracts.json')
 const publicContract = existsSync(publicContractsPath)
   ? JSON.parse(readFileSync(publicContractsPath, 'utf8'))
   : null
-const perfPath = resolve(root, 'docs/perf-report.latest.json')
-const performanceReport = existsSync(perfPath)
-  ? JSON.parse(readFileSync(perfPath, 'utf8'))
-  : null
+const perfReport = indexed('docs/perf-report.latest.json')
+const performanceReport = perfReport ? JSON.parse(perfReport) : null
 
 const inventory = {
   schemaVersion: 2,

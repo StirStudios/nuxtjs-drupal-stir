@@ -181,6 +181,7 @@ provide(drupalViewRowRevealKey, {
 // Slots may only be called while rendering, so the render records whether the
 // grid had rows and the dev check reads that afterwards.
 let gridHadRows = false
+const showsSkeleton = () => isLoading.value && !hasRows()
 const gridHasRows = () => (gridHadRows = Boolean(vueSlots.grid) && hasRows())
 
 if (import.meta.dev) {
@@ -197,6 +198,7 @@ if (import.meta.dev) {
   <!-- A site's own grid slot skips WrapGrid, so Drupal's spacing goes on the View itself. -->
   <section
     ref="viewRoot"
+    :aria-busy="isLoading || undefined"
     :class="['scroll-mt-24', vueSlots.grid && spacing]"
     :data-display="displayId || undefined"
     :data-view="viewId || undefined"
@@ -256,10 +258,11 @@ if (import.meta.dev) {
       :width="width"
     />
 
-    <slot v-else-if="isLoading && vueSlots.skeleton" name="skeleton" />
+    <!-- Rows on screen stay until the next ones arrive; the skeleton is for a View with none. -->
+    <slot v-else-if="showsSkeleton() && vueSlots.skeleton" name="skeleton" />
 
     <WrapGrid
-    v-else-if="isLoading"
+    v-else-if="showsSkeleton()"
     :classes="rowsWrapper"
     :container="container"
     :grid-items="gridItems"

@@ -55,7 +55,35 @@ describe('floating edit controls', () => {
     wrapper.unmount()
   })
 
-  it('puts the tab below a block that asks, when there is no room above', async () => {
+  // The browser draws the tab and outline at the block (CSS anchor
+  // positioning): the block's first and last elements are named anchors,
+  // and the tab and outline follow them, with no measuring in script.
+  const anchorsOf = (element: HTMLElement) => element.style.getPropertyValue('anchor-name').split(',').map(name => name.trim()).filter(Boolean)
+
+  it('anchors the tab and outline to the block, and lets go on unmount', async () => {
+    const wrapper = await mountSuspended(Block, {
+      attachTo: document.body,
+      global: { stubs: { UTooltip: { template: '<slot />' } } },
+    })
+    const block = document.getElementById('block')!
+    const controls = block.querySelector<HTMLElement>('[data-admin-ui-controls]')!
+    const [name] = anchorsOf(block)
+
+    expect(name).toMatch(/^--stir-edit-/)
+    expect(controls.style.getPropertyValue('position-anchor')).toBe(name)
+
+    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
+
+    expect(outline.style.getPropertyValue('--stir-edit-first')).toBe(name)
+    expect(anchorsOf(block)).toContain(outline.style.getPropertyValue('--stir-edit-last'))
+    wrapper.unmount()
+    expect(anchorsOf(block)).toEqual([])
+  })
+
+  it('puts the tab below a block that asks', async () => {
     const wrapper = await mountSuspended(defineComponent({
       setup: () => () => h('header', { 'id': 'bar', 'data-stir-edit-below': '' }, [
         h('button', 'Menu'),
@@ -64,66 +92,14 @@ describe('floating edit controls', () => {
         }),
       ]),
     }), { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
-    const bar = document.getElementById('bar')!
 
-    bar.getBoundingClientRect = () => ({ top: 0, bottom: 80, left: 0, right: 375, width: 375, height: 80, x: 0, y: 0, toJSON: () => ({}) })
-    bar.querySelector('button')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
-    await wait(200)
-
-    const controls = bar.querySelector<HTMLElement>('[data-admin-ui-controls]')!
-
-    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(80)
+    expect(document.querySelector('#bar [data-admin-ui-controls]')!.classList.contains('admin-ui-controls-below')).toBe(true)
     wrapper.unmount()
   })
 
-  it('keeps a block\'s tab below the site header, so reaching it never crosses the header', async () => {
-    document.documentElement.style.setProperty('--ui-header-height', '104px')
-    const wrapper = await mountSuspended(Block, {
-      attachTo: document.body,
-      global: { stubs: { UTooltip: { template: '<slot />' } } },
-    })
-    const block = document.getElementById('block')!
-
-    block.getBoundingClientRect = () => ({ top: 0, bottom: 600, left: 0, right: 2000, width: 2000, height: 600, x: 0, y: 0, toJSON: () => ({}) })
-    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
-    await wait(200)
-
-    const controls = block.querySelector<HTMLElement>('[data-admin-ui-controls]')!
-
-    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(104)
-    document.documentElement.style.removeProperty('--ui-header-height')
-    wrapper.unmount()
-  })
-
-  it('places the tab and outline inside a transformed modal, where fixed is measured from the modal', async () => {
-    const Modal = defineComponent({
-      setup: () => () => h('div', { id: 'modal', style: { transform: 'translateY(0)' } }, [h(Block)]),
-    })
-    const wrapper = await mountSuspended(Modal, {
-      attachTo: document.body,
-      global: { stubs: { UTooltip: { template: '<slot />' } } },
-    })
-    const modal = document.getElementById('modal')!
-    const block = document.getElementById('block')!
-
-    modal.getBoundingClientRect = () => ({ top: 200, bottom: 700, left: 300, right: 800, width: 500, height: 500, x: 300, y: 200, toJSON: () => ({}) })
-    block.getBoundingClientRect = () => ({ top: 250, bottom: 400, left: 320, right: 780, width: 460, height: 150, x: 320, y: 250, toJSON: () => ({}) })
-    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
-    await wait(200)
-
-    const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
-    const controls = block.querySelector<HTMLElement>('[data-admin-ui-controls]')!
-
-    expect(outline.style.left).toBe('16px')
-    expect(outline.style.top).toBe('46px')
-    expect(Number.parseFloat(controls.style.left)).toBeLessThanOrEqual(500)
-    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(0)
-    wrapper.unmount()
-  })
   // A component with no element of its own: its tab outlines only the
   // elements it renders, never the element it sits in, and adds no wrapper.
   const fullAction = { key: 'full', ariaLabel: 'Edit', icon: 'i-lucide-square-pen', to: '/node/1/edit', tooltip: 'Edit', variant: 'soft', buttonClass: '' } satisfies EditAction
-  const box = (top: number, height: number) => () => ({ top, bottom: top + height, left: 0, right: 400, width: 400, height, x: 0, y: top, toJSON: () => ({}) })
 
   it('outlines only the content an edit link wraps, not the page around it', async () => {
     const Link = defineComponent({
@@ -143,15 +119,17 @@ describe('floating edit controls', () => {
     expect(document.getElementById('artist')!.hasAttribute('data-stir-editable')).toBe(true)
     expect([...page.children].map(child => child.id).filter(Boolean)).toEqual(['pager', 'media', 'artist'])
 
-    document.getElementById('media')!.getBoundingClientRect = box(100, 300)
-    document.getElementById('artist')!.getBoundingClientRect = box(400, 40)
+    // The outline runs from the first element's top to the last one's bottom.
+    const [first] = anchorsOf(document.getElementById('media')!)
+    const [last] = anchorsOf(document.getElementById('artist')!)
+
     document.getElementById('artist')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
     await wait(200)
 
     const outline = document.body.querySelector<HTMLElement>('.admin-ui-outline')!
 
-    expect(Number.parseFloat(outline.style.top)).toBe(96)
-    expect(Number.parseFloat(outline.style.height)).toBe(348)
+    expect(outline.style.getPropertyValue('--stir-edit-first')).toBe(first)
+    expect(outline.style.getPropertyValue('--stir-edit-last')).toBe(last)
 
     document.getElementById('pager')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
     await wait(400)

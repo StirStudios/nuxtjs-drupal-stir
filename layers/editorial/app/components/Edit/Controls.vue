@@ -14,18 +14,35 @@ const props = defineProps<{
 
 const router = useRouter()
 
-// The controls stay in the block's markup, for keyboard order, but float
-// above the page: they never cover the block's text, and a section that
-// clips overflow cannot hide them. The block itself gets no wrapper or class.
+// The controls stay in the block's markup, for keyboard order, but the
+// browser draws them, and the outline, above the page at the block's place
+// (CSS anchor positioning): they never cover the block's text, a section that
+// clips overflow cannot hide them, and they follow the block as it scrolls or
+// moves with no measuring here. The block gets no wrapper or class.
 const root = useTemplateRef<{ $el: HTMLElement }>('root')
 const block = shallowRef<EditBlock | null>(null)
-const anchor = computed(() => block.value?.elements[0] ?? null)
 const hover = shallowRef<ReturnType<typeof useEditHover> | null>(null)
-const size = shallowRef({ width: 0, height: 0 })
-const GAP = 6
-const EDGE = 8
 const instance = getCurrentInstance()
+const uid = useId().replace(/[^\w-]/g, '_')
+// The block's first and last elements; a block of one element is both.
+const first = `--stir-edit-${uid}-a`
+const last = `--stir-edit-${uid}-z`
+// A block that asks (`data-stir-edit-below`, such as the header bar, whose
+// own buttons fill its corners) gets its tab just below it.
+const below = shallowRef(false)
 let release: (() => void) | undefined
+
+function addAnchor(element: HTMLElement, name: string): () => void {
+  const names = () => element.style.getPropertyValue('anchor-name').split(',').map(n => n.trim()).filter(Boolean)
+
+  element.style.setProperty('anchor-name', [...names(), name].join(', '))
+  return () => {
+    const rest = names().filter(n => n !== name)
+
+    if (rest.length) element.style.setProperty('anchor-name', rest.join(', '))
+    else element.style.removeProperty('anchor-name')
+  }
+}
 
 // The elements a fragment renders between its start and end markers, less
 // the tab and its outline; null when one of them holds the tab, which then
@@ -70,9 +87,15 @@ onMounted(() => {
 
     if (elements.length) {
       block.value = { elements, controls: el }
-      release = registerEditBlock(block.value)
+      below.value = elements[0]!.hasAttribute('data-stir-edit-below')
+      const unregister = registerEditBlock(block.value)
+      const unanchor = [addAnchor(elements[0]!, first), addAnchor(elements.at(-1)!, last)]
+
+      release = () => {
+        unregister()
+        unanchor.forEach(undo => undo())
+      }
     }
-    size.value = { width: el.offsetWidth, height: el.offsetHeight }
   }
   hover.value = useEditHover()
 })
@@ -82,98 +105,12 @@ onBeforeUnmount(() => release?.())
 const isActive = computed(() =>
   Boolean(block.value) && hover.value?.active.value === block.value,
 )
-const activeRect = computed(() =>
-  isActive.value ? hover.value?.rect.value ?? null : null,
-)
 
-// Above the block's top-right corner, or just inside it (or below, where the
-// block asks) when there is no room above; kept on screen sideways. Once the
-// block lets go the tab keeps its last place, so it and any closing panel fade
-// out where they were.
-let lastPosition: { top: string, left: string } | undefined
-
-// The top edge the tab must stay below: the screen, or the scrolling panel
-// (a drawer or dialog) the block sits in, so the tab never covers the panel's
-// own header and Close button.
-function scrollerOf(element: HTMLElement | null): HTMLElement | null {
-  for (let node = element?.parentElement; node; node = node.parentElement) {
-    // A drawer's body counts even when its content fits without scrolling.
-    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node
-  }
-  return null
-}
-const scroller = computed(() => isActive.value ? scrollerOf(anchor.value ?? null) : null)
-
-// Outside the site header and any panel, the tab also stays below the
-// header's resting height (`--ui-header-height`), shown or hidden by scroll
-// alike: crossing the header to reach the tab would make the header active.
-function headerCeiling(): number {
-  if (scroller.value || anchor.value?.closest('[data-stir-site-header]')) return 0
-  const height = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height'))
-
-  return Number.isFinite(height) ? height + EDGE : 0
-}
-
-// A transformed ancestor, such as an opening modal, becomes the box `fixed`
-// is measured from, so screen coordinates are shifted by its corner there.
-function fixedContainerOf(element: HTMLElement | null): DOMRect | null {
-  for (let node = element?.parentElement; node && node !== document.body; node = node.parentElement) {
-    const style = getComputedStyle(node)
-    const set = (value: string) => Boolean(value) && value !== 'none'
-
-    if (set(style.transform) || set(style.translate) || set(style.scale)
-      || set(style.filter) || set(style.perspective)
-      || /paint|layout|strict|content/.test(style.contain)
-      || /transform|translate|scale|filter|perspective/.test(style.willChange)) {
-      return node.getBoundingClientRect()
-    }
-  }
-  return null
-}
-const fixedContainer = computed(() => activeRect.value ? fixedContainerOf(anchor.value ?? null) : null)
-
-const position = computed(() => {
-  const rect = activeRect.value
-
-  if (!rect) return lastPosition
-
-  const box = fixedContainer.value
-  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE, (box?.top ?? 0) + EDGE, box ? 0 : headerCeiling())
-  const above = rect.top - size.value.height - GAP
-  // A block that asks for it (`data-stir-edit-below`, such as the header
-  // bar, whose own buttons fill its corners) gets the tab just below. A block
-  // taller than the screen keeps its tab at the top of the screen while any
-  // of it shows, never past its own bottom edge.
-  const below = anchor.value?.hasAttribute('data-stir-edit-below') === true
-  const top = above >= ceiling
-    ? above
-    : below
-      ? rect.bottom + GAP
-      : Math.min(Math.max(rect.top + GAP, ceiling), rect.bottom - size.value.height - GAP)
-  const left = Math.min(
-    Math.max(rect.right - size.value.width, (box?.left ?? 0) + EDGE),
-    Math.min(window.innerWidth, box?.right ?? Infinity) - size.value.width - EDGE,
-  )
-
-  lastPosition = { top: `${top - (box?.top ?? 0)}px`, left: `${left - (box?.left ?? 0)}px` }
-
-  return lastPosition
-})
-
-const outline = computed(() => {
-  const rect = activeRect.value
-
-  if (!rect) return undefined
-
-  const box = fixedContainer.value
-
-  return {
-    top: `${rect.top - (box?.top ?? 0) - 4}px`,
-    left: `${rect.left - (box?.left ?? 0) - 4}px`,
-    width: `${rect.width + 8}px`,
-    height: `${rect.height + 8}px`,
-  }
-})
+// The anchors the tab and outline follow; set before activation, so the tab
+// fades out where it was.
+const anchors = computed(() => block.value
+  ? { '--stir-edit-first': first, '--stir-edit-last': last, 'position-anchor': first }
+  : undefined)
 
 const emit = defineEmits<{
   (e: 'select', key: EditActionKey): void
@@ -214,11 +151,12 @@ const handleActionClick = (action: EditAction) => {
       :class="[
         'admin-ui admin-ui-scope admin-ui-controls fixed z-100 rounded-md shadow-lg transition-opacity',
         isActive && 'admin-ui-controls-active',
+        below && 'admin-ui-controls-below',
         props.containerClass,
       ]"
       data-admin-ui-controls
       size="xs"
-      :style="position"
+      :style="anchors"
       @click.stop
       @keydown.stop
       @pointerdown.stop
@@ -261,10 +199,10 @@ const handleActionClick = (action: EditAction) => {
     <!-- Beside the tab rather than at the end of the body, so it stacks with
          the page and the dock inside the app root. -->
     <div
-      v-if="outline"
+      v-if="isActive"
       aria-hidden="true"
       :class="['admin-ui-scope admin-ui-outline', hover?.editing.value && 'admin-ui-outline-editing']"
-      :style="outline"
+      :style="anchors"
     />
   </UTheme>
 </template>
