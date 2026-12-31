@@ -76,6 +76,36 @@ describe('the edit panel', () => {
     wrapper.unmount()
   })
 
+  it('returns focus to the redrawn tab when a save replaces the section', async () => {
+    const tab = () => {
+      const controls = document.createElement('div')
+      const button = document.createElement('button')
+
+      controls.dataset.adminUiControls = ''
+      button.dataset.editTo = link
+      controls.append(button)
+      document.body.append(controls)
+
+      return { controls, button }
+    }
+    const old = tab()
+
+    old.button.focus()
+    let redrawn: ReturnType<typeof tab> | undefined
+
+    refresh.mockImplementation(async () => {
+      old.controls.remove()
+      redrawn = tab()
+    })
+    const { wrapper, post } = await mountPanel()
+
+    post(ready)
+    post({ type: 'stir:saved', entity: 'paragraph:5', url: null })
+    await vi.waitFor(() => expect(document.activeElement).toBe(redrawn?.button))
+    redrawn?.controls.remove()
+    wrapper.unmount()
+  })
+
   it('ignores messages from anywhere but its own frame', async () => {
     const { wrapper, panel, post } = await mountPanel()
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { editPanelFrameUrl } from '../../composables/useEditPanel'
+import { focusWhenReady } from '../../utils/editActionFocus'
 
 // Drupal's edit form in a frame over the page. The embedded page talks back
 // with postMessage (Stir Tools' embed contract):
@@ -58,12 +59,23 @@ function requestClose() {
 }
 
 async function handleSaved(next: unknown) {
+  const link = url.value
+
   finish()
 
   const path = typeof next === 'string' ? new URL(next, window.location.href).pathname : null
 
-  if (path && path !== route.path) await navigateTo(path, { replace: true })
-  else await refreshPage()
+  if (path && path !== route.path) {
+    await navigateTo(path, { replace: true })
+
+    return
+  }
+  await refreshPage()
+  // A save that changes a section's structure redraws it, and the tab that
+  // opened the panel with it: focus the redrawn tab with the same link.
+  if (link && !document.activeElement?.closest('[data-admin-ui-controls]')) {
+    await focusWhenReady(`[data-edit-to="${CSS.escape(link)}"]`)
+  }
 }
 
 function onMessage(event: MessageEvent) {

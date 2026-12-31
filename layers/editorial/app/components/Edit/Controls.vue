@@ -173,6 +173,7 @@ const handleActionClick = (action: EditAction) => {
           <UButton
             :aria-label="action.ariaLabel"
             color="neutral"
+            :data-edit-to="action.to"
             :disabled="action.disabled"
             :icon="action.icon"
             :rel="rendersActionAsButton(action) ? undefined : action.rel"
