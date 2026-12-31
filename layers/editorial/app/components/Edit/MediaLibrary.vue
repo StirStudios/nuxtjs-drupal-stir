@@ -106,6 +106,7 @@ function onFiles(list: FileList | null | undefined): void {
   if (list?.length) void upload(Array.from(list))
   if (fileInput.value) fileInput.value.value = ''
 }
+defineExpose({ duplicate, error, items, pick, upload })
 </script>
 
 <template>

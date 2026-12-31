@@ -119,7 +119,7 @@ function handleOpen(value: boolean): void {
   open.value = value
   if (value) void load()
 }
-defineExpose({ dirty, handleOpen, items, pick, remove, save })
+defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, save })
 </script>
 
 <template>

@@ -1,0 +1,179 @@
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vitest'
+import EditMedia from '../../../layers/editorial/app/components/Edit/Media.vue'
+import EditMediaLibrary from '../../../layers/editorial/app/components/Edit/MediaLibrary.vue'
+import type { MediaEditTarget, MediaLibraryItem } from '../../../layers/theme/app/types'
+
+const bundle = { id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 1024, altRequired: true }
+const image = (mid: number, alt = `Alt ${mid}`): MediaLibraryItem =>
+  ({ mid, bundle: 'image', name: `Image ${mid}`, thumb: `/t/${mid}.jpg`, alt })
+const action = {
+  key: 'media' as const,
+  tooltip: 'Change images',
+  ariaLabel: 'Change the images in this block',
+  icon: 'i-lucide-images',
+  variant: 'soft' as const,
+  buttonClass: '',
+}
+const stubs = { UTooltip: { template: '<div><slot /></div>' }, UModal: true }
+
+interface PanelVm {
+  load: () => Promise<void>
+  pick: (item: MediaLibraryItem, altSuggested: boolean) => void
+  remove: (mid: number) => void
+  save: () => Promise<void>
+  items: MediaLibraryItem[]
+  dirty: boolean
+  error: string
+  missingAlt: MediaLibraryItem | undefined
+}
+
+let field = 0
+
+// Each test gets its own field path, so endpoints never leak between tests.
+async function mountPanel(cardinality: number, items: MediaLibraryItem[], post?: (body: unknown) => unknown) {
+  field += 1
+  const target: MediaEditTarget = {
+    entityType: 'paragraph', entityId: '7', fieldName: `field_media_${field}`, cardinality, bundles: [bundle],
+  }
+  const path = `/api/entity-media/paragraph/7/field_media_${field}`
+  const posted: unknown[] = []
+
+  registerEndpoint(path, { method: 'GET', handler: () => ({ ok: true, revisionId: 40, cardinality, items }) })
+  registerEndpoint(path, {
+    method: 'POST',
+    handler: async (event) => {
+      const { readBody } = await import('h3')
+      const body = await readBody(event)
+
+      posted.push(body)
+      return post ? post(body) : { ok: true, revisionId: 41, items }
+    },
+  })
+
+  const wrapper = await mountSuspended(EditMedia, { global: { stubs }, props: { action, target } })
+  const vm = wrapper.vm as unknown as PanelVm
+
+  await vm.load()
+
+  return { vm, posted }
+}
+
+describe('Media edit panel', () => {
+  it('replaces the image in a single-image field and posts the revision it read', async () => {
+    const { vm, posted } = await mountPanel(1, [image(1)])
+
+    vm.pick(image(2), false)
+    expect(vm.items.map(item => item.mid)).toEqual([2])
+    await vm.save()
+
+    expect(posted).toEqual([{ items: [{ mid: 2, alt: 'Alt 2' }], revisionId: 40 }])
+  })
+
+  it('adds no more images than the field takes', async () => {
+    const { vm } = await mountPanel(2, [image(1)])
+
+    vm.pick(image(2), false)
+    vm.pick(image(3), false)
+
+    expect(vm.items.map(item => item.mid)).toEqual([1, 2])
+  })
+
+  it('asks for alt text on an added image but not on an old one without it', async () => {
+    const { vm, posted } = await mountPanel(-1, [image(1, '')])
+
+    expect(vm.missingAlt).toBeUndefined()
+    vm.pick(image(2, ''), false)
+    expect(vm.missingAlt?.mid).toBe(2)
+    await vm.save()
+    expect(posted).toEqual([])
+
+    vm.items[1]!.alt = 'A new image'
+    await vm.save()
+    expect(posted).toEqual([{ items: [{ mid: 1 }, { mid: 2, alt: 'A new image' }], revisionId: 40 }])
+  })
+
+  it('keeps the editor\'s changes and shows Drupal\'s message when the block changed meanwhile', async () => {
+    const { createError } = await import('h3')
+    const { vm } = await mountPanel(-1, [image(1)], () => {
+      throw createError({ statusCode: 409, statusMessage: 'This content has changed. Reload before trying again.' })
+    })
+
+    vm.remove(1)
+    await vm.save()
+
+    expect(vm.error).toBe('This content has changed. Reload before trying again.')
+    expect(vm.items).toEqual([])
+    expect(vm.dirty).toBe(true)
+  })
+})
+
+describe('Media library picker', () => {
+  interface LibraryVm {
+    upload: (files: File[]) => Promise<void>
+    pick: (item: MediaLibraryItem) => void
+    duplicate: MediaLibraryItem | null
+    error: string
+  }
+
+  registerEndpoint('/api/media/library', { method: 'GET', handler: () => ({ items: [image(1)], next: null }) })
+
+  const mountLibrary = (props: { full?: boolean } = {}) =>
+    mountSuspended(EditMediaLibrary, { props: { bundle, chosen: [], ...props } })
+
+  it('refuses wrong and oversized files before sending them', async () => {
+    let uploads = 0
+
+    registerEndpoint('/api/media/upload/image', { method: 'POST', handler: () => { uploads += 1; return {} } })
+    const vm = (await mountLibrary()).vm as unknown as LibraryVm
+
+    await vm.upload([new File(['x'], 'drawing.svg')])
+    expect(vm.error).toMatch('not an allowed file type')
+    await vm.upload([new File([new Uint8Array(2048)], 'big.png')])
+    expect(vm.error).toMatch('larger than 1 KB')
+
+    expect(uploads).toBe(0)
+  })
+
+  it('uploads a file dropped on the panel and picks it', async () => {
+    registerEndpoint('/api/media/upload/image', {
+      method: 'POST',
+      handler: () => ({ ok: true, item: image(5, ''), altSource: 'none' }),
+    })
+    const wrapper = await mountLibrary()
+
+    await wrapper.trigger('drop', { dataTransfer: { files: [new File(['x'], 'beach.jpg')] } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('pick')?.[0]).toEqual([image(5, ''), false])
+  })
+
+  it('offers the stored image instead of uploading a duplicate', async () => {
+    const { createError } = await import('h3')
+
+    registerEndpoint('/api/media/upload/image', {
+      method: 'POST',
+      handler: () => {
+        throw createError({ statusCode: 409, statusMessage: 'Already in the library.', data: { duplicate: true, item: image(9) } })
+      },
+    })
+    const wrapper = await mountLibrary()
+    const vm = wrapper.vm as unknown as LibraryVm
+
+    await vm.upload([new File(['x'], 'copy.jpg')])
+    expect(vm.duplicate?.mid).toBe(9)
+    expect(wrapper.emitted('pick')).toBeUndefined()
+
+    vm.pick(vm.duplicate!)
+    expect(wrapper.emitted('pick')?.[0]).toEqual([image(9), false])
+  })
+
+  it('picks nothing new once the field is full', async () => {
+    const wrapper = await mountLibrary({ full: true })
+
+    ;(wrapper.vm as unknown as LibraryVm).pick(image(1))
+
+    expect(wrapper.emitted('pick')).toBeUndefined()
+  })
+})
