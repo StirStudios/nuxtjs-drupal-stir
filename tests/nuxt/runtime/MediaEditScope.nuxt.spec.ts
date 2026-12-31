@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h } from 'vue'
 import { UApp } from '#components'
+import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 import { useDrupalElements } from '../../../layers/theme/app/composables/useDrupalElements'
 
 const target = {
@@ -96,5 +97,24 @@ describe('the images tab from the renderer', () => {
 
     expect(shown.some(src => src.includes('/files/4.jpg'))).toBe(true)
     expect(shown.some(src => src.includes('/files/5.jpg'))).toBe(true)
+  })
+
+  it.each(['carousel', 'marquee'])('gives each %s slide its own images field, never the carousel\'s', async (presentation) => {
+    const slide = (n: number) => ({
+      element: 'paragraph-carousel-item',
+      props: { id: 20 + n, editLink: `/paragraph/${20 + n}/edit`, mediaMediaEdit: { ...target, entityId: String(20 + n) } },
+      slots: { media: [image(n)] },
+    })
+    const wrapper = await render({
+      element: 'paragraph-carousel',
+      props: { id: 19, presentation, editLink: '/paragraph/19/edit', mediaMediaEdit: { ...target, entityId: '19' } },
+      slots: { items: [slide(4), slide(5)] },
+    })
+    const targets = wrapper.findAllComponents(EditLink)
+      .map(link => (link.vm as unknown as { $: { setupState: { mediaEdit?: { entityId: string } | null } } }).$.setupState.mediaEdit?.entityId)
+      .filter(Boolean)
+
+    expect(targets).not.toContain('19')
+    expect(new Set(targets)).toEqual(new Set(['24', '25']))
   })
 })

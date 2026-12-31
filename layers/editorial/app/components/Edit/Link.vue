@@ -39,7 +39,12 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-const scopedMediaEdit = findElementMediaEdit(getCurrentInstance())
+// A found target must belong to this tab's own paragraph: a cloned node
+// can hide a nested element, and then the walk reaches its parent.
+const foundMediaEdit = findElementMediaEdit(getCurrentInstance())
+const scopedMediaEdit = foundMediaEdit && (props.id === undefined || String(props.id) === foundMediaEdit.entityId)
+  ? foundMediaEdit
+  : null
 // Text editors inside a block (isolated controls) keep to their text.
 const mediaEdit = computed(() => props.mediaEdit !== undefined
   ? props.mediaEdit

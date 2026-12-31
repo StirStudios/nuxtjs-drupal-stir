@@ -55,5 +55,5 @@ const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMedia
     <span v-if="label" class="whitespace-nowrap">{{ label }}</span>
   </component>
   </EditableLink>
-  <EditLink v-if="mediaEditTarget" :id="id" :link="editLink" :parent-uuid="parentUuid" />
+  <EditLink v-if="mediaEditTarget" :id="id" :link="editLink" :media-edit="mediaEditTarget" :parent-uuid="parentUuid" />
 </template>
