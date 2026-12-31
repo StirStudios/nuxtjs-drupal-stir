@@ -1,5 +1,5 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, nextTick } from 'vue'
 import { describe, expect, it } from 'vitest'
 import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 import EditItemOrder from '../../../layers/editorial/app/components/Edit/ItemOrder.vue'
@@ -18,6 +18,35 @@ const editControlsStub = defineComponent({
 })
 
 describe('View item order', () => {
+  it('shows the items as tiles: a picture captioned with its name, or the name alone', async () => {
+    registerEndpoint('/api/paragraph/14/item-order', {
+      method: 'GET',
+      handler: () => ({
+        ok: true, paragraphId: 14, revisionId: 1, orderable: true, newItems: 'last', customized: false,
+        items: [{ id: 1, label: 'Ada', image: '/ada.jpg' }, { id: 2, label: 'Grace' }],
+      }),
+    })
+    const wrapper = await mountSuspended(EditItemOrder, {
+      global: { stubs: { UTooltip: { template: '<div><slot /></div>' }, UModal: { template: '<div><slot name="body" /></div>' } } },
+      props: {
+        action: { key: 'order', tooltip: 'Reorder items', ariaLabel: 'Reorder', icon: 'i-lucide-arrow-down-up', variant: 'soft', buttonClass: '', paragraphId: 14 },
+      },
+    })
+
+    await (wrapper.vm as unknown as { load: () => Promise<void> }).load()
+    await nextTick()
+    const tiles = wrapper.findAll('ol > li')
+
+    expect(tiles).toHaveLength(2)
+    expect(tiles[0]!.find('img').attributes('src')).toBe('/ada.jpg')
+    expect(tiles[0]!.text()).toContain('Ada')
+    expect(tiles[1]!.find('img').exists()).toBe(false)
+    expect(tiles[1]!.text()).toContain('Grace')
+    // Nothing happens on a click, so a tile is no button of its own.
+    expect(tiles[1]!.find('button[type="button"]:not([aria-label])').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('offers Reorder on a card\'s tab in an orderable list, not on a block inside the card', async () => {
     const OrderableList = defineComponent({
       components: { EditLink },

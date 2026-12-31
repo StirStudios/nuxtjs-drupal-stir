@@ -1,0 +1,17 @@
+{
+  "entityType": "node",
+  "entityId": "86",
+  "fieldName": "field_video",
+  "cardinality": 1,
+  "bundles": [
+    {
+      "id": "remote_video",
+      "label": "Remote video",
+      "kind": "video",
+      "upload": false,
+      "extensions": "",
+      "maxBytes": 0,
+      "altRequired": false
+    }
+  ]
+}

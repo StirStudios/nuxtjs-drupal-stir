@@ -3,15 +3,18 @@ import {
   entityMediaApiPath,
   mediaAcceptList,
   mediaEditBelongsTo,
+  mediaFieldAction,
   mediaFieldDescription,
   mediaFieldLimit,
+  mediaFieldNoun,
   mediaFileProblem,
   normalizeMediaEditTarget,
 } from '../../layers/theme/app/utils/mediaEditTarget'
-import { createUpstreamMediaEditError, parseMediaOrientation } from '../../layers/editorial/server/utils/mediaEditApi'
+import { createUpstreamMediaEditError, parseMediaBundle, parseMediaOrientation } from '../../layers/editorial/server/utils/mediaEditApi'
 import { readContractJson } from '../contracts/contractFiles'
 
-const image = { id: 'image', label: 'Image', extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
+const image = { id: 'image', label: 'Image', kind: 'image' as const, upload: true, extensions: 'jpg png', maxBytes: 1024 * 1024, altRequired: true }
+const video = { id: 'remote_video', label: 'Remote video', kind: 'video' as const, upload: false, extensions: '', maxBytes: 0, altRequired: false }
 const target = { entityType: 'paragraph', entityId: '12', fieldName: 'field_media', cardinality: -1, bundles: [image] }
 
 describe('media edit targets', () => {
@@ -40,6 +43,24 @@ describe('media edit targets', () => {
     expect(normalizeMediaEditTarget({ ...target, minimum: 0 })).not.toHaveProperty('minimum')
   })
 
+  it('reads a video type, which is chosen from the library and never uploaded', () => {
+    const videos = normalizeMediaEditTarget({ ...target, cardinality: 1, bundles: [{ ...video, upload: true }] })
+
+    expect(videos?.bundles).toEqual([video])
+    expect(mediaFieldNoun(videos!)).toEqual({ one: 'video', many: 'videos' })
+    expect(mediaFieldNoun(target)).toEqual({ one: 'image', many: 'images' })
+    expect(mediaFieldNoun({ ...target, bundles: [image, video] })).toEqual({ one: 'media item', many: 'media items' })
+    expect(mediaFieldDescription(1, 0, mediaFieldNoun(videos!), false)).toBe('Shows one video. Choose it from the library.')
+    expect(mediaFieldDescription(3, 0, mediaFieldNoun(videos!), false)).toBe('Shows up to 3 videos. Choose them from the library.')
+    expect(mediaFieldAction(videos!)).toEqual({ title: 'Change video', ariaLabel: 'Change this video' })
+    expect(mediaFieldAction(target)).toEqual({ title: 'Change images', ariaLabel: 'Change the images in this block' })
+    expect(mediaFieldAction({ ...target, cardinality: 1, bundles: [image, video] })).toEqual({ title: 'Change media', ariaLabel: 'Change this media' })
+    // Stir Tools before contract 1.62.0 sent images without a kind.
+    const { kind: _kind, upload: _upload, ...older } = image
+
+    expect(normalizeMediaEditTarget({ ...target, bundles: [older] })?.bundles).toEqual([image])
+  })
+
   it('refuses malformed targets, so no control shows', () => {
     expect(normalizeMediaEditTarget(null)).toBeNull()
     expect(normalizeMediaEditTarget({ ...target, entityId: '1/../2' })).toBeNull()
@@ -56,6 +77,13 @@ describe('media edit targets', () => {
 })
 
 describe('media edit upstream errors', () => {
+  it('passes on any media type name and leaves the type to Drupal', () => {
+    expect(parseMediaBundle('image')).toBe('image')
+    expect(parseMediaBundle('bunny_video')).toBe('bunny_video')
+    expect(() => parseMediaBundle('../image')).toThrow('Unsupported media type.')
+    expect(() => parseMediaBundle(undefined)).toThrow('Unsupported media type.')
+  })
+
   const item = { mid: 3, bundle: 'image', name: 'Beach', thumb: '/t.jpg', alt: 'A beach' }
 
   it('keeps a duplicate upload\'s existing item', () => {
@@ -82,6 +110,12 @@ describe('media edit upstream errors', () => {
 describe('Stir Tools media contract fixtures', () => {
   it('reads Drupal\'s target as sent', () => {
     const target = readContractJson('fixtures/editable-media-target.json')
+
+    expect(normalizeMediaEditTarget(target)).toEqual(target)
+  })
+
+  it('reads Drupal\'s video target as sent', () => {
+    const target = readContractJson('fixtures/editable-media-target-video.json')
 
     expect(normalizeMediaEditTarget(target)).toEqual(target)
   })

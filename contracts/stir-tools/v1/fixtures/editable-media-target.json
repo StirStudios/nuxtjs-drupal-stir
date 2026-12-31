@@ -9,6 +9,8 @@
     {
       "id": "image",
       "label": "Image",
+      "kind": "image",
+      "upload": true,
       "extensions": "png gif jpg jpeg webp",
       "maxBytes": 20971520,
       "altRequired": true

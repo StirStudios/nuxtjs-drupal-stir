@@ -5,7 +5,8 @@ import { formatMediaBytes, mediaAcceptList, mediaFileProblem, mediaUploadApiPath
 import { editErrorMessage } from '../../utils/editErrorMessage'
 
 // A picker, not a manager: search, upload and choose. Choosing emits the item;
-// the caller decides whether it replaces or adds.
+// the caller decides whether it replaces or adds. Videos are only chosen: they
+// have no upload area and no orientation filter.
 const props = defineProps<{
   bundle: MediaEditBundle
   /** Items already in the field, marked as chosen. */
@@ -145,7 +146,7 @@ const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types 
 
 if (import.meta.client) {
   useEventListener(document, 'dragenter', (event: DragEvent) => {
-    if (!carriesFiles(event)) return
+    if (!props.bundle.upload || !carriesFiles(event)) return
     dragDepth += 1
     dragging.value = !props.full
   })
@@ -172,7 +173,7 @@ if (import.meta.client) {
 }
 
 function onFiles(list: FileList | null | undefined): void {
-  if (props.full) return
+  if (props.full || !props.bundle.upload) return
   if (list?.length) void upload(Array.from(list))
   if (fileInput.value) fileInput.value.value = ''
 }
@@ -187,6 +188,7 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
     <!-- Dropping works anywhere in the window; this area shows where, and its
          button is the way in for keyboard and touch. -->
     <div
+      v-if="bundle.upload"
       :class="[
         'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed px-4 py-2.5 transition-colors',
         dragging ? 'border-primary bg-primary/10' : 'border-accented',
@@ -234,7 +236,7 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
       <p class="text-base font-semibold text-highlighted">Drop to upload</p>
     </div>
 
-    <div class="border-default border-t" />
+    <div v-if="bundle.upload" class="border-default border-t" />
     <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
     <div class="flex flex-wrap gap-2">
       <UInput
@@ -245,7 +247,7 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
         placeholder="Search the library"
         type="search"
       />
-      <USelect v-model="orientation" aria-label="Image orientation" class="w-36" :items="orientationOptions" />
+      <USelect v-if="bundle.kind === 'image'" v-model="orientation" aria-label="Image orientation" class="w-36" :items="orientationOptions" />
     </div>
 
     <UAlert
@@ -271,7 +273,7 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
           :aria-pressed="chosen.includes(item.mid)"
           :disabled="full && !chosen.includes(item.mid)"
           :item="item"
-          :missing-alt="item.bundle === bundle.id && !item.alt"
+          :missing-alt="bundle.kind === 'image' && !item.alt"
           :selected="chosen.includes(item.mid)"
           @click="pick(item)"
         >

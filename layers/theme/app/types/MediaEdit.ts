@@ -2,6 +2,9 @@
 export interface MediaEditBundle {
   id: string
   label: string
+  /** Images can be uploaded here; videos are chosen from the library only. */
+  kind: 'image' | 'video'
+  upload: boolean
   /** Space-separated file extensions, as Drupal's file field lists them. */
   extensions: string
   maxBytes: number

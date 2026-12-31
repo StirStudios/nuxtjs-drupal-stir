@@ -13,6 +13,28 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** Reorder items shows a list as tiles, as the media editor's
+  library does: each item's picture captioned with its name, or the name alone
+  when it has no picture, in a window as wide as the media editor. `EditMediaTile`
+  is shared for this: its `selected` and `missingAlt` are optional, `fallback:
+  'name'` shows the name in place of a picture, and `tag: 'div'` makes a tile
+  that does nothing on a click.
+
+- **Added:** editors can change a video from the website. A media field that
+  takes videos shows Change video, and its window lists the videos already in
+  the media library to choose from; videos are never uploaded here, so it has
+  no upload area, orientation filter or alt text. A field that takes images
+  and videos lists one media type at a time. `MediaEditBundle` gains `kind`
+  (`image` or `video`) and `upload`, and `mediaFieldDescription()` takes the
+  field's noun and whether it uploads; both default to images, as before.
+  `mediaFieldNoun()` is new. Needs Stir Tools contract 1.62.0; an older Stir
+  Tools still offers images only. The media library and upload routes now
+  pass on any media type name, not only `image`; Drupal decides which types
+  may be used. Every media tab has one icon, and its label says what it
+  changes: Change image, Change video, or Change media for a field that takes
+  both (`mediaFieldAction()`). A one-item field shows its item under "On the
+  page"; the bar by Save appears only for an image's alt text.
+
 - **Changed:** the main menu's edit tab sits on the menu, not under the whole
   header bar, so it no longer lands at the screen's edge on top of a hero's
   tab. Where the menu is behind the toggle (phones, toggle layouts) the tab
