@@ -12,6 +12,11 @@ const props = withDefaults(
     hideTitle?: boolean
     isFront?: boolean
     layout?: 'background' | 'inline'
+    /**
+     * Drupal's edit target for the page title (`titleEdit`), which the heading
+     * shows when the hero has no header of its own.
+     */
+    titleEdit?: unknown
   }>(),
   {
     eyebrow: '',
@@ -25,6 +30,7 @@ const props = withDefaults(
     hideTitle: false,
     isFront: false,
     layout: 'background',
+    titleEdit: undefined,
   },
 )
 
@@ -52,6 +58,11 @@ const headerEditTarget = computed(() => ({
   fieldName: 'field_header',
   editorMode: 'heading',
 }))
+
+// A hero usually shows the page's title; with no header of its own, editing
+// the heading edits that title rather than an empty header.
+const editsPageTitle = computed(() => !props.subtitle.trim() && Boolean(props.pageTitle.trim()) && Boolean(props.titleEdit))
+const headingEditTarget = computed(() => editsPageTitle.value ? props.titleEdit : headerEditTarget.value)
 
 defineSlots<{ button?(): unknown }>()
 </script>
@@ -94,9 +105,10 @@ defineSlots<{ button?(): unknown }>()
       v-else-if="heading || canEdit"
       :id="id"
       :edit-link="editLink"
-      :edit-target="headerEditTarget"
+      :edit-target="headingEditTarget"
+      :label="editsPageTitle ? 'Edit page title' : undefined"
       :text="heading"
-      :text-source="headerTag ? `${headerTag}|${subtitle}` : subtitle"
+      :text-source="editsPageTitle ? pageTitle : headerTag ? `${headerTag}|${subtitle}` : subtitle"
     >
       <h1
         v-if="heading"

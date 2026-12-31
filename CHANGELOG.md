@@ -13,6 +13,14 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** an edit tab rests on its outline's top-right corner, with no
+  gap. Inside a carousel, the tabs of slides beside the one in view stay on
+  their own slides.
+- **Fixed:** a site that centres its headings no longer centres the title of
+  an editing panel, such as Change image.
+- **Added:** a hero that shows the page's title (its own header is empty)
+  edits that title from Quick edit, when Drupal sends `titleEdit` for the
+  hero (Stir Tools). Without it, Quick edit still edits the hero's header.
 - **Changed:** the browser now keeps each edit tab and its outline on their
   block (CSS anchor positioning) instead of script measuring the block on
   every scroll, resize and animation. Tabs no longer drift when a parent
