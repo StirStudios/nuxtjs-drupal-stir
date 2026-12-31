@@ -75,4 +75,23 @@ describe('floating edit controls', () => {
     expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(80)
     wrapper.unmount()
   })
+
+  it('keeps a block\'s tab below the site header, so reaching it never crosses the header', async () => {
+    document.documentElement.style.setProperty('--ui-header-height', '104px')
+    const wrapper = await mountSuspended(Block, {
+      attachTo: document.body,
+      global: { stubs: { UTooltip: { template: '<slot />' } } },
+    })
+    const block = document.getElementById('block')!
+
+    block.getBoundingClientRect = () => ({ top: 0, bottom: 600, left: 0, right: 2000, width: 2000, height: 600, x: 0, y: 0, toJSON: () => ({}) })
+    block.querySelector('h2')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    const controls = block.querySelector<HTMLElement>('[data-admin-ui-controls]')!
+
+    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(104)
+    document.documentElement.style.removeProperty('--ui-header-height')
+    wrapper.unmount()
+  })
 })

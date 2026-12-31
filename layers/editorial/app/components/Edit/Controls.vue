@@ -59,12 +59,22 @@ function scrollerOf(element: HTMLElement | null): HTMLElement | null {
 }
 const scroller = computed(() => isActive.value ? scrollerOf(anchor.value ?? null) : null)
 
+// Outside the site header and any panel, the tab also stays below the
+// header's resting height (`--ui-header-height`), shown or hidden by scroll
+// alike: crossing the header to reach the tab would make the header active.
+function headerCeiling(): number {
+  if (scroller.value || anchor.value?.closest('header')) return 0
+  const height = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height'))
+
+  return Number.isFinite(height) ? height + EDGE : 0
+}
+
 const position = computed(() => {
   const rect = activeRect.value
 
   if (!rect) return lastPosition
 
-  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE)
+  const ceiling = Math.max(EDGE, (scroller.value?.getBoundingClientRect().top ?? 0) + EDGE, headerCeiling())
   const above = rect.top - size.value.height - GAP
   // A block taller than the screen keeps its tab at the top of the screen
   // while any of it shows, never past its own bottom edge.
