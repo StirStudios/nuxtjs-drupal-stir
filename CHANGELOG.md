@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** `ContentInteractiveCard` no longer lifts on hover (shadow and
+  ring stay). The transform made the card the containing block for the fixed
+  edit controls, so an editable card's tab was drawn off the card.
 - **Added:** a View's wrapper carries `data-view` and `data-display` (the
   Drupal view and display ids), so a site can style one listing, such as
   `[data-view='press'] .item + .item`, without overriding

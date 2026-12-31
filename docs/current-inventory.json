@@ -953,14 +953,14 @@
     "serverRoutes": 45,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 314,
+    "tests": 315,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
       "nuxt": 145,
       "scripts": 11,
       "server": 44,
-      "unit": 17,
+      "unit": 18,
       "utils": 79
     }
   },
@@ -1190,6 +1190,7 @@
     "tests/unit/editorialAccess.spec.ts",
     "tests/unit/editorialTaskLinks.spec.ts",
     "tests/unit/formattedTextEditTarget.spec.ts",
+    "tests/unit/interactiveCardTransform.spec.ts",
     "tests/unit/layoutEditLinks.spec.ts",
     "tests/unit/linkEditTarget.spec.ts",
     "tests/unit/mediaEditTarget.spec.ts",
