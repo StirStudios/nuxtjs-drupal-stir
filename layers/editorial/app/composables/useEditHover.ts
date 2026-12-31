@@ -24,8 +24,6 @@ export type EditBlock = {
 type EditHover = {
   /** The innermost editable block under the mouse or holding focus. */
   active: ShallowRef<EditBlock | null>
-  /** Whether text inside the active block is being edited. */
-  editing: ShallowRef<boolean>
 }
 
 let state: EditHover | undefined
@@ -66,7 +64,6 @@ function ownerOf(target: EventTarget | null): EditBlock | null {
 }
 
 const holdsIn = (container: Element, block: EditBlock) => block.elements.some(element => container.contains(element))
-const holds = (block: EditBlock | null, node: Node) => Boolean(block?.elements.some(element => element.contains(node)))
 
 // Inside a panel, unless the panel holds editable blocks of its own (a
 // drawer showing a page): those are edited like any other.
@@ -86,7 +83,6 @@ function keepsActive(target: EventTarget | null, active: EditBlock | null) {
 
 function create(): EditHover {
   const active = shallowRef<EditBlock | null>(null)
-  const editing = shallowRef(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const setActive = (owner: EditBlock | null) => {
@@ -97,13 +93,6 @@ function create(): EditHover {
     }, owner ? SHOW_DELAY_MS : HIDE_DELAY_MS)
   }
 
-  const refreshEditing = () => {
-    const focused = document.activeElement
-
-    editing.value = focused instanceof HTMLElement
-      && focused.isContentEditable
-      && holds(active.value, focused)
-  }
 
   // One listener pair for the whole page, however many blocks are editable.
   useEventListener(document, 'pointerover', (event: PointerEvent) => {
@@ -125,11 +114,9 @@ function create(): EditHover {
 
     clearTimeout(timer)
     active.value = owner
-    refreshEditing()
   })
-  useEventListener(document, 'focusout', () => queueMicrotask(refreshEditing))
 
-  return { active, editing }
+  return { active }
 }
 
 /**

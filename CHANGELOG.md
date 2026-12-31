@@ -13,6 +13,15 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** blocks no longer get an outline when hovered or while their
+  text is edited; the edit tab on the block's top-right corner, with its
+  labels, says which block it edits. Text that can be clicked to edit shows a
+  faint dashed line in the editing amber instead of the site's primary
+  colour, so editing uses one colour on every site. `useEditHover()` no
+  longer returns `editing`, and the `.admin-ui-outline` element and its
+  classes are gone.
+- **Fixed:** inside a carousel, a full-width slide's edit tab stays on the
+  screen.
 - **Fixed:** paging a View whose rows Drupal sends without a `uuid` or `id`
   (node teasers) showed the first page's cards again. Such rows are now
   replaced on each page; rows with a `uuid` or `id` stay mounted.

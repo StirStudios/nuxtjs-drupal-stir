@@ -15,7 +15,7 @@ const props = defineProps<{
 const router = useRouter()
 
 // The controls stay in the block's markup, for keyboard order, but the
-// browser draws them, and the outline, above the page at the block's place
+// browser draws them above the page at the block's place
 // (CSS anchor positioning): they never cover the block's text, a section that
 // clips overflow cannot hide them, and they follow the block as it scrolls or
 // moves with no measuring here. The block gets no wrapper or class.
@@ -45,13 +45,13 @@ function addAnchor(element: HTMLElement, name: string): () => void {
 }
 
 // The elements a fragment renders between its start and end markers, less
-// the tab and its outline; null when one of them holds the tab, which then
+// the tab; null when one of them holds the tab, which then
 // belongs to the element it sits in.
 function elementsBetween(start: Node | null, end: Node | null, controls: HTMLElement): HTMLElement[] | null {
   const elements: HTMLElement[] = []
 
   for (let node = start?.nextSibling ?? null; node && node !== end; node = node.nextSibling) {
-    if (node === controls || !(node instanceof HTMLElement) || node.classList.contains('admin-ui-outline')) continue
+    if (node === controls || !(node instanceof HTMLElement)) continue
     if (node.contains(controls)) return null
     elements.push(node)
   }
@@ -106,7 +106,7 @@ const isActive = computed(() =>
   Boolean(block.value) && hover.value?.active.value === block.value,
 )
 
-// The anchors the tab and outline follow; set before activation, so the tab
+// The anchors the tab follows; set before activation, so the tab
 // fades out where it was.
 const anchors = computed(() => block.value
   ? { '--stir-edit-first': first, '--stir-edit-last': last, 'position-anchor': first }
@@ -196,13 +196,5 @@ const handleActionClick = (action: EditAction) => {
         </UTooltip>
       </template>
     </UFieldGroup>
-    <!-- Beside the tab rather than at the end of the body, so it stacks with
-         the page and the dock inside the app root. -->
-    <div
-      v-if="isActive"
-      aria-hidden="true"
-      :class="['admin-ui-scope admin-ui-outline', hover?.editing.value && 'admin-ui-outline-editing']"
-      :style="anchors"
-    />
   </UTheme>
 </template>
