@@ -166,29 +166,30 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
          button is the way in for keyboard and touch. -->
     <div
       :class="[
-        'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border-2 border-dashed px-4 py-3 transition-colors',
-        dragging ? 'border-primary bg-primary/10' : 'border-default',
+        'flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-center transition-colors',
+        dragging ? 'border-primary bg-primary/10' : 'border-accented hover:border-primary/60',
         full && 'opacity-50',
       ]"
     >
-      <UIcon class="text-muted size-6 shrink-0" name="i-lucide-image-up" />
-      <div class="min-w-0 flex-1">
-        <p class="text-sm font-medium text-highlighted">
-          {{ full ? 'This field is full' : dragging ? 'Drop to upload' : 'Drop images here to upload' }}
-        </p>
-        <p class="text-muted text-xs">
-          {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }}</template>
-        </p>
-      </div>
+      <span class="bg-elevated flex size-10 items-center justify-center rounded-full">
+        <UIcon class="text-highlighted size-5" name="i-lucide-image-up" />
+      </span>
+      <p class="text-sm font-medium text-highlighted">
+        {{ full ? 'This field is full' : 'Drag images anywhere into this window' }}
+      </p>
       <UButton
         color="neutral"
         :disabled="full"
         icon="i-lucide-upload"
         label="Choose files"
         :loading="uploading.length > 0"
-        variant="outline"
+        size="sm"
+        variant="solid"
         @click="fileInput?.click()"
       />
+      <p class="text-muted text-xs">
+        {{ bundle.extensions.toUpperCase().split(' ').join(', ') }}<template v-if="bundle.maxBytes">, up to {{ formatMediaBytes(bundle.maxBytes) }} each</template>
+      </p>
       <input
         ref="fileInput"
         :accept="mediaAcceptList(bundle)"
@@ -200,6 +201,18 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
       >
     </div>
 
+    <!-- While a file is dragged, the whole window says it takes it. The
+         dialog is transformed, so `fixed` covers the dialog, not the page. -->
+    <div
+      v-if="dragging"
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-2 z-10 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary bg-default/90"
+    >
+      <UIcon class="text-primary size-8" name="i-lucide-image-up" />
+      <p class="text-base font-semibold text-highlighted">Drop to upload</p>
+    </div>
+
+    <div class="border-default border-t" />
     <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Media library</h3>
     <div class="flex flex-wrap gap-2">
       <UInput

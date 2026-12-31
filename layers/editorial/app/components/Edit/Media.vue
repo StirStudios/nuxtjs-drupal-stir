@@ -141,7 +141,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             <USkeleton v-for="index in 2" :key="index" class="h-16 w-full" />
           </div>
 
-          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[min(25dvh,12rem)] shrink-0 space-y-2 overflow-y-auto p-1">
+          <section v-else aria-labelledby="media-edit-chosen" class="max-h-[min(30dvh,14rem)] shrink-0 space-y-3 overflow-y-auto rounded-lg border border-default bg-elevated/50 p-3">
             <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
             <UAlert
@@ -151,23 +151,23 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
               icon="i-lucide-eye-off"
               variant="subtle"
             />
-            <ol class="space-y-2">
-              <li v-for="item in items" :key="item.mid" class="flex items-center gap-3">
-                <img v-if="item.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" :src="item.thumb">
-                <span v-else class="bg-elevated flex size-14 shrink-0 items-center justify-center rounded-md">
+            <ol class="divide-y divide-default">
+              <li v-for="item in items" :key="item.mid" class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-md object-cover" :src="item.thumb">
+                <span v-else class="bg-elevated flex size-16 shrink-0 items-center justify-center rounded-md">
                   <UIcon class="text-muted size-6" name="i-lucide-file" />
                 </span>
-                <p v-if="!isImage(item)" class="flex-1 self-center truncate text-sm">{{ item.name }}</p>
-                <UFormField
-                  v-else
-                  class="flex-1"
-                  :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : 'Used everywhere this image appears.'"
-                  :hint="item.name"
-                  label="Alt text"
-                  :required="bundle.altRequired && sendsAlt(item)"
-                >
-                  <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
-                </UFormField>
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <p class="truncate text-sm font-medium text-highlighted">{{ item.name }}</p>
+                  <UFormField
+                    v-if="isImage(item)"
+                    :help="item.altSuggested ? 'Suggested automatically. Check it describes the image.' : 'Used everywhere this image appears.'"
+                    label="Alt text"
+                    :required="bundle.altRequired && sendsAlt(item)"
+                  >
+                    <UInput v-model="item.alt" class="w-full" :maxlength="512" @update:model-value="item.altSuggested = false" />
+                  </UFormField>
+                </div>
                 <UButton
                   v-if="!single"
                   :aria-label="`Remove ${item.name}`"
