@@ -13,6 +13,12 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** `NodeTeaser` renders through `StirCard`, so blog teasers
+  and listing cards share one component. Its markup changes: the
+  `ui.blogPost` theme no longer applies (restyle with `ui.stirCard`), the
+  card is rounded with `stirTheme.media.rounded` and the image inside it is
+  not, and a title overlay uses the wide card's scrim. `StirCard` gains
+  `stacked` and `row` layouts and `eyebrow` and `description` slots.
 - **Fixed:** saving rich text no longer rewrites its links. TipTap's Link
   added `target="_blank"` and `rel="noopener noreferrer nofollow"` to every
   link, untouched ones included; links now keep exactly what was stored, and

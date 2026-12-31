@@ -10,6 +10,7 @@ import { tv } from '@nuxt/ui/utils/tv'
  * `ui` prop, which take the slots below.
  *
  * - square / wide: photo card, 1:1 or 16:9, details over the photo.
+ * - stacked / row: photo above, or beside, the details (blog teasers).
  * - compact: a small block for a calendar cell; with a mouse, hovering shows
  *   the photo and details.
  */
@@ -20,7 +21,7 @@ const props = withDefaults(defineProps<{
   to?: string
   /** Extra attributes for that link, such as a site's data-* hooks. */
   linkAttrs?: Record<string, string | number | undefined>
-  layout?: 'square' | 'wide' | 'compact'
+  layout?: 'square' | 'wide' | 'stacked' | 'row' | 'compact'
   /** The line above the title, such as the date. */
   eyebrow?: string
   /** Lines below the title, such as people and price; empty ones are dropped. */
@@ -66,6 +67,10 @@ const slots = defineSlots<{
   'compact-top'?(): VNode[]
   /** The compact block's lines below its title; defaults to the meta. */
   compact?(): VNode[]
+  /** The line above the title; defaults to `eyebrow`, e.g. a <time>. */
+  eyebrow?(): VNode[]
+  /** Rich text after the lines, such as a summary. */
+  description?(): VNode[]
   /** Replaces the eyebrow, title, meta, note and CTA block. */
   details?(): VNode[]
 }>()
@@ -94,6 +99,19 @@ const theme = {
     layout: {
       square: { root: 'aspect-square' },
       wide: { root: 'aspect-video' },
+      // The details sit below or beside the photo, in the page's colours.
+      stacked: {
+        root: 'flex flex-col bg-default ring ring-default',
+        media: 'relative inset-auto aspect-video overflow-hidden',
+        body: 'relative inset-auto flex-1 bg-none p-4 sm:p-6 text-default',
+        eyebrow: 'text-muted', title: 'text-highlighted', meta: 'text-muted',
+      },
+      row: {
+        root: 'grid bg-default ring ring-default sm:grid-cols-2',
+        media: 'relative inset-auto aspect-video overflow-hidden sm:aspect-auto sm:min-h-full',
+        body: 'relative inset-auto bg-none p-4 sm:p-6 text-default justify-center',
+        eyebrow: 'text-muted', title: 'text-highlighted', meta: 'text-muted',
+      },
       compact: {},
     },
     cancelled: { true: { root: 'opacity-70', title: 'line-through', compactTitle: 'line-through' } },
@@ -197,10 +215,11 @@ function onClick(event: MouseEvent): void {
 
       <div :class="cls('body')">
         <slot name="details">
-          <p v-if="eyebrow" :class="cls('eyebrow')">{{ eyebrow }}</p>
+          <p v-if="eyebrow || slots.eyebrow" :class="cls('eyebrow')"><slot name="eyebrow">{{ eyebrow }}</slot></p>
           <component :is="heading" :class="cls('title')">{{ title }}</component>
           <p v-for="line in lines" :key="line" :class="cls('meta')">{{ line }}</p>
           <p v-if="note" :class="cls('note')">{{ note }}</p>
+          <slot name="description" />
           <p v-if="cta" :class="cls('cta')">{{ cta }}</p>
         </slot>
       </div>

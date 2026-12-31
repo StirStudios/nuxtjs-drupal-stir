@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import NodeTeaser from '../../../layers/theme/app/components/global/NodeTeaser.vue'
 
 describe('NodeTeaser (Nuxt runtime)', () => {
-  it('keeps configured media rounding only on the outside card corners', async () => {
+  it('rounds the card with the configured media rounding, not the image inside it', async () => {
     const wrapper = await mountSuspended(NodeTeaser, {
       props: {
         teaser: {
@@ -16,10 +16,10 @@ describe('NodeTeaser (Nuxt runtime)', () => {
       },
     })
 
-    expect(wrapper.getComponent({ name: 'MediaImage' }).props('roundedClass'))
-      .toBe('rounded-xl rounded-b-none')
+    expect(wrapper.getComponent({ name: 'MediaImage' }).props('roundedClass')).toBe('rounded-none')
+    expect(wrapper.get('article').classes()).toContain('rounded-xl')
   })
-  it('renders the post date, title and a named stretched link without UBlogPost', async () => {
+  it('renders the post date, title and a named stretched link through StirCard', async () => {
     const wrapper = await mountSuspended(NodeTeaser, {
       props: {
         teaser: {},
@@ -36,7 +36,7 @@ describe('NodeTeaser (Nuxt runtime)', () => {
     expect(time.text()).toBe('Mar 4, 2026')
     expect(wrapper.get('h2').text()).toBe('Card title')
     expect(wrapper.get('a').attributes('aria-label')).toBe('Card title')
-    expect(wrapper.findComponent({ name: 'UBlogPost' }).exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'StirCard' }).exists()).toBe(true)
   })
 
   it('omits the date when it is blank or hidden', async () => {
