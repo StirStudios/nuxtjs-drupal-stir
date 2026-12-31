@@ -90,7 +90,7 @@ async function startEditing() {
   isLoadingEditor.value = false
 }
 
-const shell = useTemplateRef<{ $el?: Element }>('shell')
+const shell = useTemplateRef<{ focusControls?: () => void }>('shell')
 
 function stopEditing() {
   isEditing.value = false
@@ -103,9 +103,7 @@ function stopEditing() {
 async function closeAndRefocus() {
   stopEditing()
   await nextTick()
-  shell.value?.$el
-    ?.querySelector<HTMLElement>('[data-admin-ui-controls] button')
-    ?.focus()
+  shell.value?.focusControls?.()
 }
 
 async function handleSaved(value: string) {

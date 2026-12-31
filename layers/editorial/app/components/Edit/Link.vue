@@ -229,11 +229,21 @@ const isolatesControls = computed(
 const handleActionSelect = (key: EditAction['key']) => {
   if (key === 'quick') emit('quick-edit')
 }
+
+const shell = useTemplateRef<HTMLElement>('shell')
+
+/** Focuses this block's edit tab, so keyboard work carries on there. */
+function focusControls(): void {
+  shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
+}
+
+defineExpose({ focusControls })
 </script>
 
 <template>
   <div
     v-if="isolatesControls"
+    ref="shell"
     class="admin-ui-edit-shell"
   >
     <slot

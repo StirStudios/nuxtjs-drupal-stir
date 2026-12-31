@@ -23,8 +23,10 @@ const keepTemporary = process.argv.includes('--keep-temporary')
 // Raised from 420,000 when feature work reached it (420,055 bytes in October
 // 2026), and from 450,000 for the image delivery work (450,345 bytes in
 // November 2026), and from 480,000 for the wider Stir Tools contract (480,498
-// bytes in December 2026), each time keeping about 7% headroom.
-const maxArchiveBytes = 515_000
+// bytes in December 2026), and from 515,000 for on-page editing (reordering,
+// inline text and media, 520,059 bytes in December 2026), each time keeping
+// about 7% headroom.
+const maxArchiveBytes = 555_000
 
 function run(command, args, cwd, environment = {}) {
   return new Promise((resolvePromise, reject) => {
