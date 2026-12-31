@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { h } from 'vue'
+import { defineComponent, h } from 'vue'
+import { UApp } from '#components'
 import EditLink from '../../../layers/editorial/app/components/Edit/Link.vue'
 
 async function mountText(clickToEdit: boolean) {
@@ -29,5 +30,20 @@ describe('click to edit text', () => {
     await wrapper.find('p').trigger('click')
     expect(wrapper.find('.admin-ui-click-edit').exists()).toBe(false)
     expect(wrapper.emitted('quick-edit')).toBeUndefined()
+  })
+
+  it('hides the quick-edit button until it has keyboard focus, only where a click edits', async () => {
+    const quickButton = async (clickToEdit: boolean) => {
+      const wrapper = await mountSuspended(defineComponent({
+        render: () => h(UApp, null, {
+          default: () => h(EditLink, { controlsPlacement: 'isolated', clickToEdit, showQuickEdit: true }, { default: () => h('p', 'Some text') }),
+        }),
+      }))
+
+      return wrapper.findAll('button').find(button => button.find('.i-lucide\\:zap').exists())
+    }
+
+    expect((await quickButton(true))?.classes()).toEqual(expect.arrayContaining(['sr-only', 'focus-visible:not-sr-only']))
+    expect((await quickButton(false))?.classes() ?? []).not.toContain('sr-only')
   })
 })
