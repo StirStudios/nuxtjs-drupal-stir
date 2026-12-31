@@ -121,18 +121,7 @@ defineExpose({ dirty, handleOpen, items, pick, remove, save })
 </script>
 
 <template>
-  <UTooltip :text="action.tooltip">
-    <UButton
-      :aria-label="action.ariaLabel"
-      color="neutral"
-      :icon="action.icon"
-      :ui="{ base: action.buttonClass }"
-      :variant="action.variant"
-      @click.stop="handleOpen(true)"
-    >
-      <span class="sr-only">{{ action.ariaLabel }}</span>
-    </UButton>
-  </UTooltip>
+  <EditActionButton :action="action" @open="handleOpen(true)" />
 
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
     <ClientOnly>

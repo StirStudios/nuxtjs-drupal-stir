@@ -165,6 +165,7 @@
       "layers/auth/app/components/Auth/AuthStudioPanel.vue",
       "layers/editorial/app/components/Drupal/AdminMenu.vue",
       "layers/editorial/app/components/Drupal/Tabs.vue",
+      "layers/editorial/app/components/Edit/ActionButton.vue",
       "layers/editorial/app/components/Edit/Controls.vue",
       "layers/editorial/app/components/Edit/ItemOrder.vue",
       "layers/editorial/app/components/Edit/LayoutArrangement.vue",
@@ -591,6 +592,7 @@
         "layers/auth/app/components/Auth/AuthStudioPanel.vue",
         "layers/editorial/app/components/Drupal/AdminMenu.vue",
         "layers/editorial/app/components/Drupal/Tabs.vue",
+        "layers/editorial/app/components/Edit/ActionButton.vue",
         "layers/editorial/app/components/Edit/Controls.vue",
         "layers/editorial/app/components/Edit/ItemOrder.vue",
         "layers/editorial/app/components/Edit/LayoutArrangement.vue",
@@ -910,7 +912,7 @@
     "removalPolicy": "Search all validation consumers, document a replacement, deprecate for at least one compatible release, and remove only in a major release."
   },
   "counts": {
-    "components": 151,
+    "components": 152,
     "composables": 83,
     "utils": 86,
     "plugins": 11,
