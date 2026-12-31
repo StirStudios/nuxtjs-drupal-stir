@@ -13,6 +13,9 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** in a workspace preview the admin dock sits above the preview
+  bar instead of under it. The bar publishes its height as
+  `--stir-preview-bar-height` on the page root.
 - **Changed:** `NodeTeaser` renders through `StirCard`, so blog teasers
   and listing cards share one component. Its markup changes: the
   `ui.blogPost` theme no longer applies (restyle with `ui.stirCard`), the
@@ -41,16 +44,6 @@ untouched do not need one.
   search returns (its alias, or `/node/ID`); only http(s), mailto, tel,
   root-relative paths and #anchors are accepted. Drupal's `data-entity-*`
   link attributes are kept, and cleared when a link's target changes.
-- **Full edit in a side panel (off by default).** With
-  `stirTheme.editPanel: true` in app config, Full edit opens Drupal's form in a
-  panel over the page (`?stir_embed=1`). After a save the panel closes and the
-  page refreshes, or follows the item's new URL (blocks and menus send none). Closing with unsaved changes
-  asks first. It needs Stir Tools' embedded display, which posts `stir:ready`,
-  `stir:dirty` and `stir:saved`. Without `stir:ready` a second after the frame
-  loads, or within 15 seconds (another domain, a lost session, a slow form),
-  the panel offers the full page, and
-  still shows the form if it arrives. Stir Tools contract 1.57.0. New:
-  `useEditPanel()` and `EditPanel`.
 - **Edit tabs on menus and blocks.** The header and footer menus show an
   "Edit menu" tab, linking to Drupal's menu form, when app context carries
   `menu_edit_links` (Stir Tools contract 1.56.0); only editors fetch it. Placed

@@ -106,8 +106,6 @@ const emit = defineEmits<{
 const rendersActionAsButton = (action: EditAction) =>
   props.renderAsButtons === true || action.navigateInPlace === true
 
-const editPanel = useEditPanel()
-
 const openActionInBrowser = (action: EditAction) => {
   if (!action.to || !import.meta.client) return
 
@@ -115,9 +113,6 @@ const openActionInBrowser = (action: EditAction) => {
     window.open(action.to, '_blank', 'noopener,noreferrer')
     return
   }
-
-  // Full edit opens Drupal's form in the panel over the page, where on.
-  if (action.key === 'full' && editPanel.open(action.to)) return
 
   if (/^[a-z][a-z\d+.-]*:/.test(action.to)) {
     window.location.assign(action.to)
@@ -173,7 +168,6 @@ const handleActionClick = (action: EditAction) => {
           <UButton
             :aria-label="action.ariaLabel"
             color="neutral"
-            :data-edit-to="action.to"
             :disabled="action.disabled"
             :icon="action.icon"
             :rel="rendersActionAsButton(action) ? undefined : action.rel"
