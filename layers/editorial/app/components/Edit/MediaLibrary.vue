@@ -38,29 +38,42 @@ const announcement = ref('')
 const dragging = ref(false)
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 
+// Pages already fetched while the window is open, so going back to a search
+// or filter is instant. A newer search cancels the one still in flight, so a
+// slow answer can never replace a newer one.
+const pages = new Map<string, MediaLibraryPage>()
+let inFlight: AbortController | undefined
+
 async function load(page = 0): Promise<void> {
+  const params = {
+    bundle: props.bundle.id,
+    page,
+    ...(debouncedQuery.value ? { q: debouncedQuery.value } : {}),
+    ...(orientation.value !== 'all' ? { orientation: orientation.value } : {}),
+  }
+  const key = JSON.stringify(params)
+
+  inFlight?.abort()
+  const controller = new AbortController()
+
+  inFlight = controller
   loading.value = true
   error.value = ''
 
   try {
-    const result = await $fetch<MediaLibraryPage>('/api/media/library', {
-      query: {
-        bundle: props.bundle.id,
-        page,
-        ...(debouncedQuery.value ? { q: debouncedQuery.value } : {}),
-        ...(orientation.value !== 'all' ? { orientation: orientation.value } : {}),
-      },
-    })
+    const result = pages.get(key)
+      ?? await $fetch<MediaLibraryPage>('/api/media/library', { query: params, signal: controller.signal })
 
+    pages.set(key, result)
     items.value = page === 0 ? result.items : [...items.value, ...result.items]
     next.value = result.next
     announcement.value = `${items.value.length} ${items.value.length === 1 ? 'item' : 'items'} shown.`
   }
   catch (cause) {
-    error.value = editErrorMessage(cause, 'Unable to load the media library.')
+    if (!controller.signal.aborted) error.value = editErrorMessage(cause, 'Unable to load the media library.')
   }
   finally {
-    loading.value = false
+    if (inFlight === controller) loading.value = false
   }
 }
 
@@ -96,6 +109,7 @@ async function upload(files: File[]): Promise<void> {
       const result = await $fetch<MediaUploadResponse>(mediaUploadApiPath(props.bundle.id), { method: 'POST', body })
 
       items.value = [result.item, ...items.value.filter(item => item.mid !== result.item.mid)]
+      pages.clear()
       pick(result.item, result.altSource === 'auto')
     }
     catch (cause) {
@@ -258,7 +272,7 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
               chosen.includes(item.mid) ? 'ring-primary' : 'ring-transparent',
             ]"
           >
-            <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" loading="lazy" :src="item.thumb">
+            <img v-if="item.thumb" :alt="item.alt ?? ''" class="size-full object-cover" decoding="async" loading="lazy" :src="item.thumb">
             <UIcon v-else class="text-muted size-8" name="i-lucide-file" />
             <!-- An icon is a mask, so the badge's background is its own span. -->
             <span

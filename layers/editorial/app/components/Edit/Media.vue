@@ -153,7 +153,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
             />
             <ol class="divide-y divide-default">
               <li v-for="item in items" :key="item.mid" class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-md object-cover" :src="item.thumb">
+                <img v-if="item.thumb" alt="" class="size-16 shrink-0 rounded-md object-cover" decoding="async" :src="item.thumb">
                 <span v-else class="bg-elevated flex size-16 shrink-0 items-center justify-center rounded-md">
                   <UIcon class="text-muted size-6" name="i-lucide-file" />
                 </span>
