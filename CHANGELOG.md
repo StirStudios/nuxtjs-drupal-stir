@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** a custom block in a region outlines only itself. `BlockContentParagraph`
+  now renders its own `<div>`, and `drupal-markup` adds one only when the block
+  has an edit tab, so the tab no longer outlines the whole region (often all of
+  `<main>`). Markup without a tab is unchanged.
 - **Removed:** a full page no longer draws its own edit tab and outline
   around the whole page from `DrupalNodeDisplay`; the admin bar's Edit opens
   the page. Teasers, sections and fields keep their tabs. Sites that compose
