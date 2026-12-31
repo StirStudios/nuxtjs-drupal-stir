@@ -1,4 +1,4 @@
-import { clearError, useError, useRoute } from '#imports'
+import { clearError, useError, useNuxtApp, useRoute } from '#imports'
 import { describe, expect, it, vi } from 'vitest'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h, inject, ref } from 'vue'
@@ -7,7 +7,7 @@ import { drupalPageKey } from '../../../layers/theme/app/utils/drupalPage'
 import { layoutEditLinksKey, presentationEditTargetsKey } from '../../../layers/theme/app/utils/layoutEditLinks'
 import { pageRefreshKey } from '../../../layers/theme/app/utils/pageRefresh'
 
-const state = vi.hoisted(() => ({ fetchPage: vi.fn(), getPage: vi.fn(), refreshNuxtData: vi.fn() }))
+const state = vi.hoisted(() => ({ fetchPage: vi.fn(), getPage: vi.fn(), navigateTo: vi.fn(), refreshNuxtData: vi.fn() }))
 
 mockNuxtImport('useStirDrupalCe', () => () => ({
   fetchPage: state.fetchPage,
@@ -17,6 +17,7 @@ mockNuxtImport('useStirDrupalCe', () => () => ({
 }))
 
 mockNuxtImport('refreshNuxtData', () => state.refreshNuxtData)
+mockNuxtImport('navigateTo', () => state.navigateTo)
 
 const Probe = defineComponent({
   setup() {
@@ -78,7 +79,34 @@ describe('Drupal PageRoute ownership', () => {
 
     await refresh?.()
 
-    expect(state.refreshNuxtData).toHaveBeenCalledWith('page:/about')
+    expect(state.refreshNuxtData).toHaveBeenCalledWith(expect.arrayContaining(['page:/about']))
+    wrapper.unmount()
+  })
+
+  it('follows the redirect a save causes, such as a new title\'s URL alias', async () => {
+    let refresh: (() => Promise<void>) | undefined
+    const RefreshProbe = defineComponent({
+      setup() {
+        refresh = inject<() => Promise<void>>(pageRefreshKey)
+        return () => h('p')
+      },
+    })
+    const data = useNuxtApp().payload.data
+
+    state.fetchPage.mockResolvedValue(ref({ key: 'page:/old', page_layout: 'clear', content: {} }))
+    state.refreshNuxtData.mockImplementation(async () => {
+      data['page:/old'] = { redirect: { url: '/events/new-alias', statusCode: 301 } }
+    })
+    const wrapper = await mountSuspended(PageRoute, {
+      global: { stubs: { NuxtLayout: Layout } },
+      slots: { default: () => h(RefreshProbe) },
+    })
+
+    await refresh?.()
+
+    expect(state.navigateTo).toHaveBeenCalledWith('/events/new-alias', expect.objectContaining({ replace: true }))
+    state.refreshNuxtData.mockReset()
+    delete data['page:/old']
     wrapper.unmount()
   })
 

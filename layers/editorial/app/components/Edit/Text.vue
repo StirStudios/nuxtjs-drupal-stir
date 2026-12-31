@@ -190,7 +190,7 @@ onMounted(async () => {
       <!-- One line of meaning, shown whole: the field wraps and grows instead
            of scrolling sideways, never narrower than a comfortable width, and
            Enter still saves. -->
-      <div v-if="isLine" class="flex min-w-[min(28rem,calc(100vw-2rem))] flex-wrap items-start gap-2 p-2">
+      <div v-if="isLine" class="flex w-full flex-wrap items-start gap-2 p-2 sm:min-w-[min(28rem,calc(100vw-4rem))]">
         <UTextarea
           v-model="plainTextValue"
           :aria-label="fieldLabel"

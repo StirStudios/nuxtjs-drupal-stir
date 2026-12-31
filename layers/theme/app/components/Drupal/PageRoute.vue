@@ -67,12 +67,25 @@ const renderablePageContent = computed(() =>
   page.value?.content,
 )
 
+const payloadData = useNuxtApp().payload.data
+
 provide(
   pageRefreshKey,
   async () => {
     // Region blocks and the footer menu come from app context, not the page,
     // so an edit saved in a block shows too.
     await refreshNuxtData([...(pageDataKey ? [pageDataKey] : []), appContextKey(route.path)])
+
+    // A save can move the page: a new title makes a new URL alias, and the
+    // old path then answers with a redirect. Follow it in place.
+    const redirect = pageDataKey
+      ? (payloadData[pageDataKey] as { redirect?: { url?: string, external?: boolean } } | undefined)?.redirect
+      : undefined
+
+    if (redirect?.url) {
+      await navigateTo(redirect.url, { external: redirect.external, replace: true })
+      return
+    }
     pageRenderRevision.value += 1
   },
 )
