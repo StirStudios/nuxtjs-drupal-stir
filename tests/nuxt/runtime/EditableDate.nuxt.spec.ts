@@ -1,7 +1,8 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import EditableDate from '../../../layers/theme/app/components/global/EditableDate.vue'
+import EditableLink from '../../../layers/theme/app/components/global/EditableLink.vue'
 
 mockNuxtImport('usePageContext', () => () => ({
   isFront: ref(false),
@@ -37,5 +38,22 @@ describe('EditableDate', () => {
     expect(wrapper.html()).toContain('<time>5 November</time>')
     expect(wrapper.html()).not.toContain('data-field-edit')
     expect(wrapper.html()).not.toContain('admin-ui')
+  })
+
+  it('frames a link the same way, without click-to-edit so the link still works', async () => {
+    const wrapper = await mountSuspended(EditableLink, {
+      attachTo: document.body,
+      global: { stubs: { UTooltip: { template: '<slot />' } } },
+      props: { editTarget: { entityType: 'paragraph', entityId: '12', fieldName: 'field_link', editorMode: 'link' } },
+      slots: { default: '<a href="/about">About</a>' },
+    })
+    const host = document.querySelector('[data-field-edit="paragraph/12/field_link"]')
+
+    expect(host?.querySelector('a')?.textContent).toBe('About')
+    expect(host?.querySelector('[data-admin-ui-controls] button')).not.toBeNull()
+    host!.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(document.querySelector('.admin-ui-panel')).toBeNull()
+    wrapper.unmount()
   })
 })

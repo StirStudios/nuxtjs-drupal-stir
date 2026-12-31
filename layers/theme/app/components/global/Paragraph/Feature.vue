@@ -23,6 +23,8 @@ const props = defineProps<{
   cardVariant?: string
   direction?: string
 
+  // Sent for editors: change the action's text and address in place.
+  linkEdit?: unknown
   editLink?: string
 }>()
 
@@ -60,6 +62,7 @@ const cardEffects = useAppConfig().stirTheme.feature
         </template>
 
         <template v-if="hasAction" #footer>
+          <EditableLink :edit-target="linkEdit">
           <UButton
             class="paragraph-feature-action"
             color="neutral"
@@ -70,6 +73,7 @@ const cardEffects = useAppConfig().stirTheme.feature
             trailing-icon="i-lucide-arrow-right"
             variant="link"
           />
+          </EditableLink>
         </template>
       </UPageCard>
     </EditLink>

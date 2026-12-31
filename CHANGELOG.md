@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Added:** in-place link editing. Button, Feature and Carousel Item take a
+  `linkEdit` target (Stir Tools' `stir_editable_link` formatter) and show an
+  "Edit link" tab with Text and Link boxes; the Link box searches pages by
+  title or takes a typed address. A file or video button offers only its
+  text. New server routes: `/api/entity-links/{type}/{id}/{field}` (GET,
+  POST) and `/api/link-search?q=`. New global component `EditableLink`, and
+  `EditableField`, the frame `EditableDate` now shares.
 - **Fixed:** a carousel whose slides all fit on screen no longer vanishes.
   Embla's autoplay skips its setup when there is one scroll stop and threw
   when played; the carousel now plays only with more than one stop, checked

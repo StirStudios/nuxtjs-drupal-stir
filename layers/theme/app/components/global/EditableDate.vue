@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { normalizeDateEditTarget } from '#stir/utils/dateEditTarget'
+import { fieldEditId, normalizeDateEditTarget } from '#stir/utils/dateEditTarget'
 
 /**
  * Wraps a date line so editors can change its one-off dates in place. Pass the
@@ -26,7 +26,7 @@ const target = computed(() => normalizeDateEditTarget(props.editTarget))
 const editable = computed(() => Boolean(target.value && !target.value.recurring && canEditInline()))
 const fullFormLink = computed(() => target.value?.recurring && canEditInline() ? props.editLink : undefined)
 // Names this date on the page, so the editor finds its tab after a save.
-const fieldId = computed(() => target.value ? `${target.value.entityType}/${target.value.entityId}/${target.value.fieldName}` : undefined)
+const fieldId = computed(() => target.value ? fieldEditId(target.value) : undefined)
 </script>
 
 <template>

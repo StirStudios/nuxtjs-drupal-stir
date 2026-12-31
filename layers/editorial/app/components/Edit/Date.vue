@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { DateEditItem, DateEditResponse, DateEditTarget } from '#stir/types'
-import { dateEditApiPath } from '#stir/utils/dateEditTarget'
-import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
+import { dateEditApiPath, fieldEditId } from '#stir/utils/dateEditTarget'
 import { editErrorMessage } from '../../utils/editErrorMessage'
 
 useAdminUiStyles()
@@ -25,8 +24,7 @@ const rows = ref<Row[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
-const panel = useTemplateRef<HTMLElement>('panel')
-const afterSave = useFieldSave(() => `${props.editTarget.entityType}/${props.editTarget.entityId}/${props.editTarget.fieldName}`)
+const afterSave = useFieldSave(() => fieldEditId(props.editTarget))
 
 const canAdd = computed(() => {
   const limit = contract.value?.cardinality ?? 1
@@ -77,8 +75,6 @@ async function load(): Promise<void> {
   }
   finally {
     loading.value = false
-    await nextTick()
-    panel.value?.querySelector<HTMLElement>('input')?.focus()
   }
 }
 
@@ -105,87 +101,61 @@ async function save(): Promise<void> {
   }
 }
 
-function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Escape') return
-  // Inside a drawer, Escape closes only this editor.
-  event.stopPropagation()
-  emit('cancel')
-}
-
 onMounted(load)
 defineExpose({ rows, save, load })
 </script>
 
 <template>
-  <UTheme :props="adminUiProps" :ui="adminUiTheme">
-    <div
-      ref="panel"
-      class="admin-ui admin-ui-scope admin-ui-panel max-w-full space-y-3 rounded-lg p-3"
-      @keydown="onKeydown"
+  <EditFieldPanel
+    :error="error"
+    :loading="loading"
+    :ready="Boolean(contract)"
+    :saving="saving"
+    @cancel="emit('cancel')"
+    @save="save"
+  >
+    <fieldset
+      v-for="(row, index) in rows"
+      :key="index"
+      class="space-y-2"
     >
-      <LazyEditLoadingState v-if="loading" />
-
-      <template v-else-if="contract">
-        <fieldset
-          v-for="(row, index) in rows"
-          :key="index"
-          class="space-y-2"
-        >
-          <legend class="sr-only">{{ rows.length > 1 ? `${label} ${index + 1}` : label }}</legend>
-          <!-- A full date and time needs about 14rem, so the boxes wrap before
-               they would cut it off. -->
-          <div class="flex flex-wrap gap-2">
-            <UFormField class="min-w-0 flex-1 basis-56" label="Start">
-              <UInput v-model="row.start" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
-            </UFormField>
-            <UFormField class="min-w-0 flex-1 basis-56" label="End (optional)">
-              <UInput v-model="row.end" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
-            </UFormField>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-          <UCheckbox
-            label="All day"
-            :model-value="row.allDay"
-            @update:model-value="value => setAllDay(row, value === true)"
-          />
-          <UButton
-            v-if="canRemove"
-            :aria-label="`Remove ${label} ${index + 1}`"
-            color="neutral"
-            icon="i-lucide-trash-2"
-            size="sm"
-            variant="ghost"
-            @click="rows.splice(index, 1)"
-          />
-          </div>
-        </fieldset>
-
+      <legend class="sr-only">{{ rows.length > 1 ? `${label} ${index + 1}` : label }}</legend>
+      <!-- A full date and time needs about 14rem, so the boxes wrap before
+           they would cut it off. -->
+      <div class="flex flex-wrap gap-2">
+        <UFormField class="min-w-0 flex-1 basis-56" label="Start">
+          <UInput v-model="row.start" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
+        </UFormField>
+        <UFormField class="min-w-0 flex-1 basis-56" label="End (optional)">
+          <UInput v-model="row.end" class="w-full" :type="row.allDay ? 'date' : 'datetime-local'" />
+        </UFormField>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <UCheckbox
+          label="All day"
+          :model-value="row.allDay"
+          @update:model-value="value => setAllDay(row, value === true)"
+        />
         <UButton
-          v-if="canAdd"
+          v-if="canRemove"
+          :aria-label="`Remove ${label} ${index + 1}`"
           color="neutral"
-          icon="i-lucide-plus"
-          :label="`Add ${label}`"
+          icon="i-lucide-trash-2"
           size="sm"
           variant="ghost"
-          @click="addRow"
-        />
-      </template>
-
-      <p v-if="error" class="admin-ui-status-error text-sm" role="alert">{{ error }}</p>
-
-      <div class="flex flex-wrap justify-end gap-2">
-        <UButton color="neutral" icon="i-lucide-x" label="Cancel" size="sm" variant="soft" @click="emit('cancel')" />
-        <UButton
-          color="neutral"
-          :disabled="!contract"
-          icon="i-lucide-save"
-          label="Save"
-          :loading="saving"
-          size="sm"
-          variant="solid"
-          @click="save"
+          @click="rows.splice(index, 1)"
         />
       </div>
-    </div>
-  </UTheme>
+    </fieldset>
+
+    <UButton
+      v-if="canAdd"
+      color="neutral"
+      icon="i-lucide-plus"
+      :label="`Add ${label}`"
+      size="sm"
+      variant="ghost"
+      @click="addRow"
+    />
+  </EditFieldPanel>
 </template>

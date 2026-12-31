@@ -13,6 +13,8 @@ const props = defineProps<{
   // edited in the full form.
   labelEdit?: unknown
   link?: DrupalLink
+  // Sent for editors: change the slide's link in place, from its own tab.
+  linkEdit?: unknown
 }>()
 
 const slots = useSlots()
@@ -39,9 +41,9 @@ const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMedia
 </script>
 
 <template>
+  <EditableLink v-if="hasContent" :edit-target="linkEdit">
   <component
     :is="linkData.url ? ULink : 'div'"
-    v-if="hasContent"
     v-bind="linkData.url ? {
       class: [itemClass, 'text-default no-underline'],
       rel: linkData.external ? 'noopener noreferrer' : undefined,
@@ -52,5 +54,6 @@ const mediaEditTarget = computed(() => normalizeMediaEditTarget(props.mediaMedia
     <component :is="node" v-for="(node, index) in media" :key="node.key ?? index" />
     <span v-if="label" class="whitespace-nowrap">{{ label }}</span>
   </component>
+  </EditableLink>
   <EditLink v-if="mediaEditTarget" :id="id" :link="editLink" :media-edit="mediaEditTarget" :parent-uuid="parentUuid" />
 </template>
