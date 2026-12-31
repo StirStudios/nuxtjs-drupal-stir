@@ -13,6 +13,13 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** a carousel whose slides all fit on screen no longer vanishes.
+  Embla's autoplay skips its setup when there is one scroll stop and threw
+  when played; the carousel now plays only with more than one stop, checked
+  again whenever Embla re-fits. The bug dates from September 2026, so it is
+  also on `main`.
+- **Fixed:** a carousel slide with both a label and an image shows both; the
+  image takes a fixed 4rem beside the label instead of collapsing to nothing.
 - **Edit one-off dates in place.** New global `EditableDate` wraps a date line;
   given the `<field>Edit` target Stir Tools sends beside a `stir_smart_date`
   field (`editorMode: 'date'`), editors change start, end and all-day for each

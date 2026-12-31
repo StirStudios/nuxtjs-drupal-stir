@@ -25,10 +25,13 @@ const media = computed(() =>
 const hasContent = computed(() => Boolean(props.label?.trim() || media.value.length))
 // An image frame is a size container, so it has no width of its own and
 // collapses in a flex row. Without a label it fills the slide; in a marquee,
-// whose slides are as wide as their content, it falls back to 11rem.
+// whose slides are as wide as their content, it falls back to 11rem. Beside a
+// label it takes a fixed 4rem, so both show.
 const itemClass = computed(() => [
   'flex items-center gap-3',
-  !props.label?.trim() && '[&>.media]:w-full [&>.media]:[contain-intrinsic-inline-size:11rem]',
+  props.label?.trim()
+    ? '[&>.media]:w-16 [&>.media]:shrink-0'
+    : '[&>.media]:w-full [&>.media]:[contain-intrinsic-inline-size:11rem]',
 ])
 const ULink = resolveComponent('ULink')
 // The slide's image is changed from its own tab, beside the link, never inside it.

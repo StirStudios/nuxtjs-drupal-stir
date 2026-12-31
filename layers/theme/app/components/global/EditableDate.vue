@@ -46,10 +46,10 @@ async function close(saved: boolean): Promise<void> {
   <div v-if="editable || fullFormLink" class="contents" :data-date-edit="hostId">
     <EditLink
       ref="shell"
+      :click-to-edit="editable && !editing"
       controls-placement="isolated"
       :link="fullFormLink"
       :quick-edit-label="`Edit ${label}`"
-      :click-to-edit="editable && !editing"
       :show-quick-edit="editable && !editing"
       @quick-edit="editing = true"
     >

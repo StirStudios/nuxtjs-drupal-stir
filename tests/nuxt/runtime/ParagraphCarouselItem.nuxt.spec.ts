@@ -13,7 +13,7 @@ describe('ParagraphCarouselItem (Nuxt runtime)', () => {
     ['unlinked', {}, 'div', true],
     ['linked and labelled', { link, label: 'Partner' }, 'a', false],
     ['unlinked and labelled', { label: 'Partner' }, 'div', false],
-  ])('gives an image a width only without a label (%s)', async (_name, props, tag, sized) => {
+  ])('fills the slide with an image without a label, and gives it a fixed width beside one (%s)', async (_name, props, tag, sized) => {
     const wrapper = await mountSuspended(CarouselItem, {
       props,
       slots: { media: () => h('div', { class: 'media' }) },
@@ -23,6 +23,8 @@ describe('ParagraphCarouselItem (Nuxt runtime)', () => {
     expect(item.tagName.toLowerCase()).toBe(tag)
     expect(item.classList.contains('flex')).toBe(true)
     expect(item.classList.contains(frame)).toBe(sized)
+    // Beside a label the image keeps a width of its own, so both show.
+    expect(item.classList.contains('[&>.media]:w-16')).toBe(!sized)
     wrapper.unmount()
   })
 })

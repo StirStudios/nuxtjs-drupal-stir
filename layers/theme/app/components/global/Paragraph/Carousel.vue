@@ -95,6 +95,9 @@ type CarouselController = {
       autoplay?: MotionController
       autoScroll?: MotionController
     }
+    scrollSnapList: () => number[]
+    on: (event: 'reInit', callback: () => void) => void
+    off: (event: 'reInit', callback: () => void) => void
   }
 }
 
@@ -242,10 +245,15 @@ const motionName = computed(() =>
 )
 
 function syncAutoplay() {
-  const plugins = carousel.value?.emblaApi?.plugins()
+  const emblaApi = carousel.value?.emblaApi
+  const plugins = emblaApi?.plugins()
   const activePlugin = props.carouselAutoscroll ? plugins?.autoScroll : plugins?.autoplay
+  // When every slide fits on screen there is one stop: Embla's autoplay then
+  // skips its setup and throws if played, which removed the carousel. The
+  // count changes with the screen width, so it is read each time.
+  const canMove = (emblaApi?.scrollSnapList().length ?? 0) > 1
 
-  if (!mounted.value || slides.value.length <= 1 || motionPaused.value) {
+  if (!mounted.value || !canMove || motionPaused.value) {
     activePlugin?.stop()
   } else {
     activePlugin?.play()
@@ -262,6 +270,13 @@ const { isSupported: intersectionObserverSupported } = useIntersectionObserver(
 )
 
 watch([carousel, motionPaused, interval, () => props.carouselAutoscroll], syncAutoplay, { flush: 'post' })
+
+// A resize can add or remove scroll stops, so check again after Embla re-fits.
+watch(() => carousel.value?.emblaApi, (emblaApi, _, onCleanup) => {
+  if (!emblaApi) return
+  emblaApi.on('reInit', syncAutoplay)
+  onCleanup(() => emblaApi.off('reInit', syncAutoplay))
+})
 
 function restoreFadeViewportPosition() {
   if (!props.carouselFade) return
