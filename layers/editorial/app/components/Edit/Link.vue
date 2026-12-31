@@ -169,7 +169,7 @@ const actions = computed<EditAction[]>(() => {
       variant: 'soft',
       // Where a click on the content opens the editor, the button is only for
       // keyboard and screen-reader users: hidden until it has focus.
-      buttonClass: props.clickToEdit ? `${actionButtonClass} sr-only focus-visible:not-sr-only` : actionButtonClass,
+      buttonClass: props.clickToEdit ? `${actionButtonClass} sr-only focus-visible:not-sr-only focus-visible:p-2` : actionButtonClass,
       disabled: props.quickEditDisabled === true,
     })
   }
