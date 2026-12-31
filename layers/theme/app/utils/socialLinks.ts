@@ -9,6 +9,7 @@ export const SOCIAL_PLATFORMS = {
   linkedin: 'LinkedIn',
   pinterest: 'Pinterest',
   tiktok: 'TikTok',
+  vimeo: 'Vimeo',
   x: 'X',
   youtube: 'YouTube',
 } as const
@@ -25,6 +26,8 @@ const HOSTS: Record<string, SocialPlatform> = {
   'pinterest.com': 'pinterest',
   'tiktok.com': 'tiktok',
   'twitter.com': 'x',
+  'player.vimeo.com': 'vimeo',
+  'vimeo.com': 'vimeo',
   'x.com': 'x',
   'youtu.be': 'youtube',
   'youtube.com': 'youtube',
@@ -63,7 +66,7 @@ function hasImage(node: Node): boolean {
  * readers. Links around an image are left alone.
  */
 export function markSocialLinks(html: string): string {
-  if (!/href=["']https?:\/\/(?:www\.|m\.)?(?:facebook|fb|imdb|instagram|linkedin|pinterest|tiktok|twitter|x|youtu|youtube)\./i.test(html)) {
+  if (!/href=["']https?:\/\/(?:www\.|m\.)?(?:facebook|fb|imdb|instagram|linkedin|pinterest|tiktok|twitter|x|youtu|youtube|vimeo|player\.vimeo)\./i.test(html)) {
     return html
   }
 

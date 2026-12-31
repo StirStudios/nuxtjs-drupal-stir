@@ -7,6 +7,8 @@ describe('social links in rich text', () => {
     expect(socialPlatform('https://youtu.be/abc')).toBe('youtube')
     expect(socialPlatform('https://m.youtube.com/watch?v=abc')).toBe('youtube')
     expect(socialPlatform('https://twitter.com/someone')).toBe('x')
+    expect(socialPlatform('https://vimeo.com/123')).toBe('vimeo')
+    expect(socialPlatform('https://player.vimeo.com/video/123')).toBe('vimeo')
     expect(socialPlatform('https://instagram.com.example.com/x')).toBeNull()
     expect(socialPlatform('https://notinstagram.com/x')).toBeNull()
     expect(socialPlatform('https://example.com')).toBeNull()

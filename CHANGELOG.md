@@ -14,8 +14,8 @@ untouched do not need one.
 ## Unreleased
 
 - **Social links in rich text show their platform's icon.** Links to
-  Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, X (and Twitter) and
-  YouTube (including youtu.be) get `stir-social-link stir-social-link-<name>`
+  Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, Vimeo, X (and Twitter)
+  and YouTube (including youtu.be) get `stir-social-link stir-social-link-<name>`
   and an icon drawn in the link's colour; exact hosts only. A bare "@handle"
   also gets a visually hidden platform name. Links around an image are left
   alone. **New:** `socialPlatform()`, `markSocialLinks()` and
