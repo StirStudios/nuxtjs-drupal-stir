@@ -193,10 +193,12 @@ const actions = computed<EditAction[]>(() => {
   }
 
   if (props.mediaEdit) {
+    const single = props.mediaEdit.cardinality === 1
+
     result.push({
       key: 'media',
-      tooltip: 'Change images',
-      ariaLabel: 'Change the images in this block',
+      tooltip: single ? 'Change image' : 'Change images',
+      ariaLabel: single ? 'Change this image' : 'Change the images in this block',
       icon: 'i-lucide-images',
       variant: 'soft',
       buttonClass: actionButtonClass,
