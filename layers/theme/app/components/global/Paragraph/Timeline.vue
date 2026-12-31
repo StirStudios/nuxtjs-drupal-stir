@@ -99,6 +99,9 @@ const timelineColor = computed(() => resolveUiColor(props.color))
             // surface. text-muted clears 4.5:1 at the same size, as the sibling
             // description already does.
             date: 'text-muted',
+            // Lets the item column shrink beside the dot, so an open editor
+            // fits a phone screen.
+            wrapper: 'min-w-0',
           }"
         >
           <template #rich-date="{ item }: { item: UITimelineItem }">
