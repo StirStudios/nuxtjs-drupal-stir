@@ -901,13 +901,13 @@
     "serverRoutes": 39,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 294,
+    "tests": 295,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
       "nuxt": 133,
       "scripts": 11,
-      "server": 42,
+      "server": 43,
       "unit": 12,
       "utils": 78
     }
@@ -1094,6 +1094,7 @@
     "tests/server/listingApi.spec.ts",
     "tests/server/llmsTxt.spec.ts",
     "tests/server/outboundRetry.spec.ts",
+    "tests/server/paragraphItemOrderApi.spec.ts",
     "tests/server/paragraphPresentationApi.spec.ts",
     "tests/server/paragraphTextApi.spec.ts",
     "tests/server/paragraphViewApi.spec.ts",

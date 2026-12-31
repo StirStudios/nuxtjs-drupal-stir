@@ -52,7 +52,11 @@ const position = computed(() => {
   if (!rect) return lastPosition
 
   const above = rect.top - size.value.height - GAP
-  const top = above >= EDGE ? above : rect.top + GAP
+  // A block taller than the screen keeps its tab at the top of the screen
+  // while any of it shows, never past its own bottom edge.
+  const top = above >= EDGE
+    ? above
+    : Math.min(Math.max(rect.top + GAP, EDGE), rect.bottom - size.value.height - GAP)
   const left = Math.min(
     Math.max(rect.right - size.value.width, EDGE),
     window.innerWidth - size.value.width - EDGE,

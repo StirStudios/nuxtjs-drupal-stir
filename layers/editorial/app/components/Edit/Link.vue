@@ -7,7 +7,7 @@ import {
   presentationEditTargetsKey,
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
-import { drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
+import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
 
 defineOptions({
   inheritAttrs: false,
@@ -194,15 +194,7 @@ const actions = computed<EditAction[]>(() => {
   const orderParagraphId = itemOrderParagraphId?.value ?? null
 
   if (orderParagraphId !== null && result.length) {
-    result.push({
-      key: 'order',
-      tooltip: 'Reorder items',
-      ariaLabel: 'Reorder the items in this list',
-      icon: 'i-lucide-arrow-down-up',
-      variant: 'soft',
-      buttonClass: actionButtonClass,
-      paragraphId: orderParagraphId,
-    })
+    result.push(createItemOrderAction(orderParagraphId))
   }
 
   return result

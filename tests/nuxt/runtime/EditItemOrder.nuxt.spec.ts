@@ -103,3 +103,31 @@ describe('View item order', () => {
     expect(posted).toEqual([{ ids: [2, 1], revisionId: 30, newItems: 'last' }])
   })
 })
+
+describe('Sortable item focus', () => {
+  it('keeps focus on a move button after the row moves, switching at the end', async () => {
+    const { default: EditSortableItem } = await import('../../../layers/editorial/app/components/Edit/SortableItem.vue')
+    const List = defineComponent({
+      components: { EditSortableItem },
+      data: () => ({ items: ['Ada', 'Grace'] }),
+      methods: {
+        move(index: number, direction: -1 | 1) {
+          const items = [...this.items]
+
+          items.splice(index + direction, 0, items.splice(index, 1)[0]!)
+          this.items = items
+        },
+      },
+      template: `<ol><EditSortableItem v-for="(item, index) in items" :key="item" :first="index === 0"
+        :label="item" :last="index === items.length - 1" @move="d => move(index, d)" /></ol>`,
+    })
+    const wrapper = await mountSuspended(List, { attachTo: document.body })
+
+    await wrapper.get('[aria-label="Move Grace up"]').trigger('click')
+    await new Promise(resolve => setTimeout(resolve))
+
+    expect(wrapper.findAll('li').map(li => li.find('button').attributes('aria-label'))).toEqual(['Move Grace up', 'Move Ada up'])
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Move Grace down')
+    wrapper.unmount()
+  })
+})

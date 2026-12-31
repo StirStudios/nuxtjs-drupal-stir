@@ -10,7 +10,7 @@ import {
   shouldPersistDrupalViewScroll,
   useDrupalViewScrollRestore,
 } from '#stir/composables/useDrupalViewScrollRestore'
-import { drupalViewItemOrderKey, drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
+import { createItemOrderAction, drupalViewItemOrderKey, drupalViewQueryNamespaceKey, drupalViewRowRevealKey } from '#stir/utils/drupalViewContext'
 import {
   imageSlotKey,
   wrapGridSlot,
@@ -43,15 +43,20 @@ const inheritedQueryNamespace = inject(drupalViewQueryNamespaceKey, undefined)
 const parentImageSlot = inject(imageSlotKey, undefined)
 const themeContainer = useAppConfig().stirTheme.media.image.container
 
-// Drupal marks a View it lets the current user reorder; each card's edit tab
-// then offers to.
-provide(drupalViewItemOrderKey, computed(() => {
+// Drupal marks a View it lets the current user reorder. The View gets its own
+// edit tab for it, and the tab of each card inside it offers it too.
+const itemOrderParagraphId = computed(() => {
   const paragraphId = Number(props.paragraphId)
 
   return props.itemOrder === true && Number.isInteger(paragraphId) && paragraphId > 0
     ? paragraphId
     : null
-}))
+})
+const itemOrderActions = computed(() => itemOrderParagraphId.value === null
+  ? []
+  : [createItemOrderAction(itemOrderParagraphId.value)])
+
+provide(drupalViewItemOrderKey, itemOrderParagraphId)
 
 provide(imageSlotKey, computed(() => wrapGridSlot(parentImageSlot?.value, themeContainer, {
   container: props.container,
@@ -354,5 +359,6 @@ if (import.meta.dev) {
       :total-pages="effectivePager.totalPages"
       @update:current="onPageChange"
     />
+    <LazyEditControls v-if="itemOrderActions.length" :actions="itemOrderActions" />
   </section>
 </template>

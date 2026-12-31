@@ -28,7 +28,7 @@ const newItemOptions = [
 const modalUi = {
   content: `${adminUiTheme.modal.content} w-[calc(100vw-2rem)] max-w-lg`,
   body: 'space-y-4',
-  footer: 'justify-between',
+  footer: 'flex-wrap justify-between gap-2',
 }
 
 const endpoint = computed(() => `/api/paragraph/${props.action.paragraphId}/item-order`)
@@ -202,7 +202,7 @@ defineExpose({ dirty, handleOpen, items, load, move, save })
             @click="save([])"
           />
           <span v-else />
-          <div class="flex items-center gap-2">
+          <div class="ms-auto flex items-center gap-2">
             <UButton color="neutral" label="Cancel" variant="outline" @click="handleOpen(false)" />
             <UButton
               v-if="contract?.orderable"

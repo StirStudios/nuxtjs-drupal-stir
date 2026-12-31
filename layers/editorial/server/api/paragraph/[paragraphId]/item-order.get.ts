@@ -20,6 +20,6 @@ export default defineEventHandler(async (event) => {
     )
   }
   catch (error) {
-    throw createUpstreamParagraphItemOrderError(error)
+    throw createUpstreamParagraphItemOrderError(error, 'Unable to load the items.')
   }
 })

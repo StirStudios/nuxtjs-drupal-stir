@@ -1,5 +1,6 @@
 import type { DrupalViewQueryNamespaceIdentity } from './drupalViewQueryNamespace'
 import type { ComputedRef, InjectionKey } from 'vue'
+import type { EditAction } from '../types/EditControls'
 
 export const drupalViewQueryNamespaceKey: InjectionKey<ComputedRef<string | undefined>> =
   Symbol('stirDrupalViewQueryNamespace')
@@ -22,3 +23,14 @@ export const drupalViewRowRevealKey: InjectionKey<DrupalViewRowReveal> =
  * tab of each card inside it can offer to.
  */
 export const drupalViewItemOrderKey: InjectionKey<ComputedRef<number | null>> = Symbol('stirDrupalViewItemOrder')
+
+/** The edit action that opens a View's item order. */
+export const createItemOrderAction = (paragraphId: number): EditAction => ({
+  key: 'order',
+  tooltip: 'Reorder items',
+  ariaLabel: 'Reorder the items in this list',
+  icon: 'i-lucide-arrow-down-up',
+  variant: 'soft',
+  buttonClass: 'admin-ui-btn-base admin-ui-btn-neutral admin-ui-btn-soft',
+  paragraphId,
+})
