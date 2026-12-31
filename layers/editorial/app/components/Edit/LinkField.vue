@@ -63,7 +63,12 @@ const search = useDebounceFn(async (q: string) => {
   try {
     const answer = await $fetch<LinkSearchResponse>('/api/link-search', { query: { q } })
 
-    results.value = answer.items.map(item => ({ uri: item.uri, label: item.label }))
+    // An exact title match comes first; Drupal's order is kept otherwise.
+    const exact = (label: string) => label.trim().toLowerCase() === q.trim().toLowerCase() ? 0 : 1
+
+    results.value = answer.items
+      .map(item => ({ uri: item.uri, label: item.label }))
+      .sort((a, b) => exact(a.label) - exact(b.label))
   }
   catch {
     results.value = []
@@ -75,11 +80,16 @@ const search = useDebounceFn(async (q: string) => {
 
 watch(searchTerm, search)
 
+// While searching only the matches show; otherwise the current address.
 function itemsFor(row: Row): Address[] {
-  return row.address && !results.value.some(item => item.uri === row.address?.uri)
-    ? [row.address, ...results.value]
-    : results.value
+  if (searchTerm.value.trim()) return results.value
+
+  return row.address ? [row.address] : []
 }
+
+const menuOpen = ref(false)
+// Saving with no address removes the block's link, and with it the button.
+const clearsLink = computed(() => !props.textOnly && rows.value.every(row => !row.address?.uri))
 
 // A typed address goes to Drupal as it is; Drupal stores /about as internal
 // and words its refusal of anything it cannot use.
@@ -122,6 +132,7 @@ async function save(): Promise<void> {
     await afterSave(() => emit('saved'))
   }
   catch (cause) {
+    menuOpen.value = false
     error.value = editErrorMessage(cause, 'Unable to save the link.')
   }
   finally {
@@ -162,6 +173,7 @@ defineExpose({ rows, save, load, useTyped })
       <UFormField v-if="!textOnly" :help="addressHelp" label="Link">
         <UInputMenu
           v-model="row.address"
+          v-model:open="menuOpen"
           v-model:search-term="searchTerm"
           by="uri"
           class="w-full"
@@ -187,6 +199,10 @@ defineExpose({ rows, save, load, useTyped })
         />
       </div>
     </fieldset>
+
+    <p v-if="clearsLink" class="text-muted text-sm">
+      Saved with no link, it disappears from the page; add one back in the full form.
+    </p>
 
     <UButton
       v-if="canAdd"
