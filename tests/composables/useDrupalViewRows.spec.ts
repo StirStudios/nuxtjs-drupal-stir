@@ -32,10 +32,10 @@ describe('Drupal view row helpers', () => {
     })
   })
 
-  it('normalizes non-custom-element dynamic rows by index', () => {
-    expect(normalizeDynamicDrupalViewRows(['raw'])).toEqual([
+  it('keys a row without an id by its place in the response', () => {
+    expect(normalizeDynamicDrupalViewRows(['raw'], 3)).toEqual([
       {
-        key: '0',
+        key: '3-0',
         node: 'raw',
       },
     ])
@@ -106,5 +106,20 @@ describe('Drupal view row helpers', () => {
     expect(rows.hasRows()).toBe(false)
     dynamicRows.value = null
     expect(rows.getRenderedRows().map(row => row.key)).toEqual(['third', 'first'])
+  })
+
+  it('remounts cards Drupal sends without an id on every page, and keeps those with one', () => {
+    const card = (title: string) => ({ element: 'node-article', props: { path: { alias: `/${title}` }, title } })
+    const kept = { element: 'node-article', props: { uuid: 'u-1', title: 'Kept' } }
+    const dynamicRows = ref<unknown[] | null>([card('a'), card('b'), kept])
+    const rows = useDrupalViewRenderedRows({ dynamicRows, resolveSlotRows: () => [] })
+    const first = rows.getRenderedRows().map(row => row.key)
+
+    expect(new Set(first).size).toBe(3)
+    dynamicRows.value = [card('c'), card('d'), kept]
+    const next = rows.getRenderedRows().map(row => row.key)
+
+    expect(next.slice(0, 2).some(key => first.includes(key))).toBe(false)
+    expect(next[2]).toBe('u-1')
   })
 })

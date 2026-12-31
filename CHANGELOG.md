@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** paging a View whose rows Drupal sends without a `uuid` or `id`
+  (node teasers) showed the first page's cards again. Such rows are now
+  replaced on each page; rows with a `uuid` or `id` stay mounted.
+  `normalizeDynamicDrupalViewRows()` takes an optional response number, and
+  a row without an id is keyed `<response>-<index>` instead of `<index>`.
 - **Changed:** in the browser, a navigation that changes only a Drupal page's
   query or hash (a View's pager, filter or sort) keeps the page's layout and
   no longer fetches the whole page from Drupal in route middleware. That
