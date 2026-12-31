@@ -3,7 +3,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { defineComponent, h, nextTick } from 'vue'
 import { UApp } from '#components'
 import EditPanel from '../../../layers/editorial/app/components/Edit/Panel.vue'
-import { useEditPanel } from '../../../layers/editorial/app/composables/useEditPanel'
+import { editPanelFrameUrl, useEditPanel } from '../../../layers/editorial/app/composables/useEditPanel'
 
 import ready from '../../../contracts/stir-tools/v1/fixtures/embedded-form-ready.json'
 import saved from '../../../contracts/stir-tools/v1/fixtures/embedded-form-saved.json'
@@ -128,5 +128,13 @@ describe('the edit panel', () => {
     finally {
       vi.useRealTimers()
     }
+  })
+
+  it('drops trusted_destination, so a save reaches Drupal\'s saved page', () => {
+    const url = new URL(editPanelFrameUrl('https://cms.example.com/block/3?destination=/about&trusted_destination=https%3A%2F%2Fwww.example.com%2Fabout'))
+
+    expect(url.searchParams.has('trusted_destination')).toBe(false)
+    expect(url.searchParams.get('destination')).toBe('/about')
+    expect(url.searchParams.get('stir_embed')).toBe('1')
   })
 })

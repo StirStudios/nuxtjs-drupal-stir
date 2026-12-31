@@ -100,9 +100,10 @@ const navigateAdminLink = (event: Event, destination: string) => {
 
   originalEvent.preventDefault()
 
-  if (import.meta.client) {
-    window.location.assign(destination)
-  }
+  if (!import.meta.client) return
+  // The page's Edit task opens in the side panel, like the page's edit tabs.
+  if (/\/edit$/.test(new URL(destination, requestUrl.origin).pathname) && editPanel.open(destination)) return
+  window.location.assign(destination)
 }
 
 const getAdminLinkSelectHandler = (destination: string) => {
@@ -359,7 +360,8 @@ const links = computed(() => {
   return [...baseLinks, ...tasks, [accountItem]]
 })
 
-const { enabled: editPanelEnabled } = useEditPanel()
+const editPanel = useEditPanel()
+const editPanelEnabled = editPanel.enabled
 </script>
 
 <template>
