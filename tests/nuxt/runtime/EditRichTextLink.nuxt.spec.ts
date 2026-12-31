@@ -22,7 +22,7 @@ describe('Edit/RichTextLink', () => {
     expect(fresh.emitted('apply')).toEqual([['/about']])
   })
 
-  it('closes an open list on Escape first, then the panel, and keeps Escape from the text editor', async () => {
+  it('leaves Escape to an open list, then closes the panel without passing Escape on', async () => {
     const wrapper = await mountSuspended(EditRichTextLink, { props: { href: '' } })
     const input = wrapper.get('input')
     let reachedEditor = 0
@@ -31,10 +31,22 @@ describe('Edit/RichTextLink', () => {
     input.element.setAttribute('aria-expanded', 'true')
     await input.trigger('keydown', { key: 'Escape' })
     expect(wrapper.emitted('close')).toBeUndefined()
+    // The open list's own Escape handling still gets the key.
+    expect(reachedEditor).toBe(1)
 
     input.element.setAttribute('aria-expanded', 'false')
     await input.trigger('keydown', { key: 'Escape' })
     expect(wrapper.emitted('close')).toHaveLength(1)
-    expect(reachedEditor).toBe(0)
+    expect(reachedEditor).toBe(1)
+  })
+
+  it('clears the refusal once the address changes', async () => {
+    const wrapper = await mountSuspended(EditRichTextLink, { props: { href: 'javascript:x' } })
+
+    await button(wrapper, 'Apply').trigger('click')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    ;(wrapper.vm as unknown as { address: { uri: string, label: string } }).address = { uri: '/about', label: 'About' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   })
 })

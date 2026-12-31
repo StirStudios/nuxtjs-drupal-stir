@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEventListener, useWindowScroll } from '@vueuse/core'
-import { useParagraphTextEditor } from '../../composables/useParagraphTextEditor'
+import { paragraphTextStarterKit, useParagraphTextEditor } from '../../composables/useParagraphTextEditor'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editorNestedDragHandleOptions } from '../../utils/editorDragHandle'
 import { normalizeEditorHtmlForSave } from '../../utils/normalizeEditorHtmlForSave'
@@ -250,13 +250,7 @@ onMounted(async () => {
         :handlers="customHandlers"
         :inject-css="false"
         placeholder="Type / for commands..."
-        :starter-kit="{
-          trailingNode: false,
-          heading: false,
-          bulletList: false,
-          orderedList: false,
-          listItem: false,
-        }"
+        :starter-kit="paragraphTextStarterKit"
         :ui="editorUi"
       >
         <div :class="toolbarClass">

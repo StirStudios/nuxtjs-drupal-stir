@@ -957,14 +957,14 @@
     "serverRoutes": 45,
     "productionDependencies": 37,
     "developmentDependencies": 24,
-    "tests": 310,
+    "tests": 311,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
       "nuxt": 143,
       "scripts": 11,
       "server": 43,
-      "unit": 16,
+      "unit": 17,
       "utils": 79
     }
   },
@@ -1197,6 +1197,7 @@
     "tests/unit/paragraphComponentStarter.spec.ts",
     "tests/unit/paragraphLayoutArrangement.spec.ts",
     "tests/unit/paragraphLayoutTransition.spec.ts",
+    "tests/unit/paragraphTextLinks.spec.ts",
     "tests/unit/protectedPaths.spec.ts",
     "tests/unit/richTextLink.spec.ts",
     "tests/unit/stirCtaEditor.spec.ts",

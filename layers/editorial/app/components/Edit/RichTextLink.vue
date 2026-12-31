@@ -19,6 +19,8 @@ const address = ref<LinkAddress | undefined>(props.href ? { uri: props.href, lab
 const error = ref('')
 const panel = useTemplateRef<HTMLElement>('panel')
 
+watch(address, () => { error.value = '' })
+
 function apply(): void {
   const href = address.value ? richTextHref(address.value) : ''
 
@@ -32,14 +34,16 @@ function apply(): void {
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return
-  // The text editor listens for Escape too; this panel answers it first.
+  // An open list closes itself first. The text editor leaves Escape inside
+  // this panel alone; a surrounding drawer must not see it either.
+  if ((event.target as HTMLElement | null)?.getAttribute('aria-expanded') === 'true') return
   event.stopPropagation()
   event.preventDefault()
-  if ((event.target as HTMLElement | null)?.getAttribute('aria-expanded') === 'true') return
   emit('close')
 }
 
 onMounted(() => panel.value?.querySelector<HTMLElement>('input')?.focus())
+defineExpose({ address })
 </script>
 
 <template>

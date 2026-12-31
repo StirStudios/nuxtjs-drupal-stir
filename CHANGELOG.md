@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Fixed:** saving rich text no longer rewrites its links. TipTap's Link
+  added `target="_blank"` and `rel="noopener noreferrer nofollow"` to every
+  link, untouched ones included; links now keep exactly what was stored, and
+  new ones get neither. Also on `main`.
 - **Added:** `StirCard`, one listing card for every site: square, wide
   (16:9) or compact (a calendar cell with a hover popover), one real link
   over the card with `linkAttrs` and a preventable `click`, ready-made

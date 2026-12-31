@@ -9,6 +9,20 @@ import type {} from '@tiptap/extension-link'
 import { DrupalMedia } from '../extensions/DrupalMedia'
 import { StirCta } from '../extensions/StirCta'
 
+/**
+ * The editor's StarterKit options. Links keep exactly the attributes they
+ * were stored with: TipTap's Link otherwise adds target="_blank" and a rel to
+ * every link, untouched ones included, and they would be saved.
+ */
+export const paragraphTextStarterKit = {
+  trailingNode: false,
+  heading: false,
+  bulletList: false,
+  orderedList: false,
+  listItem: false,
+  link: { openOnClick: false, HTMLAttributes: { target: null, rel: null, class: null } },
+} as const
+
 export function useParagraphTextEditor(sourceText: Ref<string>) {
   const adminTooltipUi = {
     content: 'admin-ui-scope admin-ui-tooltip-content',
