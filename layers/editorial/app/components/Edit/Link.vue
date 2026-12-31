@@ -8,6 +8,7 @@ import {
   withEditorDestination,
 } from '#stir/utils/layoutEditLinks'
 import { createItemOrderAction, drupalViewItemOrderKey } from '#stir/utils/drupalViewContext'
+import { mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 
 defineOptions({
   inheritAttrs: false,
@@ -193,7 +194,7 @@ const actions = computed<EditAction[]>(() => {
   }
 
   if (props.mediaEdit) {
-    const single = props.mediaEdit.cardinality === 1
+    const single = mediaFieldLimit(props.mediaEdit) === 1
 
     result.push({
       key: 'media',

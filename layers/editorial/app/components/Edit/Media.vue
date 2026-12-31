@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EditAction, MediaEditTarget, MediaFieldResponse, MediaLibraryItem } from '#stir/types'
-import { entityMediaApiPath, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
+import { entityMediaApiPath, mediaFieldDescription, mediaFieldLimit } from '#stir/utils/mediaEditTarget'
 import { pageRefreshKey } from '#stir/utils/pageRefresh'
 import type { PageRefresh } from '#stir/utils/pageRefresh'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
@@ -129,7 +129,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
   <UTheme :props="adminUiProps" :ui="adminUiTheme">
     <ClientOnly>
       <UModal
-        :description="single ? 'Upload an image or choose one from the library.' : 'Upload images or choose them from the library.'"
+        :description="mediaFieldDescription(limit)"
         :open="open"
         :title="single ? 'Change image' : 'Change images'"
         :ui="modalUi"
@@ -143,6 +143,13 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, pick, remove, 
           <section v-else aria-labelledby="media-edit-chosen" class="max-h-[25dvh] shrink-0 space-y-2 overflow-y-auto p-1">
             <h3 id="media-edit-chosen" class="text-xs font-semibold uppercase tracking-wide text-muted">On the page</h3>
             <p v-if="!items.length" class="text-muted text-sm">No images yet.</p>
+            <UAlert
+              v-else-if="items.length > limit"
+              color="warning"
+              :description="`Only the first ${limit === 1 ? 'image shows' : `${limit} show`} on the page. Remove the others, or choose an image to replace them.`"
+              icon="i-lucide-eye-off"
+              variant="subtle"
+            />
             <ol class="space-y-2">
               <li v-for="item in items" :key="item.mid" class="flex items-center gap-3">
                 <img v-if="item.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" :src="item.thumb">

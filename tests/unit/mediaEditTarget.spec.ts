@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   entityMediaApiPath,
   mediaAcceptList,
+  mediaFieldDescription,
   mediaFieldLimit,
   mediaFileProblem,
   normalizeMediaEditTarget,
@@ -20,6 +21,17 @@ describe('media edit targets', () => {
     expect(entityMediaApiPath(normalized!)).toBe('/api/entity-media/paragraph/12/field_media')
     expect(mediaFieldLimit(normalized!)).toBe(Number.POSITIVE_INFINITY)
     expect(mediaFieldLimit({ ...normalized!, cardinality: 1 })).toBe(1)
+  })
+
+  it('takes no more than the page shows when Drupal sends a display limit', () => {
+    const banner = normalizeMediaEditTarget({ ...target, limit: 1 })
+
+    expect(banner?.limit).toBe(1)
+    expect(mediaFieldLimit(banner!)).toBe(1)
+    expect(mediaFieldLimit(normalizeMediaEditTarget({ ...target, cardinality: 2, limit: 5 })!)).toBe(2)
+    expect(normalizeMediaEditTarget({ ...target, limit: 0 })).not.toHaveProperty('limit')
+    expect(mediaFieldDescription(1)).toMatch('Shows one image')
+    expect(mediaFieldDescription(3)).toMatch('up to 3 images')
   })
 
   it('refuses malformed targets, so no control shows', () => {

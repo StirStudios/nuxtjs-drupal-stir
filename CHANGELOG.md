@@ -50,6 +50,9 @@ untouched do not need one.
   **New:** `EditMedia`, `EditMediaLibrary`, `#stir/utils/mediaEditTarget`,
   `MediaEdit*` types, an `'media'` edit action key, and `timeoutMs` and a
   `ReadableStream` body in `stirDrupalApiRequest()` options.
+- **The images window takes only as many images as the page shows.** An
+  optional `limit` in the media edit target (from Drupal's display settings)
+  caps it below the field's cardinality, and the window says how many it takes.
 
 - **Social links in rich text show their platform's icon.** Links to
   Facebook, IMDb, Instagram, LinkedIn, Pinterest, TikTok, Vimeo, X (and Twitter)

@@ -48,7 +48,16 @@ export function normalizeMediaEditTarget(value: unknown): MediaEditTarget | null
     return null
   }
 
-  return { entityType, entityId, fieldName, cardinality, bundles }
+  const limit = Number(target.limit)
+
+  return {
+    entityType,
+    entityId,
+    fieldName,
+    cardinality,
+    bundles,
+    ...(Number.isInteger(limit) && limit > 0 ? { limit } : {}),
+  }
 }
 
 export function entityMediaApiPath(target: MediaEditTarget): string {
@@ -85,7 +94,17 @@ export function formatMediaBytes(bytes: number): string {
     : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-/** The most items the field takes; Infinity when unlimited. */
+/** The most items the page shows and the field takes; Infinity when unlimited. */
 export function mediaFieldLimit(target: MediaEditTarget): number {
-  return target.cardinality === -1 ? Number.POSITIVE_INFINITY : target.cardinality
+  const stored = target.cardinality === -1 ? Number.POSITIVE_INFINITY : target.cardinality
+
+  return Math.min(stored, target.limit ?? Number.POSITIVE_INFINITY)
+}
+
+/** The window's description, saying how many images it takes. */
+export function mediaFieldDescription(limit: number): string {
+  if (limit === 1) return 'Shows one image. Upload one or choose it from the library.'
+  if (Number.isFinite(limit)) return `Shows up to ${limit} images. Upload them or choose them from the library.`
+
+  return 'Upload images or choose them from the library.'
 }

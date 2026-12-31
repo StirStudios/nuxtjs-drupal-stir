@@ -18,6 +18,11 @@ export interface MediaEditTarget {
   fieldName: string
   /** Drupal storage cardinality; -1 is unlimited. */
   cardinality: number
+  /**
+   * How many the page shows (the formatter's limit), when fewer than the field
+   * stores: a banner on an unlimited field takes one. Absent means no limit.
+   */
+  limit?: number
   bundles: MediaEditBundle[]
 }
 
