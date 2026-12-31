@@ -406,6 +406,7 @@ watch(menuOpen, (val) => {
     aria-label="Site header"
     :class="headerClasses"
     data-slot="root"
+    :data-stir-edit-below="mainMenuEditLink ? '' : undefined"
   >
     <UContainer
       :class="headerContainerClasses"

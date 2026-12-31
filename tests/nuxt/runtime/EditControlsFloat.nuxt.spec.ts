@@ -54,4 +54,25 @@ describe('floating edit controls', () => {
 
     wrapper.unmount()
   })
+
+  it('puts the tab below a block that asks, when there is no room above', async () => {
+    const wrapper = await mountSuspended(defineComponent({
+      setup: () => () => h('header', { 'id': 'bar', 'data-stir-edit-below': '' }, [
+        h('button', 'Menu'),
+        h(EditControls, {
+          actions: [{ key: 'full', ariaLabel: 'Edit menu', icon: 'i-lucide-square-pen', to: '/menu/edit', tooltip: 'Edit menu', variant: 'soft', buttonClass: '' } satisfies EditAction],
+        }),
+      ]),
+    }), { attachTo: document.body, global: { stubs: { UTooltip: { template: '<slot />' } } } })
+    const bar = document.getElementById('bar')!
+
+    bar.getBoundingClientRect = () => ({ top: 0, bottom: 80, left: 0, right: 375, width: 375, height: 80, x: 0, y: 0, toJSON: () => ({}) })
+    bar.querySelector('button')!.dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await wait(200)
+
+    const controls = bar.querySelector<HTMLElement>('[data-admin-ui-controls]')!
+
+    expect(Number.parseFloat(controls.style.top)).toBeGreaterThanOrEqual(80)
+    wrapper.unmount()
+  })
 })

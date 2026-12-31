@@ -42,8 +42,8 @@ const activeRect = computed(() =>
   isActive.value ? hover.value?.rect.value ?? null : null,
 )
 
-// Above the block's top-right corner, or just inside it (below a short
-// block) when there is no room above; kept on screen sideways. Once the block lets go the tab keeps
+// Above the block's top-right corner, or just inside it (or below, where the
+// block asks) when there is no room above; kept on screen sideways. Once the block lets go the tab keeps
 // its last place, so it and any closing panel fade out where they were.
 let lastPosition: { top: string, left: string } | undefined
 
@@ -68,12 +68,12 @@ const position = computed(() => {
   const above = rect.top - size.value.height - GAP
   // A block taller than the screen keeps its tab at the top of the screen
   // while any of it shows, never past its own bottom edge.
-  // A block too short to hold the tab inside (a header bar) gets it just
-  // below instead, so the tab never covers the block's own controls.
-  const tooShort = rect.height < size.value.height * 2 + GAP * 2
+  // A block that asks for it (`data-stir-edit-below`, such as the header
+  // bar, whose own buttons fill its corners) gets the tab just below.
+  const below = anchor.value?.hasAttribute('data-stir-edit-below') === true
   const top = above >= ceiling
     ? above
-    : tooShort
+    : below
       ? rect.bottom + GAP
       : Math.min(Math.max(rect.top + GAP, ceiling), rect.bottom - size.value.height - GAP)
   const left = Math.min(
