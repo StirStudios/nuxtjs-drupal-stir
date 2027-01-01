@@ -22,6 +22,10 @@ const { canEditInline } = usePageContext()
 
 const isEditing = ref(false)
 const isLoadingEditor = ref(false)
+// The text's height when editing starts, kept by the loading state so the
+// page does not collapse and jump back while the editor loads.
+const textBlock = useTemplateRef<{ $el?: Element }>('textBlock')
+const reservedHeight = ref<number>()
 const paragraphId = computed(() => Number(props.id || 0))
 const editTarget = computed(() => {
   const configured = normalizeFormattedTextEditTarget(props.editTarget)
@@ -72,6 +76,7 @@ const hasRevealMotion = computed(() => 'whileInView' in motionProps.value)
 async function startEditing() {
   if (isEditing.value || isLoadingEditor.value) return
 
+  reservedHeight.value = textBlock.value?.$el?.getBoundingClientRect().height
   isLoadingEditor.value = true
   editSourceText.value = sourceText.value
 
@@ -102,6 +107,7 @@ function stopEditing() {
   isLoadingEditor.value = false
   editSourceText.value = null
   editRevisionId.value = undefined
+  reservedHeight.value = undefined
 }
 
 // Closes the editor and returns focus to the tab that opened it, so
@@ -153,7 +159,7 @@ watch(
     @quick-edit="startEditing"
   >
     <template v-if="(isEditing || isLoadingEditor) && canInlineEdit">
-      <LazyEditLoadingState v-if="isLoadingEditor" />
+      <LazyEditLoadingState v-if="isLoadingEditor" :height="reservedHeight" />
       <Suspense v-else>
         <LazyEditText
           :classes="classes"
@@ -166,7 +172,7 @@ watch(
         />
 
         <template #fallback>
-          <LazyEditLoadingState />
+          <LazyEditLoadingState :height="reservedHeight" />
         </template>
       </Suspense>
     </template>
@@ -183,6 +189,7 @@ watch(
           v-bind="motionProps"
         >
           <RichTextHtml
+            ref="textBlock"
             :class="
               [classes, richTextClass]
                 .filter(Boolean)
@@ -193,6 +200,7 @@ watch(
         </LazyRevealMotion>
         <RichTextHtml
           v-else
+          ref="textBlock"
           :class="
             [classes, richTextClass]
               .filter(Boolean)
