@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** dependencies updated (Tiptap 3.35.4, nuxt-vitalizer 5). The
+  layer uses the Reka UI version Nuxt UI pins (2.11.0), so sites no longer ship
+  two copies of it. The `glob` override and the build plugin that hid Tailwind
+  sourcemap warnings are gone; neither is needed any more.
+
 - **Changed:** Reorder items shows a list as tiles, as the media editor's
   library does: each item's picture captioned with its name, or the name alone
   when it has no picture, in a window as wide as the media editor. `EditMediaTile`

@@ -98,10 +98,11 @@ export const nuxtUiTheme = {
     variants: {
       orientation: {
         horizontal: {
-          // Reka UI 2 drops a dropdown's links as soon as one is clicked, before
-          // the panel's closing animation ends (unovue/reka-ui#3640; v3 keeps
-          // them). Not `hidden`: without the animation, the closed panel would
-          // never unmount. Remove once Reka UI is fixed.
+          // Reka UI before 2.13.1 drops a dropdown's links as soon as one is
+          // clicked, before the panel's closing animation ends
+          // (unovue/reka-ui#3640). Not `hidden`: without the animation, the
+          // closed panel would never unmount. Remove once Nuxt UI, which pins
+          // its own Reka UI version, moves past 2.11.
           viewport: 'empty:invisible',
         },
       },
