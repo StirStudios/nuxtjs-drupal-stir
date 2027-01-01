@@ -956,7 +956,7 @@
     "serverRoutes": 45,
     "productionDependencies": 38,
     "developmentDependencies": 24,
-    "tests": 318,
+    "tests": 319,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
@@ -964,7 +964,7 @@
       "scripts": 11,
       "server": 44,
       "unit": 18,
-      "utils": 79
+      "utils": 80
     }
   },
   "tests": [
@@ -1260,6 +1260,7 @@
     "tests/utils/privacyConsent.spec.ts",
     "tests/utils/profileValidation.spec.ts",
     "tests/utils/registrationCompletion.spec.ts",
+    "tests/utils/rekaVersion.spec.ts",
     "tests/utils/runtimeConfig.spec.ts",
     "tests/utils/schedule.spec.ts",
     "tests/utils/selectionUtils.spec.ts",
