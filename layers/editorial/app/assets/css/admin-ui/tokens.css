@@ -77,6 +77,9 @@
   --admin-accent-bg-subtle: var(--admin-amber-50);
 
   --ui-primary: var(--admin-amber-700);
+  /* Nuxt UI's primary utilities read --color-primary, which a site's theme
+     may set to its own colour; here it follows the admin primary instead. */
+  --color-primary: var(--ui-primary);
   --ui-radius: 0.25rem;
   --ui-text-dimmed: var(--admin-text-dimmed);
   --ui-bg: var(--admin-bg);

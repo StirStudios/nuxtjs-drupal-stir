@@ -236,7 +236,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                 @move="by => move(index, by)"
               >
                 <EditMediaTile
-                  :aria-label="`Alt text for ${item.name}`"
+                  :aria-label="needsAlt(item) ? `Alt text for ${item.name}, missing` : `Alt text for ${item.name}`"
                   :aria-pressed="selected?.mid === item.mid"
                   :item="item"
                   :missing-alt="needsAlt(item)"
@@ -319,7 +319,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                in a longer one the picked tile is named beside it. Videos have
                no alt text, so they need nothing here. -->
           <div v-if="selected && isImage(selected)" class="flex w-full items-start gap-3">
-            <img v-if="!replaces && selected.thumb" alt="" class="size-14 shrink-0 rounded-md object-cover" decoding="async" :src="selected.thumb">
+            <img v-if="!replaces && selected.thumb" alt="" class="size-20 shrink-0 rounded-md object-cover" decoding="async" :src="selected.thumb">
             <div class="min-w-0 flex-1 space-y-1">
               <p v-if="!replaces" class="truncate text-sm font-medium text-highlighted">{{ selected.name }}</p>
               <UFormField
