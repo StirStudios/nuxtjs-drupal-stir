@@ -22,10 +22,6 @@ const { canEditInline } = usePageContext()
 
 const isEditing = ref(false)
 const isLoadingEditor = ref(false)
-// The text's height when editing starts, kept by the loading state so the
-// page does not collapse and jump back while the editor loads.
-const textBlock = useTemplateRef<{ $el?: Element }>('textBlock')
-const reservedHeight = ref<number>()
 const paragraphId = computed(() => Number(props.id || 0))
 const editTarget = computed(() => {
   const configured = normalizeFormattedTextEditTarget(props.editTarget)
@@ -64,6 +60,14 @@ const canInlineEdit = computed(
   () => editTarget.value !== null && canEditInline(props.editLink),
 )
 const richTextClass = 'prose max-w-none'
+// While the editor loads, and while a save refreshes the page, the text stays
+// where it is, dimmed and marked busy, so the page never empties and jumps.
+const busyClass = 'opacity-60 cursor-progress'
+const textClass = computed(() =>
+  [props.classes, richTextClass, isLoadingEditor.value && busyClass]
+    .filter(Boolean)
+    .join(' '),
+)
 const { getRevealDelayMs, useRevealMotionProps } =
   useRevealMotionConfig()
 const { effect, staggerIndex } = useRevealMotionScope(() => props.direction)
@@ -76,7 +80,6 @@ const hasRevealMotion = computed(() => 'whileInView' in motionProps.value)
 async function startEditing() {
   if (isEditing.value || isLoadingEditor.value) return
 
-  reservedHeight.value = textBlock.value?.$el?.getBoundingClientRect().height
   isLoadingEditor.value = true
   editSourceText.value = sourceText.value
 
@@ -107,7 +110,6 @@ function stopEditing() {
   isLoadingEditor.value = false
   editSourceText.value = null
   editRevisionId.value = undefined
-  reservedHeight.value = undefined
 }
 
 // Closes the editor and returns focus to the tab that opened it, so
@@ -158,24 +160,23 @@ watch(
     "
     @quick-edit="startEditing"
   >
-    <template v-if="(isEditing || isLoadingEditor) && canInlineEdit">
-      <LazyEditLoadingState v-if="isLoadingEditor" :height="reservedHeight" />
-      <Suspense v-else>
-        <LazyEditText
-          :classes="classes"
-          :edit-target="editTarget!"
-          :label="label"
-          :revision-id="editRevisionId"
-          :source-text="editSourceText ?? sourceText"
-          @cancel="closeAndRefocus()"
-          @saved="handleSaved"
-        />
+    <!-- The editor takes the text's place only once its code has loaded;
+         until then the fallback is the text itself. -->
+    <Suspense v-if="isEditing && !isLoadingEditor && canInlineEdit">
+      <LazyEditText
+        :classes="classes"
+        :edit-target="editTarget!"
+        :label="label"
+        :revision-id="editRevisionId"
+        :source-text="editSourceText ?? sourceText"
+        @cancel="closeAndRefocus()"
+        @saved="handleSaved"
+      />
 
-        <template #fallback>
-          <LazyEditLoadingState :height="reservedHeight" />
-        </template>
-      </Suspense>
-    </template>
+      <template #fallback>
+        <RichTextHtml aria-busy="true" :class="[textClass, busyClass]" :html="trustedTextHtml" />
+      </template>
+    </Suspense>
 
     <template v-else-if="$slots.default || trustedTextHtml">
       <template v-if="$slots.default">
@@ -188,27 +189,11 @@ watch(
           as-child
           v-bind="motionProps"
         >
-          <RichTextHtml
-            ref="textBlock"
-            :class="
-              [classes, richTextClass]
-                .filter(Boolean)
-                .join(' ')
-            "
-            :html="trustedTextHtml"
-          />
+          <RichTextHtml :aria-busy="isLoadingEditor || undefined" :class="textClass" :html="trustedTextHtml" />
         </LazyRevealMotion>
-        <RichTextHtml
-          v-else
-          ref="textBlock"
-          :class="
-            [classes, richTextClass]
-              .filter(Boolean)
-              .join(' ')
-          "
-          :html="trustedTextHtml"
-        />
+        <RichTextHtml v-else :aria-busy="isLoadingEditor || undefined" :class="textClass" :html="trustedTextHtml" />
       </template>
     </template>
+    <span v-if="isLoadingEditor" class="sr-only" role="status">Loading editor</span>
   </EditLink>
 </template>
