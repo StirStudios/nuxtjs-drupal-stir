@@ -515,7 +515,10 @@ describe('layer contract', () => {
     expect(editableRichText).toContain('defineProps<EditableRichTextProps>()')
     expect(editableRichText).toContain(':show-quick-edit=')
     expect(editableRichText).toContain('<LazyEditText')
-    expect(editableRichText).toContain('<LazyEditLoadingState')
+    // The text stays, dimmed and busy, until the editor replaces it.
+    expect(editableRichText).not.toContain('<LazyEditLoadingState')
+    expect(editableRichText).toContain('<template #fallback>')
+    expect(editableRichText).toContain('aria-busy="true"')
     expect(editableRichText).not.toContain('animate-spin')
     expect(editableRichText).toContain('async function handleSaved(value: string)')
     expect(editableRichText).toContain('renderedText.value = value')
