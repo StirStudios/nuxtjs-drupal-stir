@@ -236,7 +236,7 @@ defineExpose({ dirty, error, handleOpen, items, load, missingAlt, move, pick, re
                 @move="by => move(index, by)"
               >
                 <EditMediaTile
-                  :aria-label="`Alt text for ${item.name}`"
+                  :aria-label="needsAlt(item) ? `Alt text for ${item.name}, missing` : `Alt text for ${item.name}`"
                   :aria-pressed="selected?.mid === item.mid"
                   :item="item"
                   :missing-alt="needsAlt(item)"

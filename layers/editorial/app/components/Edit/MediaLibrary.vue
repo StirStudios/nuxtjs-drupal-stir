@@ -286,9 +286,14 @@ defineExpose({ duplicate, error, items, pick, orientation, upload })
               <UIcon class="text-inverted size-4" name="i-lucide-check" />
             </span>
           </template>
-          <span class="mt-1.5 block truncate text-xs text-highlighted" :title="item.name">{{ item.name }}</span>
-          <span v-if="item.orientation" class="text-muted flex items-center gap-1 text-[0.6875rem]">
-            <UIcon class="size-3" :name="orientationIcon[item.orientation]" />{{ orientationLabel[item.orientation] }}
+          <!-- The orientation is an icon beside the name, so a tile keeps one line
+               of caption, as in the other tile grids. -->
+          <span class="mt-1.5 flex items-center gap-1 text-xs">
+            <span class="min-w-0 flex-1 truncate text-highlighted" :title="item.name">{{ item.name }}</span>
+            <span v-if="item.orientation" class="text-muted flex shrink-0" :title="orientationLabel[item.orientation]">
+              <UIcon aria-hidden="true" class="size-3.5" :name="orientationIcon[item.orientation]" />
+              <span class="sr-only">{{ orientationLabel[item.orientation] }}</span>
+            </span>
           </span>
         </EditMediaTile>
       </li>
