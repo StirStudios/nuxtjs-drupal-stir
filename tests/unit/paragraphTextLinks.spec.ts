@@ -38,3 +38,12 @@ describe('rich text links keep their stored attributes', () => {
       .toBe('<p><a target="_blank" rel="noopener" href="https://example.com">site</a></p>')
   })
 })
+
+describe('formatting without a toolbar button', () => {
+  it.each([
+    '<p><u>underlined</u> and <s>struck</s></p>',
+    '<p>before</p><hr><p>after</p>',
+  ])('is kept when the text is saved: %s', (html) => {
+    expect(roundTrip(html)).toBe(html)
+  })
+})

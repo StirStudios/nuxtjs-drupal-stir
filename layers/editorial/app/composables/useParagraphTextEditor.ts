@@ -185,6 +185,8 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
     ParagraphTextLink,
   ]
 
+  // Buttons only for what editors use. Any other stored formatting, such as
+  // underline or a divider, has no button but is kept when the text is saved.
   const headingToolbarItems = [
     {
       kind: 'heading',
@@ -197,11 +199,6 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
       level: 3,
       icon: 'i-lucide-heading-3',
       tooltip: withTooltip('Heading 3'),
-    },
-    {
-      kind: 'paragraph',
-      icon: 'i-lucide-pilcrow',
-      tooltip: withTooltip('Paragraph'),
     },
   ]
 
@@ -218,24 +215,7 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
       icon: 'i-lucide-italic',
       tooltip: withTooltip('Italic'),
     },
-    {
-      kind: 'mark',
-      mark: 'underline',
-      icon: 'i-lucide-underline',
-      tooltip: withTooltip('Underline'),
-    },
-    {
-      kind: 'mark',
-      mark: 'strike',
-      icon: 'i-lucide-strikethrough',
-      tooltip: withTooltip('Strike'),
-    },
     { kind: 'linkEdit', icon: 'i-lucide-link', tooltip: withTooltip('Link') },
-    {
-      kind: 'unlink',
-      icon: 'i-lucide-link-2-off',
-      tooltip: withTooltip('Remove link'),
-    },
   ]
 
   const listToolbarItems = [
@@ -253,11 +233,6 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
       kind: 'blockquote',
       icon: 'i-lucide-text-quote',
       tooltip: withTooltip('Quote'),
-    },
-    {
-      kind: 'horizontalRule',
-      icon: 'i-lucide-minus',
-      tooltip: withTooltip('Divider'),
     },
   ]
 
@@ -302,11 +277,6 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
     [
       { type: 'label', label: 'Insert' },
       { kind: 'blockquote', label: 'Quote', icon: 'i-lucide-text-quote' },
-      {
-        kind: 'horizontalRule',
-        label: 'Divider',
-        icon: 'i-lucide-separator-horizontal',
-      },
     ],
   ]
 
@@ -324,14 +294,6 @@ export function useParagraphTextEditor(sourceText: Ref<string>) {
       },
       isActive: (editor: Editor) => editor.isActive('link'),
       isDisabled: undefined,
-    },
-    unlink: {
-      canExecute: (editor: Editor) =>
-        editor.can().chain().focus().extendMarkRange('link').unsetLink().run(),
-      execute: (editor: Editor) =>
-        editor.chain().focus().extendMarkRange('link').unsetLink(),
-      isActive: () => false,
-      isDisabled: (editor: Editor) => editor.isActive('link') === false,
     },
   }
 
