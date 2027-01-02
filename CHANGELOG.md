@@ -13,6 +13,11 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** `StirCard` crops photos taller than their box from near the top
+  instead of the middle, so people's heads stay in. To keep the middle, set
+  `[&_img]:object-center` on `ui.stirCard.slots.media`, and on `popoverMedia`
+  for the calendar popover.
+
 - **Changed:** the text editor's toolbar has ten buttons instead of fifteen.
   Underline, strikethrough, divider, paragraph and remove link are gone, and
   Divider also leaves the `/` menu. Text that already uses underline,
