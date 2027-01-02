@@ -85,7 +85,8 @@ const slots = defineSlots<{
 const theme = {
   slots: {
     root: 'group relative isolate overflow-hidden rounded-lg bg-elevated transition-[opacity,filter] duration-500',
-    media: 'absolute inset-0 [&_.media]:size-full [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105',
+    // Photos taller than their box crop from near the top, to keep heads in.
+    media: 'absolute inset-0 [&_.media]:size-full [&_img]:size-full [&_img]:object-cover [&_img]:object-[50%_10%] [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105',
     link: 'absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
     top: 'absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 pointer-events-none',
     badges: 'flex flex-wrap gap-1',
@@ -99,7 +100,7 @@ const theme = {
     compact: 'relative rounded-md bg-default px-2 py-1.5 text-xs transition-colors hover:bg-elevated',
     compactTitle: 'text-xs leading-snug font-semibold text-highlighted',
     popover: 'w-64',
-    popoverMedia: 'relative aspect-square overflow-hidden bg-elevated [&_.media]:size-full [&_img]:size-full [&_img]:object-cover',
+    popoverMedia: 'relative aspect-square overflow-hidden bg-elevated [&_.media]:size-full [&_img]:size-full [&_img]:object-cover [&_img]:object-[50%_10%]',
     popoverBody: 'flex flex-col gap-0.5 p-3 text-sm',
   },
   variants: {
