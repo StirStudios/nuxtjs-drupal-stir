@@ -19,6 +19,10 @@ untouched do not need one.
   strikethrough or a divider keeps it. Clicking a heading button again makes
   it a paragraph, and the link panel removes a link.
 
+- **Fixed:** saving text that contains a divider no longer adds another `<div>`
+  around the `<hr>` each time. The next save of that text removes the ones
+  already added.
+
 - **Changed:** dependencies updated (Tiptap 3.35.4, nuxt-vitalizer 5). The
   layer uses the Reka UI version Nuxt UI pins (2.11.0), so sites no longer ship
   two copies of it. The `glob` override and the build plugin that hid Tailwind

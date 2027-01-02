@@ -956,14 +956,14 @@
     "serverRoutes": 45,
     "productionDependencies": 38,
     "developmentDependencies": 24,
-    "tests": 319,
+    "tests": 320,
     "testsByArea": {
       "composables": 15,
       "contracts": 3,
       "nuxt": 148,
       "scripts": 11,
       "server": 44,
-      "unit": 18,
+      "unit": 19,
       "utils": 80
     }
   },
@@ -1200,6 +1200,7 @@
     "tests/unit/layoutEditLinks.spec.ts",
     "tests/unit/linkEditTarget.spec.ts",
     "tests/unit/mediaEditTarget.spec.ts",
+    "tests/unit/normalizeEditorHtmlForSave.spec.ts",
     "tests/unit/paragraphComponentStarter.spec.ts",
     "tests/unit/paragraphLayoutArrangement.spec.ts",
     "tests/unit/paragraphLayoutTransition.spec.ts",
