@@ -172,7 +172,7 @@ watch(
         :label="label"
         :revision-id="editRevisionId"
         :source-text="editSourceText ?? sourceText"
-        @cancel="shouldRefocus => shouldRefocus === false ? stopEditing() : closeAndRefocus()"
+        @cancel="(shouldRefocus?: boolean) => shouldRefocus === false ? stopEditing() : closeAndRefocus()"
         @saved="handleSaved"
       />
 
