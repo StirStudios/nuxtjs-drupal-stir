@@ -3,7 +3,7 @@ import type { ComputedRef, InjectionKey } from 'vue'
 import type { EditAction } from '../types/EditControls'
 
 /** The look every edit tab button shares. */
-export const editActionButtonClass = 'admin-ui-btn-base admin-ui-btn-neutral admin-ui-btn-soft'
+export const editActionButtonClass = 'admin-ui-btn-base admin-ui-btn-ghost h-full px-1.5 pointer-coarse:px-2.5'
 
 export const drupalViewQueryNamespaceKey: InjectionKey<ComputedRef<string | undefined>> =
   Symbol('stirDrupalViewQueryNamespace')
@@ -33,7 +33,7 @@ export const createItemOrderAction = (paragraphId: number): EditAction => ({
   tooltip: 'Reorder items',
   ariaLabel: 'Reorder the items in this list',
   icon: 'i-lucide-arrow-down-up',
-  variant: 'soft',
+  variant: 'ghost',
   buttonClass: editActionButtonClass,
   paragraphId,
 })

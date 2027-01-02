@@ -181,7 +181,7 @@ const actions = computed<EditAction[]>(() => {
       ariaLabel,
       // One icon for every media tab; the label says what it changes.
       icon: 'i-lucide-image-play',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       mediaEdit: mediaEdit.value,
     })
@@ -199,7 +199,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-zap',
-      variant: 'soft',
+      variant: 'ghost',
       // Shown even where a click on the content opens the editor, so editors
       // can see the text is editable.
       buttonClass: actionButtonClass,
@@ -217,7 +217,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-square-pen',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       to: fullEditLink.value,
       navigateInPlace: true,
@@ -233,7 +233,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-layout-template',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       paragraphId: presentationParagraphId.value!,
       fullEditLink: fullEditLink.value,
@@ -250,7 +250,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel: `${tooltip} for this section`,
       icon: 'i-lucide-panels-top-left',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,

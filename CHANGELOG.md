@@ -13,6 +13,10 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** a block's edit icons sit in one compact panel without a box
+  around each, muted until pointed at or focused, and larger on touch screens.
+  Edit actions use the new `ghost` variant; `soft` and `outline` still work.
+
 - **Changed:** short text edited on the page (headings, titles, captions) has
   no Save and Cancel buttons. Enter or clicking away saves, Escape cancels, and
   a "Saved" message offers Undo for a few seconds. If a save fails, what was
