@@ -119,7 +119,7 @@ async function closeAndRefocus(refocus = shell.value?.refocusAfterSave) {
   await (refocus?.() ?? nextTick().then(() => shell.value?.focusControls?.()))
 }
 
-async function handleSaved(value: string) {
+async function handleSaved(value: string, shouldRefocus = true, afterRefresh?: () => void) {
   // Taken before the refresh, which may replace this block and its tab.
   const refocus = shell.value?.refocusAfterSave
 
@@ -132,7 +132,9 @@ async function handleSaved(value: string) {
     // give the page a new URL.
     await refreshPage()
   } finally {
-    await closeAndRefocus(refocus)
+    if (shouldRefocus) await closeAndRefocus(refocus)
+    else stopEditing()
+    afterRefresh?.()
   }
 }
 
@@ -152,6 +154,7 @@ watch(
     ref="shell"
     :click-to-edit="canInlineEdit && !isEditing && !isLoadingEditor"
     controls-placement="isolated"
+    :edit-key="editTarget ? `${editTarget.entityType}:${editTarget.entityId}:${editTarget.fieldName}` : undefined"
     :link="editLink"
     :parent-uuid="parentUuid"
     :quick-edit-label="label ? `Edit ${label}` : undefined"
@@ -169,7 +172,7 @@ watch(
         :label="label"
         :revision-id="editRevisionId"
         :source-text="editSourceText ?? sourceText"
-        @cancel="closeAndRefocus()"
+        @cancel="(shouldRefocus?: boolean) => shouldRefocus === false ? stopEditing() : closeAndRefocus()"
         @saved="handleSaved"
       />
 

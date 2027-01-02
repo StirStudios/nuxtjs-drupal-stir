@@ -7,7 +7,7 @@ export interface EditAction {
   tooltip: string
   ariaLabel: string
   icon: string
-  variant: 'soft' | 'outline'
+  variant: 'ghost' | 'soft' | 'outline'
   buttonClass: string
   disabled?: boolean
   to?: string

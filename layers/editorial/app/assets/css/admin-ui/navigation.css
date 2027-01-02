@@ -35,7 +35,7 @@
 }
 
 .admin-ui-controls {
-  @apply pointer-events-none border opacity-0;
+  @apply pointer-events-none gap-0.5 rounded-lg border p-px opacity-0;
   border-color: var(--admin-border);
   background-color: var(--admin-bg-muted);
 }
@@ -57,6 +57,13 @@
   /* The closest the tab may come to the screen's right edge. */
   --stir-edit-edge: 0.5rem;
   --stir-edit-tab-height: 1.875rem;
+}
+
+/* Roomier under a finger than under a mouse pointer. */
+@media (pointer: coarse) {
+  :root {
+    --stir-edit-tab-height: 2.25rem;
+  }
 }
 
 [data-stir-site-header],
@@ -120,7 +127,11 @@
 }
 
 .admin-ui-scope .admin-ui-nav-link {
-  color: var(--admin-text-muted);
+  color: var(--admin-nav-text, var(--admin-text-muted));
+
+  &:focus-visible {
+    color: var(--admin-text-strong);
+  }
 
   &:hover {
     color: var(--admin-text-strong);
@@ -194,6 +205,8 @@
 }
 
 .admin-ui-dock {
+  --admin-nav-text: var(--admin-text-quiet);
+
   @apply border;
   border-color: var(--admin-border);
   background-color: var(--admin-bg);

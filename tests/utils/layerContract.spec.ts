@@ -520,7 +520,7 @@ describe('layer contract', () => {
     expect(editableRichText).toContain('<template #fallback>')
     expect(editableRichText).toContain('aria-busy="true"')
     expect(editableRichText).not.toContain('animate-spin')
-    expect(editableRichText).toContain('async function handleSaved(value: string)')
+    expect(editableRichText).toContain('async function handleSaved(value: string')
     expect(editableRichText).toContain('renderedText.value = value')
     expect(editableRichText).not.toContain('controls-placement="slot"')
     expect(editableRichText).not.toContain('<LazyEditControls')

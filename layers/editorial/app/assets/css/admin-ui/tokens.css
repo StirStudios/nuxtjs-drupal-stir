@@ -65,6 +65,8 @@
   --admin-text-dimmed: var(--admin-z-400);
   --admin-text: var(--admin-z-900);
   --admin-text-muted: var(--admin-z-700);
+  /* Tools at rest; they brighten when pointed at. Still readable as text. */
+  --admin-text-quiet: color-mix(in srgb, var(--admin-text) 65%, transparent);
   --admin-text-strong: var(--admin-z-950);
   --admin-border: color-mix(in srgb, #d4d4d8 55%, transparent);
 

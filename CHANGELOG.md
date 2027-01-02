@@ -13,6 +13,23 @@ untouched do not need one.
 
 ## Unreleased
 
+- **Changed:** a block's edit icons sit in one compact panel without a box
+  around each, muted until pointed at or focused, and larger on touch screens.
+  The admin bar's items are muted the same way; the current page stays lit.
+  Edit actions use the new `ghost` variant; `soft` and `outline` still work.
+
+- **Changed:** short text edited on the page (headings, titles, captions) has
+  no Save and Cancel buttons. Enter or clicking away saves, Escape cancels, and
+  a "Saved" message offers Undo for a few seconds. If a save fails, what was
+  typed stays in the field with the reason. Longer text keeps its buttons. No
+  Drupal change is needed. `EditText` now emits `saved(value, refocus,
+  afterRefresh?)` and `cancel(refocus)`, and `EditLink` takes an optional
+  `editKey` to tell apart several fields of one item.
+
+- **Fixed:** the field for editing short text stays inside its card, and
+  accordion titles wrap for editors on a phone instead of running off the
+  screen. The page no longer jumps after a save.
+
 - **Changed:** `StirCard` crops photos taller than their box from near the top
   instead of the middle, so people's heads stay in. To keep the middle, set
   `[&_img]:object-center` on `ui.stirCard.slots.media`, and on `popoverMedia`

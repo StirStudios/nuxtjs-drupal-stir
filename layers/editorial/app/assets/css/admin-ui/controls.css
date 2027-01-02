@@ -74,6 +74,16 @@
   --tw-ring-color: var(--admin-border);
 }
 
+/* Icons sharing one panel, such as a block's edit tab: muted, without a box of
+   their own, and bright under the pointer or keyboard focus. */
+.admin-ui-scope .admin-ui-btn-ghost {
+  background-color: transparent;
+
+  &:is(:hover, :focus-visible, [aria-expanded='true']) {
+    background-color: var(--admin-bg-strong);
+  }
+}
+
 .admin-ui-scope .admin-ui-btn-solid {
   background-color: var(--admin-text-strong);
   color: var(--admin-bg);
@@ -185,6 +195,18 @@
     color: var(--admin-text-muted) !important;
 
     &:hover { color: var(--admin-text-strong) !important; }
+  }
+
+  .admin-ui-scope .admin-ui-btn-ghost {
+    color: var(--admin-text-quiet) !important;
+
+    &:is(:hover, :focus-visible, [aria-expanded='true']) { color: var(--admin-text-strong) !important; }
+  }
+
+  .admin-ui-scope.admin-ui-dock .admin-ui-btn-base {
+    color: var(--admin-text-quiet) !important;
+
+    &:is(:hover, :focus-visible) { color: var(--admin-text-strong) !important; }
   }
 
   .admin-ui-scope .admin-ui-btn-solid {

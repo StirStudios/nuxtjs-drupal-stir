@@ -170,6 +170,6 @@ describe('heading editing', () => {
     await new Promise(resolve => setTimeout(resolve, 50))
 
     expect(JSON.stringify(posted[0])).toContain('h4|Opened')
-    expect(wrapper.emitted('saved')?.[0]).toEqual(['Opened'])
+    expect(wrapper.emitted('saved')?.[0]?.[0]).toBe('Opened')
   })
 })

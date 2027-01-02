@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useEventListener, useWindowScroll } from '@vueuse/core'
+import { until, useEventListener, useWindowScroll } from '@vueuse/core'
 import { linkAttributes, paragraphTextStarterKit, useParagraphTextEditor } from '../../composables/useParagraphTextEditor'
 import { adminUiProps, adminUiTheme } from '../../utils/adminUiTheme'
 import { editorNestedDragHandleOptions } from '../../utils/editorDragHandle'
@@ -8,6 +8,7 @@ import type { FormattedTextEditTarget } from '#stir/types'
 import { headingTextForEditing, headingTextForSave } from '../../utils/headingText'
 import { formattedTextApiPath } from '#stir/utils/formattedTextEditTarget'
 import { editErrorMessage } from '../../utils/editErrorMessage'
+import { holdEditClicks } from '../../utils/heldEditClick'
 
 useAdminUiStyles()
 
@@ -21,8 +22,10 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'cancel'): void
-  (e: 'saved', value: string): void
+  /** `refocus` is false when the editor has already moved on elsewhere. */
+  (e: 'cancel', refocus: boolean): void
+  /** `afterRefresh` is for the page to call once it shows the new text. */
+  (e: 'saved', value: string, refocus: boolean, afterRefresh?: () => void): void
 }>()
 
 const isEditing = ref(true)
@@ -37,6 +40,12 @@ const isHeading = computed(() => props.editTarget.editorMode === 'heading')
 // Headings are short too: one line, saved with Enter, level kept.
 const isLine = computed(() => isHeading.value || props.editTarget.editorMode === 'line')
 const isPlainText = computed(() => isLine.value || props.editTarget.editorMode === 'plain')
+const savedToast = useSavedToast()
+const hintId = useId()
+// Shown when leaving the field could not save it.
+const leaveHint = ref(false)
+const isPressed = ref(false)
+let isUnmounted = false
 const fieldLabel = computed(() => `Edit ${props.label || (isHeading.value ? 'heading' : 'text')}`)
 const plainTextValue = ref(isHeading.value ? headingTextForEditing(props.sourceText) : props.sourceText)
 
@@ -65,19 +74,47 @@ const {
 
 function resetEditMessages(): void {
   saveError.value = ''
+  leaveHint.value = false
 }
 
-function closeEditor(event: 'cancel' | 'saved', value = ''): void {
+// Focus returns to the edit tab, except when the editor clicked elsewhere.
+function shouldRefocus(): boolean {
+  return !isLine.value || editPanelRef.value?.contains(document.activeElement) === true
+}
+
+// Closing the field moves the page, so a click in progress is handled first.
+async function pressEnded(): Promise<void> {
+  await until(isPressed).toBe(false)
+  await new Promise(resolve => setTimeout(resolve))
+}
+
+function cancelEditing(): void {
+  if (isLine.value && isSaving.value) return
+  const refocus = shouldRefocus()
+
   isEditing.value = false
-
-  if (event === 'saved') {
-    emit('saved', value)
-
-    return
-  }
-
-  emit(event)
+  emit('cancel', refocus)
 }
+
+function postText(text: string, revision: number | null | undefined) {
+  return $fetch<{ ok: boolean; message?: string; revisionId?: number | null }>(
+    formattedTextApiPath(props.editTarget),
+    {
+      method: 'POST',
+      // A click away can also leave the page; the save still arrives.
+      keepalive: isLine.value,
+      body: { text, ...(revision !== undefined ? { revisionId: revision } : {}) },
+    },
+  ).then((response) => {
+    if (response?.ok !== true) throw new Error(response?.message || 'Save failed.')
+
+    return response
+  })
+}
+
+// What the field held when it opened, and so what Undo puts back.
+const openedWith = ref(plainTextValue.value)
+const isUnchanged = computed(() => plainTextValue.value === openedWith.value)
 
 async function saveInline() {
   if (isSaving.value) return
@@ -85,46 +122,89 @@ async function saveInline() {
   const valueToSave = isPlainText.value
     ? isHeading.value ? headingTextForSave(sourceTextRef.value, plainTextValue.value) : plainTextValue.value
     : normalizeEditorHtmlForSave(editorValue.value)
+  const previousValue = sourceTextRef.value
+  // Without a revision the text was not read from Drupal, only from the page,
+  // which leaves out a heading's level: nothing safe to put back.
+  const canUndo = isLine.value && revisionId.value !== undefined
+  const releaseClicks = isLine.value ? holdEditClicks() : undefined
 
   isSaving.value = true
   resetEditMessages()
 
   try {
-    const response = await $fetch<{ ok: boolean; message?: string; revisionId?: number | null }>(
-      formattedTextApiPath(props.editTarget),
-      {
-        method: 'POST',
-        body: {
-          text: valueToSave,
-          ...(revisionId.value !== undefined ? { revisionId: revisionId.value } : {}),
-        },
-      },
-    )
+    const response = await postText(valueToSave, revisionId.value)
 
-    if (response?.ok !== true) {
-      throw new Error(response?.message || 'Save failed.')
-    }
     // The save made a new revision; a later save from this editor sends it.
     if (response.revisionId !== undefined) revisionId.value = response.revisionId
 
+    const savedRevision = revisionId.value
+    const showSaved = () => savedToast.saved(canUndo ? () => postText(previousValue, savedRevision) : undefined)
+
+    if (isLine.value) await pressEnded()
+    // The editor followed a link meanwhile: there is no field left to close.
+    if (isUnmounted) {
+      void releaseClicks?.(false)
+      if (isLine.value) showSaved()
+
+      return
+    }
+
+    const refocus = shouldRefocus()
+
+    isEditing.value = false
     // Show what the page shows: a heading without its stored level.
-    closeEditor('saved', isHeading.value ? plainTextValue.value : valueToSave)
+    emit('saved', isHeading.value ? plainTextValue.value : valueToSave, refocus, isLine.value
+      ? () => {
+          showSaved()
+          void releaseClicks?.()
+        }
+      : undefined)
   } catch (error) {
     // Drupal's words for a stale save; what was typed stays in the editor.
     saveError.value = editErrorMessage(error, 'Failed to save paragraph text.')
+    void releaseClicks?.(false)
+    if (isUnmounted) savedToast.failed('Not saved', `${saveError.value} You typed: “${plainTextValue.value}”`, 0)
   } finally {
     isSaving.value = false
   }
 }
 
-async function saveFromKeyboard(): Promise<void> {
-  await nextTick()
+// Short fields have no Save button: clicking or tabbing away saves.
+async function leaveField(event: FocusEvent): Promise<void> {
+  if (!isEditing.value || isSaving.value) return
+
+  const panel = editPanelRef.value
+
+  if (event.relatedTarget instanceof Node && panel?.contains(event.relatedTarget)) return
+  // Another window or browser tab took over; the field keeps its focus.
+  if (panel?.contains(document.activeElement)) return
+
+  if (isUnchanged.value) {
+    await pressEnded()
+    if (isEditing.value && !panel?.contains(document.activeElement)) cancelEditing()
+
+    return
+  }
+  // A save redraws the page, which would empty another open editor.
+  if ([...document.querySelectorAll('.admin-ui-panel')].some(other => other !== panel && !panel?.contains(other))) {
+    leaveHint.value = true
+
+    return
+  }
   await saveInline()
 }
 
-function cancelEditing(): void {
-  closeEditor('cancel')
+async function saveFromKeyboard(): Promise<void> {
+  await nextTick()
+  if (isLine.value && isUnchanged.value) cancelEditing()
+  else await saveInline()
 }
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+  isEditing.value = false
+  isPressed.value = false
+})
 
 function scrollEditorIntoViewIfNeeded(): void {
   if (import.meta.client === false || editPanelRef.value === null) return
@@ -157,7 +237,14 @@ function scrollEditorIntoViewIfNeeded(): void {
 
 onMounted(async () => {
   plainTextValue.value = isHeading.value ? headingTextForEditing(sourceTextRef.value) : sourceTextRef.value
+  openedWith.value = plainTextValue.value
   syncEditorBuffers(sourceTextRef.value)
+  // An earlier Undo would no longer match what is being edited.
+  savedToast.clear()
+  if (isLine.value) {
+    useEventListener(document, 'pointerdown', () => { isPressed.value = true }, { capture: true })
+    useEventListener(document, ['pointerup', 'pointercancel'], () => { isPressed.value = false }, { capture: true })
+  }
   await nextTick()
   scrollEditorIntoViewIfNeeded()
 
@@ -199,37 +286,29 @@ onMounted(async () => {
       class="admin-ui admin-ui-scope admin-ui-panel rounded-lg"
     >
       <!-- One line of meaning, shown whole: the field wraps and grows instead
-           of scrolling sideways, never narrower than a comfortable width, and
-           Enter still saves. -->
-      <div v-if="isLine" class="flex w-full flex-wrap items-start gap-2 p-2 sm:min-w-[min(28rem,calc(100vw-4rem))]">
+           of scrolling sideways. It has no buttons, which a neighbouring card
+           could cover. `cols` gives a comfortable width where there is room,
+           and the field never reaches outside its column. -->
+      <div v-if="isLine" class="w-full space-y-2 p-2" @focusout="leaveField">
         <UTextarea
           v-model="plainTextValue"
+          :aria-describedby="hintId"
           :aria-label="fieldLabel"
           autofocus
           autoresize
-          class="min-w-0 flex-1"
+          class="w-full"
+          :cols="45"
+          :loading="isSaving"
           :maxrows="6"
+          :readonly="isSaving"
           :rows="1"
           @keydown.enter.prevent="saveFromKeyboard"
         />
-        <UButton
-          aria-label="Cancel"
-          color="neutral"
-          icon="i-lucide-x"
-          size="sm"
-          variant="soft"
-          @click="cancelEditing"
-        />
-        <UButton
-          aria-label="Save"
-          color="neutral"
-          icon="i-lucide-save"
-          :loading="isSaving"
-          size="sm"
-          variant="solid"
-          @click="saveInline"
-        />
-        <p v-if="saveError" class="admin-ui-status-error w-full text-sm" role="alert">{{ saveError }}</p>
+        <p :id="hintId" :class="leaveHint ? 'text-sm' : 'sr-only'">Press Enter to save or Escape to cancel.</p>
+        <div v-if="saveError" class="flex flex-wrap items-center gap-2">
+          <p class="admin-ui-status-error min-w-0 flex-1 text-sm" role="alert">{{ saveError }}</p>
+          <UButton color="neutral" size="xs" variant="soft" @click="cancelEditing" @mousedown.prevent>Discard</UButton>
+        </div>
       </div>
 
       <UTextarea

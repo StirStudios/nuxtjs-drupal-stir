@@ -27,6 +27,8 @@ const props = defineProps<{
   clickToEdit?: boolean
   quickEditDisabled?: boolean
   quickEditLabel?: string
+  /** Names this tab across page refreshes; by default its id and label do. */
+  editKey?: string
   fullEditLabel?: string
   controlsPlacement?: 'sibling' | 'slot' | 'isolated'
   /**
@@ -179,7 +181,7 @@ const actions = computed<EditAction[]>(() => {
       ariaLabel,
       // One icon for every media tab; the label says what it changes.
       icon: 'i-lucide-image-play',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       mediaEdit: mediaEdit.value,
     })
@@ -197,7 +199,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-zap',
-      variant: 'soft',
+      variant: 'ghost',
       // Shown even where a click on the content opens the editor, so editors
       // can see the text is editable.
       buttonClass: actionButtonClass,
@@ -215,7 +217,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-square-pen',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       to: fullEditLink.value,
       navigateInPlace: true,
@@ -231,7 +233,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel,
       icon: 'i-lucide-layout-template',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       paragraphId: presentationParagraphId.value!,
       fullEditLink: fullEditLink.value,
@@ -248,7 +250,7 @@ const actions = computed<EditAction[]>(() => {
       tooltip,
       ariaLabel: `${tooltip} for this section`,
       icon: 'i-lucide-panels-top-left',
-      variant: 'soft',
+      variant: 'ghost',
       buttonClass: actionButtonClass,
       paragraphId: layoutPresentationParagraphId.value ?? undefined,
       fullEditLink: layoutEditLink.value,
@@ -294,16 +296,16 @@ function handleContentClick(event: MouseEvent) {
 
 /** Focuses this block's edit tab, so keyboard work carries on there. */
 function focusControls(): void {
-  shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus()
+  shell.value?.querySelector<HTMLElement>(':scope > [data-admin-ui-controls] button')?.focus({ preventScroll: true })
 }
 
 // Names this tab across a re-render: a save's refresh can replace the block,
 // and focus then goes to the new block's tab, as dates and links do.
-const editKey = computed(() => props.id ? `${props.id}:${props.quickEditLabel ?? ''}` : undefined)
+const tabKey = computed(() => props.editKey || (props.id ? `${props.id}:${props.quickEditLabel ?? ''}` : undefined))
 
 /** Returns focus to this tab, or to its replacement once a refresh redraws it. */
 function refocusAfterSave(): Promise<void> {
-  const key = editKey.value
+  const key = tabKey.value
 
   if (!key) {
     focusControls()
@@ -322,7 +324,7 @@ defineExpose({ focusControls, refocusAfterSave })
     v-if="isolatesControls"
     ref="shell"
     :class="['admin-ui-edit-shell', clickToEdit && 'admin-ui-click-edit']"
-    :data-stir-edit="editKey"
+    :data-stir-edit="tabKey"
     @click="handleContentClick"
   >
     <slot
