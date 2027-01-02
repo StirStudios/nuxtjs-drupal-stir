@@ -127,7 +127,11 @@
 }
 
 .admin-ui-scope .admin-ui-nav-link {
-  color: var(--admin-text-muted);
+  color: var(--admin-nav-text, var(--admin-text-muted));
+
+  &:focus-visible {
+    color: var(--admin-text-strong);
+  }
 
   &:hover {
     color: var(--admin-text-strong);
@@ -201,6 +205,8 @@
 }
 
 .admin-ui-dock {
+  --admin-nav-text: var(--admin-text-quiet);
+
   @apply border;
   border-color: var(--admin-border);
   background-color: var(--admin-bg);

@@ -15,6 +15,7 @@ untouched do not need one.
 
 - **Changed:** a block's edit icons sit in one compact panel without a box
   around each, muted until pointed at or focused, and larger on touch screens.
+  The admin bar's items are muted the same way; the current page stays lit.
   Edit actions use the new `ghost` variant; `soft` and `outline` still work.
 
 - **Changed:** short text edited on the page (headings, titles, captions) has

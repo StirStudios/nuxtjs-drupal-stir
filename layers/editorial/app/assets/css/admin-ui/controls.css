@@ -198,9 +198,15 @@
   }
 
   .admin-ui-scope .admin-ui-btn-ghost {
-    color: color-mix(in srgb, var(--admin-text) 60%, transparent) !important;
+    color: var(--admin-text-quiet) !important;
 
     &:is(:hover, :focus-visible, [aria-expanded='true']) { color: var(--admin-text-strong) !important; }
+  }
+
+  .admin-ui-scope.admin-ui-dock .admin-ui-btn-base {
+    color: var(--admin-text-quiet) !important;
+
+    &:is(:hover, :focus-visible) { color: var(--admin-text-strong) !important; }
   }
 
   .admin-ui-scope .admin-ui-btn-solid {
