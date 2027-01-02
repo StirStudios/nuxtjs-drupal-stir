@@ -166,10 +166,10 @@ const items = computed<AccordionEntry[]>(() =>
         >
           <!-- An editor's title edits on click; the button beside it,
                named by the title, still opens and closes the item. -->
-          <div v-if="editsHeader(item)" :class="[ui.trigger(), ui.label(), 'flex-none hover:bg-transparent']" :data-state="open ? 'open' : 'closed'">
+          <div v-if="editsHeader(item)" :class="ui.trigger({ class: [ui.label(), 'flex-initial hover:bg-transparent'] })" :data-state="open ? 'open' : 'closed'">
             <EditableText :edit-target="item.headerEdit" label="title" :value="item.label" />
           </div>
-          <AccordionTrigger :aria-label="editsHeader(item) ? item.label : undefined" :class="ui.trigger()">
+          <AccordionTrigger :aria-label="editsHeader(item) ? item.label : undefined" :class="ui.trigger({ class: editsHeader(item) ? 'min-w-fit' : undefined })">
             <span v-if="!editsHeader(item)" :class="ui.label()">{{ item.label }}</span>
             <UIcon :class="ui.trailingIcon()" name="i-lucide-plus" />
           </AccordionTrigger>

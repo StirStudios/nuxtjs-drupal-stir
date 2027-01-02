@@ -15,6 +15,7 @@ defineProps<{
   clickToEdit?: boolean
   quickEditDisabled?: boolean
   quickEditLabel?: string
+  editKey?: string
   fullEditLabel?: string
   controlsPlacement?: 'sibling' | 'slot' | 'isolated'
 }>()
